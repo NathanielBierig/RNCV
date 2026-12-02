@@ -1,6 +1,6 @@
 """Pick and track the two fighters among low-threshold RTMO detections.
 
-Ported from research/pose_sweep/select2.py (see FINDINGS.md there). RTMO at
+Ported from archive/research/pose_sweep/select2.py (see FINDINGS.md there). RTMO at
 score_thr 0.3 finds the tangled second fighter far more often than the default
 0.7, but also returns the referee, crowd and duplicate skeletons. Per frame:
   1. crowd: drop people whose box is < 15% of the largest box's area
@@ -10,7 +10,7 @@ score_thr 0.3 finds the tangled second fighter far more often than the default
      torso/arms/legs show little skin (src/referee.py; fighters are shirtless,
      the referee is in black). On the 128-frame eval set this cut "referee
      kept" from 58% to 10% with 1 fighter wrongly flagged
-     (research/referee/appearance/RESULTS.md). It may leave only one person.
+     (archive/research/referee/appearance/RESULTS.md). It may leave only one person.
   4. with 3+ candidates left, keep the most-overlapping pair (fighters in a
      choke overlap; the referee stands apart).
 Then a 2-slot tracker (Hungarian on joint positions) keeps identities and fills
@@ -54,7 +54,7 @@ def _iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
-REF_THR = 0.6   # with the dark-aware referee_score (research/pose_review/REVIEW.md)
+REF_THR = 0.6   # with the dark-aware referee_score (archive/research/pose_review/REVIEW.md)
 # Bone pairs that should have similar lengths on a real body (upper vs lower limb, left vs right).
 _PAIRS = [((5, 7), (7, 9)), ((6, 8), (8, 10)), ((11, 13), (13, 15)), ((12, 14), (14, 16)),
           ((5, 7), (6, 8)), ((7, 9), (8, 10)), ((11, 13), (12, 14)), ((13, 15), (14, 16)),

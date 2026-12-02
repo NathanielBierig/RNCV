@@ -40,5 +40,4 @@ Use the venv that has `open_clip`, OpenCV, onnxruntime and scikit-learn. All fro
 [state_model.py](../research/model/state_model.py).
 
 ## Skip on a first pass
-`archive/`, the older `research/model/run_v0*.py` versions (some are still imported, so they stay), `research/referee/`,
-`research/pose_sweep/`, `research/pose_review/`, `notebooks/`.
+`archive/`, the older `research/model/run_v0*.py` versions (some are still imported, so they stay) and `notebooks/`.

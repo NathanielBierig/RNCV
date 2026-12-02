@@ -82,7 +82,7 @@ def referee_score(img, kpts, scores, dark_w=DARK_W):
 
     Ignoring dark pixels (dark_w=0, the old rule) let a black-shirted referee be judged on the few lit
     pixels (bare forearm, highlights), giving him 0.2-0.3 on attempt frames. With 0.5: AUC 0.92 -> 0.99 on
-    research/referee/eval (research/pose_review/ref_dark.py). Use threshold 0.6.
+    archive/research/referee/eval (archive/research/pose_review/ref_dark.py). Use threshold 0.6.
     0.5 when nothing usable is visible (unknown).
     """
     ycc = cv2.cvtColor(img, cv2.COLOR_BGR2YCrCb)
