@@ -27,3 +27,9 @@ Sources: `reports/arm_reader.md`, `reports/arm_pipeline.md`, `reports/auto_demo.
 test is still to come (`phase3_labels/NEW_TEST_FIGHTS.md`). One person's labels, finish-enriched sample.
 
 Setup and training fights frozen in commit `31b0e2b`, before the new-fight labels.
+
+## Owner's viewing notes (2026-12-02, one scored video, `tools/mvp/score_demo.py`)
+- Looks good; better than expected. It is OK at back attacks.
+- It gets confused when the fighters break apart but stay close.
+- Labels only start right before a choke attempt, so back control without a choke counts as a "false alarm" here. Some
+  of those alerts may be right about the back attack. Not measured; back-control-start labels (key K) would show how many.
