@@ -1,6 +1,6 @@
 # RNCV: what finishes a UFC rear-naked choke, and can a computer see it?
 
-**Commentators say a choke is "in deep". This project measures it.** RNCV (RNC + computer vision) has two parts: a pre-registered study of 75 hand-labeled rear-naked choke attempts from 43 UFC fights, and an honest test of how much of that a computer can read from broadcast video on its own. No UFC footage is published: only labels, numbers and code.
+**Commentators say a choke is "in deep". This project measures it.** RNCV (RNC + computer vision) has two parts: a pre-registered study of hand-labeled UFC rear-naked choke attempts (pilot report: 75 attempts, 43 fights), and an honest test of how much of that a computer can read from broadcast video on its own. No UFC footage is published: only labels, numbers and code.
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
@@ -12,14 +12,14 @@
 - **Most promising lead, not a finding:** each step up the grip ladder multiplied the odds by about ×2.1 (1.2–3.9) across all attempts, but only ×1.5 (0.7–3.4) using each round's first attempt, because attempts in one round aren't independent: earlier ones in a finish round always failed, and grips usually improved by the last one. It was named after seeing the data, so it's now a fourth hypothesis tested only on new attempts.
 - **The surprise:** strong leg control didn't help any single attempt finish.
 - **Timing:** finished chokes took a median 9.6 s from the start of the attempt to the tap. Failed ones lasted just as long, so time alone tells you nothing. A published study measured 9.0 s from a locked choke to unconsciousness: a different clock, so this is a rough match, not a validation.
-- **Can a computer do it alone? Not yet.** It flags back-control stretches on full broadcasts, and public control stats name the likely attacker (96%, not vision), but it can't see the choke start or read the arm and grip, and from video alone its odds are no better than guessing.
+- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false alarms. It reads one detail, arm under the chin or over the jaw, weakly and only when told where the attempt starts. Current numbers by stage: [CV results](reports/CV_RESULTS.md).
 - **The honest part:** it's a pilot. The sample is small and tilted toward finishes, and the confirmatory test runs at ~150 attempts ([why 150](research/rnc_science/POWER_NOTE.md)).
 
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
-| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position; reading the defender's two-on-one from neck crops shows a first hint (κ 0.24, bar 0.4) |
-| 🔴 Not yet | Spotting the second a choke starts; reading arm, grip and legs; odds and time to a finish from video alone; edited highlight reels |
+| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4) |
+| 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
 
@@ -27,11 +27,11 @@ All model numbers are on fights left out of training.
 
 | Piece | Result | What it means |
 |---|---|---|
-| Labeled data | 75 attempts from 43 men's UFC fights | Too few for the pre-registered test yet (~150) |
+| Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~150) |
 | Finish model v0.8 (expert priors + labels) | Brier 0.244 at 2 s vs 0.256 for guessing the average; 0.223 vs 0.256 as the position changes | Following the position adds real information; the 2-s snapshot alone is within noise |
-| Attempt detector | Frame ROC-AUC ~0.74 and PR-AUC ~0.3 (base rate ~0.14); flags 39% of the footage, so it overlaps 72 of 74 attempts where randomly placed flags would overlap ~64%; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/auto_demo.md)). Training on mirrored frames didn't help (0.741 vs 0.724, [details](reports/mirror_try.md)) |
-| Fully automatic pipeline | Attacker right 96%; odds Brier 0.258 vs 0.259; end-time error 23 s | No position labels: it can flag the attack but can't give useful odds yet ([details](reports/auto_demo.md)) |
-| Reading details from video | Best κ 0.24 (two-on-one); arm, grip and legs near chance | Needs many more labeled fights ([details](reports/factor_pilot.md)) |
+| Attempt detector | Frame ROC-AUC 0.79 (95% 0.75–0.83), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
+| Arm reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean test on new fights is still to come |
+| Other details from video | Grip, legs, defender's hands: near chance | Not readable yet ([earlier tests](reports/factor_pilot.md)) |
 | HP meter | Only 8 of 40 finishes reached HP 0 | Fighters usually tap before going out; HP is a readable estimate, not a measurement ([details](reports/hp_check.md)) |
 
 ### The science so far
@@ -73,10 +73,11 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 | [research/model/](research/model/) | Finish model, priors, validation and exploratory analyses |
 | [research/attempt_clf/](research/attempt_clf/) | Attempt detector and detail-reading experiments |
 | [phase3_labels/](phase3_labels/) | `labels.csv`, fight queues, schema, QA |
-| [tools/](tools/) | Labeler, overlay demos, local app, clip fetching and checks |
+| [tools/](tools/) | Labeler, demo videos, local app, clip fetching and checks |
 | [src/](src/) | Pose, two-fighter tracking, referee filter |
 | [reports/](reports/) | Every result as markdown ([older VICOS side experiment](reports/vicos_baseline/)) |
-| [docs/](docs/) | [Roadmap](docs/ROADMAP.md), [model spec](docs/MODEL_SPEC.md), [how-tos](docs/OPERATIONS.md), [code tour](docs/CODE_TOUR.md); working notes in [docs/internal/](docs/internal/) |
+| [docs/](docs/) | [Roadmap](docs/ROADMAP.md), [model spec](docs/MODEL_SPEC.md), [how-tos](docs/OPERATIONS.md), [code map](docs/CODE_TOUR.md); working notes in [docs/internal/](docs/internal/) |
+| [archive/](archive/) | Parked tools and old notes |
 | `data/`, `models/` | Local only (git-ignored): clips, datasets, weights |
 
 ## Setup
