@@ -2,7 +2,12 @@
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
-## ▶ Next session starts here (2026-11-01)
+## Computer vision update (2026-12-02)
+- 🟡 Results by stage: [CV_RESULTS.md](../../reports/CV_RESULTS.md). Detector 0.79; arm reader 0.72 (κ 0.37, below the bar); end to end weak.
+- 🔴 Owner: label the new-fight test, [NEW_TEST_FIGHTS.md](../../phase3_labels/NEW_TEST_FIGHTS.md).
+- ⚪ Then: one `arm_reader.py --new` run; pose-geometry experiment if time.
+
+## Earlier: session notes (2026-11-01)
 - 🟢 **Reels:** [footage-free](../media/rncv_reel.mp4) in the repo (dense layered bodies, `tools/mvp/reel.py`); footage version only at `data/mvp/rncv_reel_footage.mp4`, local.
 - 🟡 **New leads (exploratory):** damage going in ([damage.md](../../reports/damage.md): about ×3 per 50 strikes pooled, but not sturdy inside finish-list fights), time on the neck ([time_curve.md](../../reports/time_curve.md): flat after 5 s), HP check ([hp_check.md](../../reports/hp_check.md): weak, readable estimate only).
 - **Labels: 75 attempts / 43 fights**, QA clean. 23 fights left in `data/clips/to_label/`, including 7 long-control rounds ([NEXT_SESSION.md](../../phase3_labels/NEXT_SESSION.md)), failure rounds first. Press C on the on-screen clock in failure rounds.
