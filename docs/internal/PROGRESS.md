@@ -15,7 +15,7 @@
 - **Honest science status:** with labels alone, every effect's 95% interval includes "no effect" ([labels_only.md](../../reports/labels_only.md)); the directions match coaching. Model v0.8's stronger multipliers lean on priors. Leg control: the attempt vs back-take test does not confirm "retention" yet ([back_exposures.md](../../reports/back_exposures.md)).
 - **Model:** v0.8 Brier 0.244 vs 0.256 at 2 s, 0.223 as the position changes; too extreme (calibration slope 0.55), numbers kept and disclosed (MODEL_SPEC 4h).
 - **Detector:** frame ROC-AUC ~0.75, catches 95% of attempts (trigger 0.40/0.25), ~0.5 false alarms/min; fails on highlight reels. New clips now store mirrored features; switch on mirrored training at ~20 clips.
-- **Second-rater kit** is built (`tools/second_rater/`), parked: owner says low priority.
+- **Second-rater kit** is built (`archive/tools/second_rater/`), parked: owner says low priority.
 
 ## Fresh-eyes review (2026-10-26, concept and user-facing)
 - 🟢 Done: README rewritten for outsiders (results table with honest numbers); how-tos moved to [docs/OPERATIONS.md](../OPERATIONS.md); counts reconciled; MODEL_SPEC has a "current model" box; defender gauge renamed **choke meter** on screen ("consciousness" sounded like a medical measurement).
