@@ -33,3 +33,10 @@ Setup and training fights frozen in commit `31b0e2b`, before the new-fight label
 - It gets confused when the fighters break apart but stay close.
 - Labels only start right before a choke attempt, so back control without a choke counts as a "false alarm" here. Some
   of those alerts may be right about the back attack. Not measured; back-control-start labels (key K) would show how many.
+
+## Would more data help? (`reports/learning_curve.md`)
+- Detector: 0.78, 0.78, 0.79, 0.79 with 25/50/75/100% of the fights. Nearly flat: more of the same footage is unlikely to
+  help much; the method needs to change. This also means the earlier rise from 0.75 (40 fights) to 0.79 (58 fights)
+  should not be read as "more data did it" (the mix of footage changed too; not tested).
+- Arm reader: 0.65, 0.69, 0.72, 0.72. It rose, then levelled off; the runs overlap and the data is small, so a modest
+  gain from more labels is neither shown nor ruled out.

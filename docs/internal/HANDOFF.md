@@ -9,7 +9,8 @@ stop at a time, quizzing with the "Ask yourself" questions.
 - Arm reader frozen in commit `31b0e2b`. **Don't change its setup** before the new-fight test.
 - Demo videos, local only (broadcast pixels): `data/mvp/L03_allen_ridder_scored.mp4` (scored; the owner's favorite
   way to judge it) and `..._arm.mp4`.
-- Learning curve: `reports/learning_curve.md`.
+- Learning curve (`reports/learning_curve.md`): detector nearly flat (0.78 to 0.79), arm reader levels off at 0.72. Don't
+  expect more labels of the same kind to move the scores much; try method changes (items 2 and 3 below).
 - Parked and old material is in `archive/`.
 
 ## Next, in order

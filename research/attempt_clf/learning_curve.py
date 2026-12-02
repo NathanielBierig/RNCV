@@ -27,8 +27,11 @@ def arm(share, seed):
     for g in np.unique(grp):
         te = (grp == g) & (y >= 0)
         rest = np.unique(grp[grp != g])
-        use = rng.choice(rest, max(2, int(round(share * len(rest)))), replace=False)
-        tr = np.isin(grp, use) & (y >= 0) & (el >= 0)
+        while True:                      # a small sample can hold only one answer: draw again
+            use = rng.choice(rest, max(2, int(round(share * len(rest)))), replace=False)
+            tr = np.isin(grp, use) & (y >= 0) & (el >= 0)
+            if len(np.unique(y[tr])) == 2:
+                break
         if te.any():
             p[te] = ar.fit_predict(X, Xm, y, tr, te)
     _, t, s = ar.attempts(rows, key, el, p, truth)
