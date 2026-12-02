@@ -1,6 +1,6 @@
 """Phase 2b smoke test: RTMO-m pose + two-fighter selection on UFC clips (laptop CPU).
 
-Pipeline per processed frame (research/pose_sweep/FINDINGS.md has the evidence):
+Pipeline per processed frame (archive/research/pose_sweep/FINDINGS.md has the evidence):
   RTMO-m at score_thr 0.3 / nms_thr 0.65 (the 0.7 default drops the tangled
   second fighter) -> src/two_fighters.select (drop crowd, duplicates; with 3+
   people keep the most-overlapping pair) -> 2-slot tracker that fills a missing

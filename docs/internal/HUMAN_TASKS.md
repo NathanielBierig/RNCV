@@ -1,7 +1,7 @@
 # Your tasks (most urgent first)
 
 ## ▶ Now (updated 2026-11-03)
-1. 🔴 **Label failure rounds first** ([NEXT_SESSION.md](../../phase3_labels/NEXT_SESSION.md)): Vera R3, Barcelos R4, Holland R2, then finish fights. Press C on the on-screen clock.
+1. 🔴 **Label failure rounds first** ([NEXT_SESSION.md](../../archive/notes/NEXT_SESSION.md)): Vera R3, Barcelos R4, Holland R2, then finish fights. Press C on the on-screen clock.
 2. 🟡 **Mark back-control starts** (about 20 min, estimate): open each clip that has labeled attempts, go back to where back control began (hooks or seatbelt first in, before any choke) and press **K**. It fills the next saved attempt. Reload the labeler first. In new fights, press K before S.
 3. 🟢 License chosen (2026-11-03): MIT for code, CC BY-NC 4.0 for labels and writing (`LICENSING.md`).
 4. 🟡 Decide whether display numbers stay as they are or use the calibrated version (the repo is already public).
@@ -102,7 +102,7 @@ Owned by the secretary session. Tick a box when done and tell the secretary. Tim
 - [ ] **0a. Two quick answers for Main** (2 min): (1) keep Elkins row 1 (113.4-140.9) or rows 2+3? (2) OK to add `compilation` to the 3 Sterling rows and `pilot` to the first 15 rows at commit time? Close the labeler tab first, then Main edits `labels.csv`. Check: [reports/labels_qa.md](../../reports/labels_qa.md).
 - [x] ~~**0. Approve PREREG amendment A2**~~ approved 2026-10-21 (new `upper_body` variable: body_lock / seatbelt / none). Main is asking you. Recommended: approve, it is descriptive only.
 
-- [ ] **1. Pilot labeling, in short sittings** (3–5 attempts per sitting, 15–20 min). Open `tools/labeler/index.html` in Chrome or Edge, click "Link labels.csv" so every save is written, and follow [phase3_labels/PILOT.md](../../phase3_labels/PILOT.md) (8 successes + 7 failures). Timing is logged automatically. **Step-by-step: see "How to label" at the bottom of this file.**
+- [ ] **1. Pilot labeling, in short sittings** (3–5 attempts per sitting, 15–20 min). Open `tools/labeler/index.html` in Chrome or Edge, click "Link labels.csv" so every save is written, and follow [phase3_labels/PILOT.md](../../archive/notes/PILOT.md) (8 successes + 7 failures). Timing is logged automatically. **Step-by-step: see "How to label" at the bottom of this file.**
 - [ ] **2. Read [docs/CODE_TOUR.md](../CODE_TOUR.md)** (30 min).
 - [ ] **3. Decide corner (red/blue) labeling:** (a) one click per clip in the UI ("this skeleton is red"), or (b) pull red/blue from fight data (ufcstats/Tapology) and match by appearance. The main session will recommend one.
 - [ ] **4. Housekeeping:** archive idle helper sessions in the RNCV sidebar group (chief-of-staff, critic, entrepreneur, ufc-labels, code-tour, build-phase2). Keep Main and Secretary.

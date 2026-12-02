@@ -31,6 +31,6 @@ The clips in `data/clips/` are **gsp_bisping, pantoja_asakura_r2 and sterling_sa
 
 **Reading:**
 - The joint threshold isn't the main problem. Even at *any* confidence, the second person is missing in 63–84% of frames. RTMO usually returns **one** person for two tangled fighters.
-- A likely cause is RTMO's own defaults: `score_thr 0.7`, and `nms_thr 0.45`, which deletes a box overlapping another by > 45%. Back-control boxes overlap heavily. `research/pose_sweep/` re-runs the clips over a grid of these thresholds **Results: [research/pose_sweep/FINDINGS.md](../research/pose_sweep/FINDINGS.md).** In short, the cutoff is the culprit: score_thr 0.3 lifts two-person frames to 73–92%. Automatic referee removal is not solved yet.
+- A likely cause is RTMO's own defaults: `score_thr 0.7`, and `nms_thr 0.45`, which deletes a box overlapping another by > 45%. Back-control boxes overlap heavily. `research/pose_sweep/` re-runs the clips over a grid of these thresholds **Results: [research/pose_sweep/FINDINGS.md](../archive/research/pose_sweep/FINDINGS.md).** In short, the cutoff is the culprit: score_thr 0.3 lifts two-person frames to 73–92%. Automatic referee removal is not solved yet.
 - By the PLAN 2b gate (≥ 60% usable frames during back control), **this is a no-go with default settings.** Don't spend labeling hours on pose-dependent work until the sweep or a fallback (top-down detector + RTMPose, or fine-tuning on corrected frames) passes.
 - The science study (hand-labeled factors) is **not affected**. It needs no pose.

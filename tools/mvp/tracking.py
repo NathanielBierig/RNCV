@@ -1,6 +1,6 @@
 """Fighter tracking layer for the MVP overlay: what the vision system sees, drawn on the fighters.
 
-Only draws what is reliable (research/pose_review/REVIEW.md: whole skeletons are often mixed in tangled
+Only draws what is reliable (archive/research/pose_review/REVIEW.md: whole skeletons are often mixed in tangled
 positions, but person boxes and confident heads/limbs are usable):
   - the referee is dropped first (src/referee.py: black shirt / trousers vs bare skin, threshold 0.6)
   - corner-bracket box around the pair (union of the person boxes overlapping the top box), smoothed
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKEL = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
 HEAD = [0, 1, 2, 3, 4]
 KP_THR, HEAD_THR = 0.55, 0.45
-REF_THR = 0.6                 # referee_score above this = referee (research/referee/, dark-aware rule)
+REF_THR = 0.6                 # referee_score above this = referee (archive/research/referee/, dark-aware rule)
 
 
 def compute(clip, stride=2):
