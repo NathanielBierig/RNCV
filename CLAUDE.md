@@ -17,3 +17,17 @@ RNCV = RNC + CV. A UFC-only study of what makes rear-naked chokes finish (pre-re
 - **Venvs (short paths):** `%USERPROFILE%\.venvs\rncv` (pose, training), `ufc-cv` (OpenCV, pandas, Pillow, Kaggle CLI, QA, MVP demo), `clip` (open_clip image features).
 - **Status (2026-12-02):** 119 labeled rows; four hypotheses, none confirmed. Detector frame ROC-AUC 0.79 (58 fights) but many false alarms and no choke start. Arm reader (under chin vs over jaw) ROC-AUC 0.72, κ 0.37 (below the 0.4 bar), weak from the detector's start; other details near chance. By stage: `reports/CV_RESULTS.md`. Clean new-fight test pending (`phase3_labels/NEW_TEST_FIGHTS.md`). Odds/time from video: no gain. Model v0.8 (`docs/MODEL_SPEC.md`); `docs/paper/PILOT_REPORT.md` covers the 75-attempt pilot.
 - **Background work:** start sessions or scheduled tasks only when the owner asks (they often do: "make an agent", "keep running"). Within a granted window, move on to the next issue instead of stopping to report. Don't burn tokens.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (public repo). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` at the root. See `docs/agents/domain.md`.
