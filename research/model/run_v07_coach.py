@@ -41,7 +41,7 @@ def fit_cov(rows, cards):
     return beta, np.linalg.inv((X * (w * p * (1 - p))[:, None]).T @ X + np.diag(P))
 
 
-LEAN_DROP = ("legs_hooks", "chin_tucked")   # v0.8: factors the labels can't support yet are shrunk to no effect
+LEAN_DROP = ("legs_hooks", "chin_tucked", "fatigue")   # v0.8: factors the labels can't support are shrunk to no effect; attacker fatigue added 2026-12-06 (owner; reports/fatigue_separability.md)
 
 
 def setup(coach=True, lean=True):
