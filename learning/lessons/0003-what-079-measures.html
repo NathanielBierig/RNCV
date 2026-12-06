@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. What 0.79 measures</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 3 · <a href="0002-clip-logistic.html">lesson 2</a> · <a href="../reference/curriculum.html">full curriculum</a></p>
+<h1>What does 0.79 actually measure?</h1>
+
+<h2>Warm-up (from memory)</h2>
+<div class="quiz" data-answer="1" data-why="Your labels fit the logistic regression's weights. CLIP is frozen."><p>Your labels set…</p>
+<button>numbers inside CLIP</button><button>the regression's weights</button><button>the crop's size</button></div>
+<div class="quiz" data-answer="2" data-why="ROC-AUC compares one random positive with one random negative."><p>0.79 compares which two frames?</p>
+<button>two attempt frames</button><button>two other frames</button><button>one of each</button></div>
+
+<h2>The worry</h2>
+<p>A <b>shortcut</b> is when a model scores well for the wrong reason, such as reading the background instead of the thing you care about (<a href="https://arxiv.org/abs/2004.07780">Geirhos et al.</a>). To judge 0.79, ask what the two piles of frames are.</p>
+<div class="flow"><span>frame</span><i>→</i><span>crop to<br>fighters</span><i>→</i><span>CLIP</span><i>→</i><span class="learn">logistic<br>regression</span><i>→</i><span>score</span></div>
+<div class="flow"><span>earlier fighting<br><b>negative</b></span><i>→</i><span class="learn">labeled attempt<br><b>positive</b></span><i>→</i><span>later fighting<br><b>negative</b></span></div>
+
+<h2>1. What counts as "no"?</h2>
+<p>For a full-fight video, only a stretch around your attempts is used:</p>
+<pre>keep = (t >= first_start - 120) & (t &lt;= last_end + 30)   # which frames are used
+y    = 1 if t is inside any attempt, else 0              # the answers</pre>
+<p class="src">Shortened and renamed for reading. Real code: <a href="../../research/attempt_clf/attempt_clf.py" data-lines="81-88">attempt_clf.py lines 81–88</a>. <code>t</code> = time in the video, seconds.</p>
+<p>So most "no" frames come from the same fight, shortly before or after. Compilation videos keep only frames near an attempt. Fully watched rounds with no choke are the exception: all "no".</p>
+<p>Inferred: telling these apart is harder than telling grappling from crowd shots.</p>
+
+<h2>2. Is it only telling fights apart?</h2>
+<p>Maybe some fights just score high everywhere. Test: compare frames <b>only within the same fight</b>.</p>
+<table><tr><th>One-frame detector</th><th>Result</th></tr>
+<tr><td>All pairs of frames</td><td>0.788</td></tr>
+<tr><td>Pairs inside one fight only</td><td>0.788</td></tr>
+<tr><td>The middle fight</td><td>0.77</td></tr>
+<tr><td>Fights worse than guessing</td><td>6 of 58</td></tr></table>
+<p class="src">From <a href="../scripts/check_detector.py">check_detector.py</a>, re-run 2026-12-04. A learning script, not a published report.</p>
+<p>The score holds up, so that is not the explanation. It is uneven, though: some fights fail.</p>
+
+<h2>3. Is it only the camera shot?</h2>
+<p>A <b>baseline</b> is a deliberately simple method to compare against. Here: describe each frame with just 7 numbers, "how much does it look like a wide shot, a close-up, an overhead view…". CLIP gets these by comparing the picture with those sentences, with no training for the task. That is called <b>zero-shot</b>.</p>
+<table><tr><th>On the older set of 40 fights</th><th>ROC-AUC</th></tr>
+<tr><td>Guessing</td><td>0.50</td></tr>
+<tr><td>7 shot-type numbers only</td><td>0.69</td></tr>
+<tr><td>The detector then</td><td>0.75</td></tr></table>
+<p class="src"><a href="../../research/attempt_clf/angles_output.txt" data-lines="13-17">angles_output.txt lines 13–17</a>; the 7 sentences are in <a href="../../research/attempt_clf/angles.py" data-lines="27-35">angles.py lines 27–35</a>.</p>
+<p>A simple description of the view gets much of the way there. This does not prove the detector uses only that, and it has not been repeated at 58 fights.</p>
+
+<h2>4. What it does in practice</h2>
+<table>
+<tr><td>Attempts its alerts overlap</td><td>90% (random placement: 62%)</td></tr>
+<tr><td>Footage it flags</td><td>41% (only 7% is inside an attempt)</td></tr>
+<tr><td>Alerts that touch an attempt</td><td>32%</td></tr>
+<tr><td>Finds the choke's start</td><td>no</td></tr></table>
+<p class="src"><a href="../../reports/CV_RESULTS.md" data-lines="5-20">CV_RESULTS.md lines 5–20</a>.</p>
+<p>Your viewing notes add: back control with no choke counts as a false alarm, because labels start just before a choke (<a href="../../reports/CV_RESULTS.md" data-lines="30-34">lines 30–34</a>). How many alerts that explains is not measured.</p>
+<div class="box">Safe wording: "It ranks frames from labeled back attacks above other nearby frames, well above chance. It is not a choke detector: it over-flags and can't find the start."</div>
+<p>Also: CLIP sees only the middle square of the crop, so part of a wide pile can be cut off. The effect on the score is untested.</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="0" data-why="Negatives come mostly from the watched stretch around attempts."><p>Most "no" frames show…</p>
+<button>the same fight nearby</button><button>crowds between the fights</button><button>other sports on video</button></div>
+<div class="quiz" data-answer="1" data-why="Within-fight pairs scored the same, so fight-to-fight differences don't explain it."><p>Within-fight score matching overall means…</p>
+<button>every fight scores equally</button><button>fight differences aren't why</button><button>shot type doesn't matter</button></div>
+<div class="quiz" data-answer="2" data-why="It shows how far a very simple clue gets, so the detector's gain over it is what to look at."><p>The 0.69 baseline shows…</p>
+<button>the detector is useless</button><button>the labels are wrong</button><button>simple clues get far</button></div>
+<div class="quiz" data-answer="0" data-why="Random placement already overlaps 62%, because the alerts cover so much footage."><p>Why compare 90% with 62%?</p>
+<button>big alerts overlap anyway</button><button>old runs scored lower</button><button>some labels are missing</button></div>
+
+<h2>Your turn</h2>
+<div class="box">Without scrolling up, answer in the chat as if an interviewer asked: <b>"Isn't your 0.79 just detecting that two fighters are on screen?"</b> Say what the "no" frames are, one check that supports you, and one thing that limits the claim. Ask me about anything unclear.</div>
+<p>Read next: <a href="https://arxiv.org/abs/2004.07780">Geirhos et al., "Shortcut Learning in Deep Neural Networks"</a> (introduction only).</p>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+</body></html>

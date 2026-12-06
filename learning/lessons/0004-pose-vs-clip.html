@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4. Pose model vs CLIP</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 4 · <a href="0003-what-079-measures.html">lesson 3</a> · <a href="../reference/curriculum.html">full curriculum</a></p>
+<h1>Two models, two jobs. Which one did the project train further?</h1>
+
+<h2>Warm-up (from memory)</h2>
+<div class="quiz" data-answer="2" data-why="It is a ranking score over pairs of frames from one fight, not a share of fights."><p>Within-fight 0.788 measures…</p>
+<button>most fights score well</button><button>most frames are right</button><button>same-fight ranking</button></div>
+<div class="quiz" data-answer="0" data-why="Camera angle changes inside a fight, so comparing within a fight cannot remove it. The check was about whole fights scoring high or low."><p>Which did that check not rule out?</p>
+<button>camera angle clues</button><button>fight-wide scores</button><button>too few raw frames</button></div>
+
+<h2>1. Five words first</h2>
+<table>
+<tr><td><b>Keypoint</b></td><td>one marked spot on a body, as x, y: nose, left elbow… This project's models mark 17 per person (<a href="https://docs.ultralytics.com/tasks/pose">list</a>).</td></tr>
+<tr><td><b>Pose model</b></td><td>finds people and their keypoints. Joined up, the dots make a stick figure (a "skeleton").</td></tr>
+<tr><td><b>Person box</b></td><td>the rectangle drawn around one person.</td></tr>
+<tr><td><b>Pretrained</b></td><td>already trained by someone else on a large dataset.</td></tr>
+<tr><td><b>Fine-tuning</b></td><td>continuing to train a pretrained model on your own kind of examples, so its inside numbers change (<a href="https://d2l.ai/chapter_computer-vision/fine-tuning.html">d2l.ai</a>).</td></tr>
+</table>
+
+<h2>2. Who does what</h2>
+<p><b>Pose model:</b> <i>where</i> are the people? <b>CLIP:</b> what does that cut-out <i>look like</i>? <b>Logistic regression:</b> the yes/no score.</p>
+<div class="flow"><span>frame</span><i>→</i><span style="border:2px dashed"><b>pose model</b><br>fine-tuned</span><i>→</i><span>cut-out</span><i>→</i><span><b>CLIP</b><br>frozen</span><i>→</i><span class="learn"><b>logistic regression</b><br>your labels</span><i>→</i><span>score</span></div>
+<p class="dim">Dashed: trained further on public images, not your labels. Outlined: trained on your labels. Plain: never changed.</p>
+<p><b>Worked example, one frame.</b></p>
+<table>
+<tr><th></th><th>Detector (0.79)</th><th>Arm reader (0.72)</th></tr>
+<tr><td>Uses from the pose model</td><td>person boxes</td><td>boxes, head points, and keypoints to drop the referee</td></tr>
+<tr><td>Cut-out</td><td>the top box plus boxes overlapping it, with padding</td><td>a square around the heads</td></tr>
+</table>
+<pre>top  = first box                       # the model's most confident person
+keep = every box that overlaps top     # the "pile"</pre>
+<p class="src">Reworded. Real code: <a href="../../research/attempt_clf/attempt_clf.py" data-lines="29-45">attempt_clf.py lines 29–45</a> (detector); <a href="../../tools/save_neck_crops.py" data-lines="66-80">save_neck_crops.py lines 66–80</a> (arm reader). <code>det</code> = the pose model.</p>
+<p>Neither one reads a whole stick figure to decide anything about the choke.</p>
+
+<h2>3. What was fine-tuned</h2>
+<p>Only the pose model. It started as <b>YOLO11m-pose</b>, pretrained on everyday photos (COCO), then trained for up to 4 hours more on two public sets of close-contact images, <b>Harmony4D</b> (grappling, MMA) and <b>VICOS</b> (jiu-jitsu), on Kaggle. No UFC footage (<a href="../../docs/KAGGLE_FINETUNE.md" data-lines="1-8">KAGGLE_FINETUNE.md</a>, <a href="../../notebooks/kaggle_finetune_pose/build_notebook.py" data-lines="527-534">training code</a>).</p>
+<div class="box">CLIP was <b>not</b> fine-tuned. Your RNC labels never reached the pose model.</div>
+<p>The aim: stop losing the second, tangled fighter.</p>
+
+<h2>4. Did it work? Two different tests</h2>
+<h3>Test A: public images with known answers</h3>
+<p>"Both found" = both people's keypoints land close enough to the true ones. (Closeness is scored 0 to 1, called <b>OKS</b>; 0.5 or more counts.) "Extra" = detections that match no labeled person.</p>
+<table>
+<tr><th>1,135 test images</th><th>Before</th><th>Fine-tuned</th><th>RTMO*</th></tr>
+<tr><td>Both found</td><td>70%</td><td>79%</td><td>80%</td></tr>
+<tr><td>Extra per image</td><td>0.94</td><td>0.02</td><td>2.17</td></tr>
+<tr><td>Both found, jiu-jitsu part only (217)</td><td>29%</td><td>35%</td><td>58%</td></tr>
+</table>
+<p class="src">*RTMO is a different, ready-made pose model the project used first. <a href="../../reports/finetune_rncv_pose_v1_results.md" data-lines="1-18">Results file</a>.</p>
+<p>Better than its starting point and far fewer extras. Careful: bystanders are not labeled in the Harmony4D images, so some "extras" are real people the fine-tuned model learned to ignore (<a href="../../docs/KAGGLE_FINETUNE.md">training guide</a>). Not better than RTMO at finding both.</p>
+
+<h3>Test B: your UFC attempts</h3>
+<table>
+<tr><th></th><th>RTMO</th><th>Fine-tuned</th></tr>
+<tr><td>Frames with two stick figures (middle of 16 attempts)</td><td>68%</td><td>76%</td></tr>
+<tr><td>Frames where both figures are <i>correct</i>, judged by eye (48 frames)</td><td>1</td><td>3</td></tr>
+</table>
+<p class="src"><a href="../../reports/pose_attempts_finetuned.md" data-lines="1-26">Coverage report</a>; <a href="../../archive/research/pose_review/REVIEW.md" data-lines="1-24">review by eye</a> (one grader, each count ±2).</p>
+<p><b>Worked example.</b> In two frames of one attempt (row 4, start and middle), the review's grader found mixed figures: head and shoulders from different bodies, so the "neck" landed on the defender's chest or glove (<a href="../../archive/research/pose_review/REVIEW.md" data-lines="84">REVIEW.md line 84</a>). A figure that exists counts in the first row even if it is mixed like that.</p>
+<p>So the first check shows figures <b>exist</b>, not that they are <b>right</b>. 3 versus 1 is too small to call a gain. A second, longer fine-tune did not help.</p>
+<p>The review's explanation: the two bodies fill almost the same box, so their joints get mixed.</p>
+
+<h2>5. Did it raise 0.79 or 0.72?</h2>
+<div class="box"><b>Not measured.</b> No run found that swaps in another box finder and re-scores.</div>
+<p>What was measured is <i>cutting out</i> at all, on an early set of 19 fights: whole frame <b>0.66</b>, fighter cut-out <b>0.70</b> (<code>git show 9ae9456:reports/attempt_detector_v2_output.txt</code>). Small, with no range given. It does not compare the fine-tuned model with any other.</p>
+<p>The code's reason for still using the boxes: they stay reliable when skeletons are mixed (<a href="../../research/attempt_clf/attempt_clf.py" data-lines="29-32">its note</a>). I found no measurement of that.</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="1" data-why="Only the pose model was fine-tuned. CLIP is frozen; the regression is trained from scratch on your labels."><p>Which model was fine-tuned?</p>
+<button>the frozen CLIP model</button><button>the YOLO pose model</button><button>the final regression</button></div>
+<div class="quiz" data-answer="0" data-why="The detector only takes boxes."><p>The detector uses the pose model for…</p>
+<button>boxes to cut out</button><button>joints to measure</button><button>scores to average</button></div>
+<div class="quiz" data-answer="2" data-why="Coverage counts figures; only the by-eye check asks whether they sit on the right bodies."><p>76% "tracked" shows two figures…</p>
+<button>are on the right people</button><button>raise the detector score</button><button>exist, maybe mixed up</button></div>
+<div class="quiz" data-answer="1" data-why="The fine-tune was never swapped out and re-scored."><p>The fine-tune's effect on 0.79 is…</p>
+<button>a small measured gain</button><button>unknown, never tested</button><button>a small measured loss</button></div>
+<div class="quiz" data-answer="0" data-why="70 to 79 is against its own start; RTMO is at 80."><p>79% "both found" beats…</p>
+<button>its own starting model</button><button>the ready-made RTMO</button><button>every model compared</button></div>
+
+<h2>Your turn</h2>
+<div class="box">Without scrolling up, answer in the chat as if an interviewer asked: <b>"You fine-tuned a model. Which one, what did it improve, and did it help your results?"</b> Ask me about anything unclear.</div>
+<p>Read next: <a href="https://d2l.ai/chapter_computer-vision/fine-tuning.html">Dive into Deep Learning, "Fine-Tuning"</a> (the opening steps only; its example is classifying pictures, not pose).</p>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+</body></html>

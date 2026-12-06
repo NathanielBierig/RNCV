@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. How the results were reached</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 6 · <a href="0005-finish-model.html">lesson 5</a> · <a href="../reference/curriculum.html">full curriculum</a></p>
+<h1>Why did the results improve, what failed, and was it more labels?</h1>
+
+<h2>Warm-up (from memory)</h2>
+<div class="quiz" data-answer="1" data-why="A person types the position; video can only decide when the number shows."><p>The finish % value comes from…</p>
+<button>the video detector score</button><button>the typed choke position</button><button>the arm reader call</button></div>
+<div class="quiz" data-answer="2" data-why="Each fight is scored by a model that never saw it, so it cannot simply remember that fight."><p>Leaving one fight out checks…</p>
+<button>how fast training runs</button><button>which labels are wrong</button><button>performance on unseen fights</button></div>
+
+<h2>1. Three acts</h2>
+<div class="flow"><span><b>1. Skeletons</b><br>read the joints</span><i>→</i><span><b>2. Whole pictures</b><br>find the back attack</span><i>→</i><span class="learn"><b>3. Close-up of necks</b><br>read the arm</span></div>
+
+<h2>2. Act 1: skeletons</h2>
+<p>The first plan was to read body positions from keypoints (lesson 4). On a public jiu-jitsu dataset, <b>VICOS</b>, a position classifier reached <b>macro-F1 0.63</b> (<a href="../../reports/vicos_baseline/TRAINING_STATUS.md">status file</a>). Macro-F1 is a 0 to 1 score that averages how well each position is recognized, counting rare ones as much as common ones.</p>
+<p>That score used the dataset's own keypoints. With the project's pose model supplying them, the same task scored <b>0.47</b> (commit <code>afdf57f</code>). And on UFC footage, two tangled bodies produced <b>mixed skeletons</b>: a review by eye found the correct pair in only <b>4 of 48</b> frames (commit <code>d3b410f</code>). A reworked idea was also scored and dropped (<code>45b248d</code>).</p>
+<div class="box">Decision: stop using skeletons to understand the choke. Look at the picture itself (CLIP, lesson 2).</div>
+
+<h2>3. Act 2: the back-attack detector</h2>
+<table>
+<tr><th>When</th><th>Fights</th><th>Frame ROC-AUC</th><th>What was different</th></tr>
+<tr><td>Oct 21</td><td>6</td><td>0.46</td><td>first try, at guessing level</td></tr>
+<tr><td>Oct 22</td><td>19</td><td>0.66 → 0.70</td><td>more fights; then cutting out the fighters</td></tr>
+<tr><td>Oct 26</td><td>19</td><td>0.74</td><td>also sees the past 2–4 seconds</td></tr>
+<tr><td>Oct 27</td><td>29</td><td>0.80</td><td>more fights, 3× more non-attempt footage</td></tr>
+<tr><td>Oct 28</td><td>40</td><td>0.74–0.76</td><td>more fights and non-attempt footage</td></tr>
+<tr><td>Dec 2</td><td>58</td><td>0.79</td><td>more fights</td></tr>
+</table>
+<p class="src">Commits <code>a01eac5</code>, <code>c3084f8</code>, <code>9ae9456</code>; <a href="../../reports/attempt_detector_v2.md">detector report</a>; <a href="../../reports/CV_RESULTS.md">CV results</a>.</p>
+<p><b>Read this table carefully.</b> Each row was tested on a <i>different</i> set of fights. So the rows are different exams, not one student's progress. The report itself calls the 0.80 <a href="../../reports/attempt_detector_v2.md" data-lines="4">"partly luck"</a>.</p>
+
+<h3>Was it more labels?</h3>
+<p>The clean way to ask: keep the exam fixed, and train on only part of the data. That is a <b>learning curve</b>.</p>
+<table>
+<tr><th>Share of training fights</th><th>25%</th><th>50%</th><th>75%</th><th>100%</th></tr>
+<tr><td>Detector</td><td>0.78</td><td>0.78</td><td>0.79</td><td>0.79</td></tr>
+<tr><td>Arm reader</td><td>0.65</td><td>0.69</td><td>0.72</td><td>0.72</td></tr>
+</table>
+<p class="src"><a href="../../reports/learning_curve.md" data-lines="1-21">learning_curve.md</a> · <a href="../../reports/CV_RESULTS.md" data-lines="37-41">what it means</a></p>
+<p><b>Detector:</b> almost flat. A quarter of the fights already gives nearly the same score, so more of the same footage is unlikely to help much, and the later numbers should not be credited to "more data". <b>Arm reader:</b> rose, then levelled; the runs overlap, so a modest gain from more labels is neither shown nor ruled out.</p>
+<p>The context trick is a similar story: it gave 0.70 → 0.74 early on, but at 58 fights it is 0.788 without and 0.793 with (<a href="../scripts/check_detector.py">our own check</a>). Almost nothing.</p>
+
+<h2>4. Act 3: reading the arm</h2>
+<p>Whole pictures could not read details: arm position scored <b>0.57</b> (<a href="../../reports/factor_pilot.md">factor pilot</a>). So the picture was cut tightly around the heads. The first head crops were still at guessing level (about 0.5, up to 20 fights), even with a stronger image model, DINOv2.</p>
+<p>The frozen arm reader reaches <b>0.72</b> on 84 attempts, 41 fights. Compared with the early tries it has more attempts and a fixed recipe (no crops from before the attempt, averaging seconds 1 to 4, its own training settings). It also holds out whole attackers, a stricter test than holding out fights. Which of these helped is <i>inferred</i> to be a mix (<a href="../../research/attempt_clf/arm_reader.py" data-lines="1-16">arm_reader.py</a>). How much each one added was <b>not measured</b>.</p>
+<p>The settings were chosen after seeing a weaker result on the same attempts, so 0.72 is <b>somewhat optimistic</b>. Adding 5 attempts moved it from 0.75 to 0.72. A clean test on new fights is still waiting.</p>
+
+<h2>5. What was tried and did not help</h2>
+<table>
+<tr><th>Idea</th><th>Result</th></tr>
+<tr><td>A model for the moment a choke starts</td><td>0.56, close to guessing</td></tr>
+<tr><td>Head crops for the detector</td><td>0.69 alone; 0.73 combined, against 0.74</td></tr>
+<tr><td>Camera cuts and shot types</td><td>no gain (about 0.75)</td></tr>
+<tr><td>A bigger CLIP model (ViT-B-16), 19 fights</td><td>0.70, no gain</td></tr>
+<tr><td>Mirrored training pictures</td><td>0.724 against 0.741 without</td></tr>
+<tr><td>Finish odds and time from pixels</td><td>no gain over guessing the average</td></tr>
+<tr><td>Grip, legs, defender's hands</td><td>near guessing</td></tr>
+</table>
+<p class="src"><a href="../../reports/attempt_detector_v2.md">detector report</a> · <a href="../../reports/mirror_try.md">mirror_try.md</a> · <a href="../../reports/auto_odds.md">auto_odds.md</a>. Scores in different rows come from different stages and should not be compared with each other.</p>
+<div class="box"><b>The most useful failure:</b> seven numbers describing only the <i>kind of shot</i> (wide, close-up, overhead…) score <b>0.69</b> on their own, against 0.75 for the detector then. So much of the detector's skill is recognizing close-up grappling, not a choke. The report says "mostly"; that wording is a reading of the numbers, not a separate measurement.</div>
+
+<h2>6. The finish model failed too</h2>
+<p>The first demo (MVP 0.1) showed <b>2%</b> at 3 seconds and <b>33%</b> at the moment of a knockout. Three causes: it multiplied everything by a number that started at zero and grew with time; some effects learned from only 34 attempts came out backwards; and a late two-on-one cut the number sharply. The rebuild removed the time ramp and added expert cards (lesson 5); the locked figure-four then read 93% (<a href="../../docs/MODEL_SPEC.md" data-lines="11">MODEL_SPEC</a>).</p>
+<p>Two later corrections: re-running with labels only showed every range includes "no effect", so the strong claims had leaned on priors (commit <code>34a0ff4</code>); and after an outside-style critique, weaker estimates and caveats were added (<code>aafe3b0</code>).</p>
+
+<h2>7. The science question</h2>
+<p>Three guesses were written down <b>before</b> labeling (called <b>pre-registration</b>): arm under the chin helps a finish, strong leg control helps, the defender's two hands hurt. A fourth, better grips help, was added later and counts only new attempts (<a href="../../docs/paper/PILOT_REPORT.md">pilot report</a>).</p>
+<p><b>None is confirmed, and none is disproved.</b> The deciding test has not been run; it is planned at about 150 labeled attempts. Even then, a later simulation says that if the true effects are as small as the labels alone suggest, the arm-under-chin guess would <b>most likely stay inconclusive</b> (supported in only 33% of simulated studies; about 250 attempts gives 63%) (<a href="../../research/rnc_science/POWER_NOTE.md" data-lines="19-30">power note</a>).</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="2" data-why="Different fights in each row mean the rows are not directly comparable."><p>Why not read 0.46→0.79 as steady progress?</p>
+<button>the metric kept changing</button><button>the code was lost</button><button>the test fights changed</button></div>
+<div class="quiz" data-answer="0" data-why="0.78 at a quarter of the data against 0.79 at all of it."><p>The detector's learning curve says…</p>
+<button>more footage helps little</button><button>more footage helps greatly</button><button>less footage helps more</button></div>
+<div class="quiz" data-answer="1" data-why="Skeletons of two tangled people got mixed up on UFC footage."><p>Skeletons were dropped mainly because…</p>
+<button>they ran too slowly</button><button>joints got mixed up</button><button>labels cost too much</button></div>
+<div class="quiz" data-answer="2" data-why="The deciding test has not been run."><p>The pre-registered guesses are currently…</p>
+<button>all confirmed as true</button><button>all shown as false</button><button>not yet decisively tested</button></div>
+
+<h2>Your turn</h2>
+<div class="box">In the chat, without scrolling up: <b>"Tell me about something that didn't work, and what you did next."</b></div>
+<p>Read next: <a href="../../reports/attempt_detector_v2.md">the detector report</a>, the project's own record of tries and rejections. Ask me about anything unclear.</p>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+</body></html>

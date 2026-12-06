@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. What ROC-AUC says</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 1 of 6</p>
+<h1>What 0.79 and 0.72 say, and what they don't</h1>
+
+<p class="box">New to these words? Do <a href="0000-before-roc.html">the background page</a> first.</p>
+<h2>The idea</h2>
+<p>A <b>model score</b> is a number the computer gives one item: "how much does this look like a yes?". A <b>positive</b> is a real yes (from the labels), a <b>negative</b> a real no.</p>
+<div class="box"><b>ROC-AUC</b>: pick one random positive and one random negative. ROC-AUC is the chance the positive gets the higher score. 0.5 is coin-flipping, 1.0 is perfect.</div>
+<p>It judges <b>ranking</b> only. It never asks where you draw the line between "yes" and "no". That line is the <b>threshold</b>.</p>
+
+<h2>Try it (toy numbers, not RNCV data)</h2>
+<p>Shaded = real positive. Green ring = flagged at your threshold.</p>
+<div id="dots"></div>
+<input type="range" id="th" min="0" max="1" step="0.05" value="0.55" aria-label="threshold">
+<p id="read"></p>
+<p>Count the (positive, negative) pairs where the positive scores higher. There are 3 × 4 = 12 pairs. Work out the AUC before opening this.</p>
+<details><summary>Answer</summary><p>0.9 beats 4 negatives, 0.6 beats 3, 0.4 beats 2. So 9 of 12 = <b>0.75</b>. Moving the slider changed the flags but never this number.</p></details>
+
+<h2>Your two numbers rank different things</h2>
+<table>
+<tr><th></th><th>Detector: 0.79</th><th>Arm reader: 0.72</th></tr>
+<tr><td>One item is</td><td>a <b>frame</b> (2 per second)</td><td>a whole <b>attempt</b></td></tr>
+<tr><td>Positive means</td><td>inside a labeled attempt</td><td>arm under the chin</td></tr>
+<tr><td>Negative means</td><td>outside one</td><td>arm over the jaw</td></tr>
+<tr><td>How many</td><td>25,606 frames, 58 fights, 9.8% positive</td><td>84 attempts, 41 fights, 58 under the chin</td></tr>
+<tr><td>Help given</td><td>none on timing</td><td>start time given by hand</td></tr>
+<tr><td>95% range</td><td>0.75 to 0.83</td><td>0.57 to 0.84</td></tr>
+</table>
+<p class="src">Scores and ranges: <a href="../../reports/CV_RESULTS.md" data-lines="5-7">CV_RESULTS.md lines 5 and 7</a>. Frame counts: <a href="../scripts/check_detector.py">check_detector.py</a>, run 2026-12-03. Attempt counts: <a href="../../reports/arm_reader.md">arm_reader.md</a>.</p>
+<p>So 0.79 reads: "take a random attempt frame and a random other frame; about 79 times in 100 the attempt frame scores higher."</p>
+
+<h2>Where the scores come from</h2>
+<p><b>Leave-one-fight-out</b>: train on all fights but one, score the one left out, repeat. Every score comes from a model that never saw that fight (<a href="../../research/attempt_clf/detector_v2.py" data-lines="53-65">detector_v2.py lines 53–65</a>). The arm reader also keeps all fights sharing an attacker together, so it can't just recognise the person (<a href="../../research/attempt_clf/arm_reader.py" data-lines="60-71">arm_reader.py lines 60–71</a>). An attempt's score is the average over seconds 1 to 4 (<a href="../../research/attempt_clf/arm_reader.py" data-lines="80-87">lines 80–87</a>).</p>
+<p>A <b>95% range</b> says how much the score could move with a different draw of fights. Frames half a second apart are near-copies, so 25,606 frames are far less evidence than they sound. The right method is to re-draw whole fights, and the arm reader's 0.57–0.84 is made that way (<a href="../../research/attempt_clf/arm_reader.py" data-lines="90-96">arm_reader.py lines 90–96</a>). The published detector range 0.75–0.83 has no saved script (your <a href="../../docs/internal/SPEC_review_fixes.md">review spec</a>, section E). <a href="../scripts/check_detector.py">check_detector.py</a> (run 2026-12-03) gave 0.745–0.827 for one-frame and 0.745–0.835 with context: close, not proof of how the published one was made.</p>
+
+<h2>What they do not mean</h2>
+<ul>
+<li><b>Not "79% correct".</b> The arm reader's plain accuracy is 73%; always saying "under the chin" gets 69% (<a href="../../reports/arm_reader.md">arm_reader.md</a>).</li>
+<li><b>Not a usable alarm.</b> At its working threshold the detector flags 41% of footage, only 32% of its detections touch an attempt, and it raises 0.58 false alarms a minute (<a href="../../reports/CV_RESULTS.md" data-lines="17-18">CV_RESULTS lines 17–18</a>).</li>
+<li><b>Not a probability.</b> A frame score of 0.8 does not mean 80% chance; training deliberately re-weights the rare class (<code>class_weight="balanced"</code>, <a href="../../research/attempt_clf/detector_v2.py" data-lines="63">detector_v2.py line 63</a>).</li>
+<li><b>Not a start time.</b> It does not find where the choke begins.</li>
+<li><b>Not true of every fight.</b> In that run 6 of 58 fights scored below 0.5.</li>
+<li><b>0.72 is optimistic and weak.</b> The setup was picked after a poorer first result on the same attempts (<a href="../../research/attempt_clf/arm_reader.py" data-lines="13-14">arm_reader.py lines 13–14</a>). Its yes/no agreement beyond luck, called <b>kappa</b>, is 0.37; the project's bar is 0.40 (<a href="../../reports/CV_RESULTS.md" data-lines="8">CV_RESULTS line 8</a>).</li>
+</ul>
+<p class="dim">Because only 9.8% of frames are positive, there is a second view, PR-AUC, which is about how clean the flagged frames are. The one-frame detector scores 0.24, where guessing scores 0.10 (<a href="../../reports/attempt_clf_crop.md">attempt_clf_crop.md</a>, "Pooled").</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="1" data-why="It is about ordering one positive against one negative.">
+<p>The detector's 0.79 is the share of…</p>
+<button>frames it labels correctly overall</button><button>pairs it ranks correctly overall</button><button>attempts it finds correctly overall</button></div>
+<div class="quiz" data-answer="2" data-why="AUC looks at order only, so no threshold enters it.">
+<p>You raise the alarm threshold. ROC-AUC will…</p>
+<button>rise by some amount</button><button>fall by some amount</button><button>stay exactly the same</button></div>
+<div class="quiz" data-answer="0" data-why="The start is supplied by a person, and frames are not its unit.">
+<p>Which help does the 0.72 get that 0.79 doesn't?</p>
+<button>a hand-given start time</button><button>a bigger image model</button><button>a larger fight set</button></div>
+
+<h2>Your turn</h2>
+<div class="box">Without scrolling up, tell your teacher in the chat, in your own words: <b>(1)</b> what 0.79 means, <b>(2)</b> two things it doesn't mean, <b>(3)</b> why 0.72 is not directly comparable. Ask anything that felt unclear.</div>
+<p>Read next: <a href="https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc">Google ML Crash Course, ROC and AUC</a>.</p>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+<script>
+const items=[[.9,1],[.7,0],[.6,1],[.5,0],[.4,1],[.3,0],[.2,0]];
+function draw(){const t=+th.value;let tp=0,fp=0;
+dots.innerHTML=items.map(([s,p])=>{const f=s>=t;if(f)p?tp++:fp++;return `<span class="dot${p?' pos':''}${f?' flag':''}">${s}</span>`}).join('');
+read.textContent=`Threshold ${t.toFixed(2)}: catches ${tp} of 3 positives, with ${fp} of 4 false alarms.`;}
+th.oninput=draw;draw();
+</script></body></html>

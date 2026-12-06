@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. The finish % and HP</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 5 · <a href="0004-pose-vs-clip.html">lesson 4</a> · <a href="../reference/curriculum.html">full curriculum</a> · about 30 minutes</p>
+<h1>Where do the finish % and the HP bar come from?</h1>
+
+<h2>Warm-up (from memory)</h2>
+<div class="quiz" data-answer="1" data-why="79% is how often both people were found on public images. 0.79 is the detector's ROC-AUC. The fine-tune's effect on 0.79 was never measured."><p>79% and 0.79 are…</p>
+<button>one result written twice</button><button>two unrelated separate measurements</button><button>before and after fine-tuning</button></div>
+<div class="quiz" data-answer="2" data-why="Boxes cut out the fighters; head points place the neck crop; keypoints also help drop the referee."><p>For the neck cut-out, the pipeline uses…</p>
+<button>the whole stick figure</button><button>elbows and wrists only</button><button>boxes and head points</button></div>
+
+<h2>1. The one thing to remember</h2>
+<div class="box">The <b>values</b> of both numbers are not read from the video. They are calculated from <b>what a person says the position is</b> (arm under the chin? figure-four? …).</div>
+<div class="flow"><span>you watch<br>the fight</span><i>→</i><span>position<br>typed in</span><i>→</i><span class="learn">finish model</span><i>→</i><span>finish %</span></div>
+<div class="flow"><span>same typed<br>position</span><i>→</i><span>how hard it<br>squeezes (0–1)</span><i>→</i><span>HP formula</span><i>→</i><span>HP bar</span></div>
+<p>In the demo videos the positions come from your saved labels (<a href="../../tools/mvp/demo.py" data-lines="5-14">demo.py lines 5–14</a>). In the local app you press number keys (<a href="../../tools/app/README.md" data-lines="14-15">app README</a>). Video can still decide <b>when</b> a number shows. In the app, by default, the detector starts and ends attempts (<a href="../../tools/app/index.html" data-lines="246-250">index.html lines 246–250</a>), so it decides when a finish % appears; <b>what</b> it says comes from your keys. In the demo videos the timing comes from your labels, and the detector only drives an "attempt detected" tag. The arm reader (0.72) does not feed these two numbers in either one.</p>
+<p><b>Did video ever produce odds?</b> Once, as a crude experiment: detector plus public round statistics, no position. Brier <b>0.249</b>, against 0.252 for always guessing the average, so essentially no gain (<a href="../../reports/auto_demo.md" data-lines="1-13">auto_demo.md</a>; Brier is explained in section 6).</p>
+<p class="dim">The rest of that demo.py note describes an older model. The code below it uses v0.8, the current version.</p>
+
+<h2>2. Words first</h2>
+<table>
+<tr><td><b>Finish %</b></td><td>the model's guess that this attempt ends in a tap, referee stop or knockout, given the position right now.</td></tr>
+<tr><td><b>HP</b></td><td>a health bar for the defender: how much choking they have absorbed. Called CONSCIOUSNESS in the code.</td></tr>
+<tr><td><b>Prior</b></td><td>what you believe <i>before</i> looking at the data.</td></tr>
+<tr><td><b>Pretend attempts</b></td><td>a way to write a prior: invented attempts added to the real ones.</td></tr>
+<tr><td><b>Multiplier</b></td><td>how much one detail multiplies the <b>odds</b>. Odds = chance of yes ÷ chance of no. ×1.0 means "makes no difference".</td></tr>
+</table>
+
+<h2>3. Priors as pretend attempts</h2>
+<p>You were asked about positions in plain jiu-jitsu terms. Each answer is a "card". For card C4 (figure-four under the chin, body triangle, no defending hands) you answered "over 70%". The code reads that as 85%, worth 3 attempts:</p>
+<table>
+<tr><th>3 pretend attempts</th><th></th></tr>
+<tr><td>finished</td><td>0.85 × 3 = <b>2.55</b></td></tr>
+<tr><td>not finished</td><td>0.15 × 3 = <b>0.45</b></td></tr>
+</table>
+<p>These sit in the same pile as the real attempts, and logistic regression (lesson 2) learns from the whole pile (<a href="../../research/model/model_v07.py" data-lines="119-132">model_v07.py lines 119–132</a>). So 3 real attempts in that position would count as much as the card. The idea of priors as <a href="https://bookdown.org/kevin_davisross/stat415-handouts/beta-binomial.html">pretend successes and failures</a> is standard; that page shows it for a single percentage, and the project uses it inside a regression.</p>
+
+<h3>Who supplied the judgment?</h3>
+<table>
+<tr><th>Source</th><th>What</th><th>Strength</th></tr>
+<tr><td>Your answers</td><td>cards C1–C4, as rough ranges</td><td>3 attempts each</td></tr>
+<tr><td>Evidence research session (a written review; <i>inferred</i> AI-run)</td><td>cards C5–C9, marked "low" confidence</td><td>2 each</td></tr>
+<tr><td>Placeholders in your order of preference</td><td>cards C12–C14; the percentages are not yours</td><td>3 each</td></tr>
+<tr><td><b>AI-simulated</b> coach, not a real person</td><td>starting multipliers, e.g. arm under chin ×4.0</td><td>the coach file suggests "about 2 attempts"</td></tr>
+<tr><td>A plain caution rule</td><td>pulls other multipliers toward ×1.0; "both hooks" and "chin tucked" are held there</td><td>varies</td></tr>
+</table>
+<p class="src"><a href="../../research/model/priors_v07.csv" data-lines="1-14">The cards</a> (C15 is switched off) · <a href="../../research/model/run_v07_coach.py" data-lines="20-22">coach multipliers, lines 20–22</a> · <a href="../../research/coach_review/COACH_REVIEW.md" data-lines="1-12">coach review</a> · <a href="../../research/model/run_v07_coach.py" data-lines="44-59">what v0.8 dropped</a></p>
+
+<h2>4. Worked example: building one percentage</h2>
+<p>Start with every detail "no", then switch details on. Multipliers are from the saved app model (fitted on 73 attempts, 43 fights).</p>
+<table>
+<tr><th>Position</th><th>Odds</th><th>Finish %</th></tr>
+<tr><td>arm over jaw, no lock, nothing else</td><td>0.14</td><td>12%</td></tr>
+<tr><td>+ arm under the chin (×4.6)</td><td>0.63</td><td>39%</td></tr>
+<tr><td>+ figure-four (×3.2)</td><td>2.01</td><td>67%</td></tr>
+<tr><td>+ defender pulls with two hands (×0.58)</td><td>1.16</td><td>54%</td></tr>
+</table>
+<p class="dim">% = odds ÷ (1 + odds). Time squeezing also lowers it slowly (the attacker's arms tire); that is zero at the start. <a href="../../tools/app/model.json">model.json</a>. The demo videos refit on current labels without the shown fight, so their numbers differ.</p>
+
+<h2>5. How much of a multiplier is your labels?</h2>
+<p>The project re-ran the sums with <b>no</b> priors (67 attempts):</p>
+<table>
+<tr><th>Detail</th><th>Labels only (95% range)</th><th>v0.8, with priors</th></tr>
+<tr><td>Arm under the chin</td><td>×2.77 (0.76 to 10.93)</td><td>×4.62</td></tr>
+<tr><td>Body triangle</td><td>×0.36 (0.09 to 1.38)</td><td>×1.03</td></tr>
+<tr><td>Figure-four</td><td>×2.43 (0.61 to 10.55)</td><td>×3.17</td></tr>
+</table>
+<p class="src"><a href="../../reports/labels_only.md" data-lines="1-14">labels_only.md</a></p>
+<p><b>What this shows:</b> the priors move the numbers a lot. <b>Every</b> labels-only range includes ×1.0, for all eight details, so the labels alone cannot yet show that any detail matters. <b>What it does not show:</b> that the details are useless. 67 attempts is too few to say either way.</p>
+<p>Also: none of your attempts came from a randomly chosen fight. They are weighted toward finishes, so the labels cannot tell you how often chokes finish in the UFC overall. So the on-screen starting level leans on the cards (<i>inferred</i>). The model has a term to absorb this and leaves it off on screen (<a href="../../research/model/state_model.py" data-lines="11-12">state_model.py lines 11–12</a>).</p>
+
+<h2>6. Is the finish % any good?</h2>
+<p><b>Brier score:</b> take the gap between the guess and what happened (1 or 0), square it, average over attempts. Lower is better. Say 80%: if it finishes, 0.2² = 0.04; if not, 0.8² = 0.64. Always saying 50% scores 0.25. Each fight was scored by a model that never saw it (71 attempts, 42 fights):</p>
+<table>
+<tr><th></th><th>v0.8</th><th>Always guess the average</th></tr>
+<tr><td>2 seconds in</td><td>0.245</td><td>0.254</td></tr>
+<tr><td>Over every second</td><td>0.224</td><td>0.254</td></tr>
+</table>
+<p class="src"><a href="../../research/model/explore_v08_output.txt" data-lines="1-18">Output</a></p>
+<p><b>At 2 seconds</b>, barely better than a constant guess; for the near-identical previous version the range of the gap included zero (−0.049 to +0.041). <b>Following the position</b> looks more useful (0.224), but I found no range for that gap against the average. The coach priors and the model variant were also chosen after seeing labels, so treat these scores as optimistic (<i>inferred</i>).</p>
+<p>A later check on 73 attempts found the percentages <b>too extreme</b>: when it said about 22%, about 42% finished. The project kept the numbers and wrote this down (<a href="../../docs/MODEL_SPEC.md" data-lines="448-449">MODEL_SPEC §4h</a>).</p>
+
+<p class="dim">These scores use 71 to 74 attempts. There are now 116 usable ones; I found no newer re-score.</p>
+
+<h2>7. HP is a formula, not a learned model</h2>
+<p>A full squeeze empties the bar in <b>9 seconds</b>, a figure from a study of 81 MMA choke-outs (<a href="../../research/priors_evidence/EVIDENCE.md" data-lines="9">evidence file</a>). A weaker position drains it more slowly. When the squeeze is light, most comes back in seconds and a part lingers.</p>
+<p><b>Worked example.</b> Figure-four under the chin, with nothing known about the defender or the attacker's hand, is scored about 0.87 of a full squeeze, so a full bar lasts about 9 ÷ 0.87 ≈ 10 seconds. With no defense at all it is 1.0, or 9 seconds. Body triangle and flattened <b>do not change HP</b> at all. The 0.87 comes from hand-set weights (<a href="../../research/model/state_model.py" data-lines="195-216">how hard each position squeezes</a>, <a href="../../research/model/state_model.py" data-lines="253-270">the HP formula</a>). The demo also eases the squeeze in over the first 2 seconds.</p>
+<p>Checked against outcomes (74 attempts): lowest HP separates finishes from failures with ROC-AUC <b>0.62</b>, range about 0.49 to 0.75, which touches guessing. 8 of 40 finishes reached zero, and so did 5 of 34 failures (<a href="../../reports/hp_check.md" data-lines="1-13">hp_check.md</a>). Call it an illustration, not a measurement.</p>
+
+<h2>8. Display rules (nobody fitted these)</h2>
+<ul>
+<li>In the <b>demo videos</b>, low HP pushes the finish % up, and it does not drop while the position is unchanged and HP is falling (<a href="../../tools/mvp/demo.py" data-lines="213-219">demo.py lines 213–219</a>). So the on-screen % there is not the model's raw number, and the scores above do not test it.</li>
+<li>The <b>local app</b> only smooths it (<a href="../../tools/app/index.html" data-lines="259-262">index.html</a>).</li>
+<li>At the end the video shows 100% for a finish and 0% otherwise: that is the result being shown, not predicted.</li>
+</ul>
+
+<p>One-page summary: <a href="../reference/where-numbers-come-from.html">where each number comes from</a>.</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="0" data-why="A person supplies the position, from saved labels or key presses."><p>The finish % gets the position from…</p>
+<button>what a person typed</button><button>what the detector saw</button><button>what the arm read</button></div>
+<div class="quiz" data-answer="2" data-why="0.85 × 3 = 2.55 finishes, 0.45 non-finishes, mixed with the real attempts."><p>A card worth 3 attempts is…</p>
+<button>three real fights relabeled</button><button>a fixed final answer</button><button>invented data mixed in</button></div>
+<div class="quiz" data-answer="1" data-why="Every labels-only range includes ×1.0. The model's confidence leans on judgment."><p>From the labels alone, arm under chin is…</p>
+<button>proven to matter greatly</button><button>likely, but not shown</button><button>proven to be useless</button></div>
+<div class="quiz" data-answer="2" data-why="Lower Brier is better; 0.245 vs 0.254 is a very small gap."><p>At 2 s, 0.245 against 0.254 means…</p>
+<button>much better than guessing</button><button>clearly worse than guessing</button><button>barely better than guessing</button></div>
+<div class="quiz" data-answer="0" data-why="9 seconds is published physiology; squeeze weights are judgment. None was fitted to your labels."><p>HP's numbers come from…</p>
+<button>published study plus judgment</button><button>your labels plus video</button><button>detector scores plus timing</button></div>
+<div class="quiz" data-answer="1" data-why="The demo videos add an HP push that the scoring never tested."><p>The demo video's on-screen % is…</p>
+<button>the tested raw number</button><button>adjusted by display rules</button><button>read straight from video</button></div>
+
+<h2>Your turn</h2>
+<div class="box">Without scrolling up, answer in the chat as if an interviewer asked: <b>"Your app says 67% chance of a finish. Where does that number come from, and should I believe it?"</b> Ask me about anything unclear.</div>
+<p>Read next: <a href="https://bookdown.org/kevin_davisross/stat415-handouts/beta-binomial.html">STAT 415 handout, Beta-Binomial model</a>, only up to its first notes (pretend successes and failures).</p>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+</body></html>

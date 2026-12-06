@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheat sheet: picture to score</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<h1>Picture to score</h1>
+<div class="flow"><span>frame</span><i>→</i><span>crop</span><i>→</i><span>CLIP (frozen)</span><i>→</i><span>512 numbers</span><i>→</i><span class="learn">logistic regression (learns)</span><i>→</i><span>score</span></div>
+<table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>CLIP</td><td>ready-made model trained to match pictures with captions; project uses LAION ViT-B-32</td></tr>
+<tr><td>embedding</td><td>the list of numbers describing one picture (512 here)</td></tr>
+<tr><td>frozen</td><td>not changed by the project's training</td></tr>
+<tr><td>weight</td><td>how much one number pushes toward yes or no</td></tr>
+<tr><td>sigmoid</td><td>S-curve turning the weighted total z into 0 to 1; z = 0 gives 0.5</td></tr>
+<tr><td>C</td><td>smaller = more cautious weights (detector 0.5, arm reader 0.1)</td></tr>
+<tr><td>balanced</td><td>rare answers count more in training, so scores are not probabilities</td></tr></table>
+<p><a href="../lessons/0002-clip-logistic.html">Back to lesson 2</a> · <a href="code-names.html">code names</a></p>
+</body></html>

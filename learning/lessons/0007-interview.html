@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. Say it in an interview</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 7 · <a href="0006-history.html">lesson 6</a> · <a href="../reference/curriculum.html">full curriculum</a> · <a href="../reference/where-numbers-come-from.html">where numbers come from</a></p>
+<h1>Can you say it all out loud?</h1>
+<div class="box">Rule for this page: say your answer <b>aloud first</b>, then open mine. Reading answers feels like knowing them; recalling them is what makes them stick.</div>
+
+<h2>1. Warm-up: five numbers</h2>
+<p>Say what each one measures, then check.</p>
+<details><summary>0.79</summary><p>Detector frame ROC-AUC, 58 fights: how often it scores an attempt frame above a non-attempt frame.</p></details>
+<details><summary>0.72</summary><p>Arm reader ROC-AUC, under chin against over jaw, 84 attempts, start given by hand.</p></details>
+<details><summary>0.37</summary><p>Arm reader agreement with your labels (kappa). Below the 0.40 bar.</p></details>
+<details><summary>41%</summary><p>Share of footage the detector flags, while about 7% is inside an attempt.</p></details>
+<details><summary>79%</summary><p>Public test images where the fine-tuned pose model found both people. Not a UFC choke result.</p></details>
+
+<h2>2. The 30-second pitch</h2>
+<p>Build it in four beats. Write or say your own before opening mine.</p>
+<div class="flow"><span>question</span><i>→</i><span>what I built</span><i>→</i><span>best result</span><i>→</i><span>honest limit</span></div>
+<details><summary>One version</summary><div class="box">"RNCV asks what makes a rear-naked choke finish in the UFC, and whether a computer can see it on video. I built a hand-labeled dataset with the main hypotheses written down first, a finish model that mixes labels with expert judgment, and vision models on a laptop with no GPU. The detector finds back attacks with ROC-AUC 0.79, but raises many false alarms. Reading the details of the choke mostly doesn't work yet."</div></details>
+<p><b>About "I built":</b> the project was largely built with AI help. Say what you actually did (the questions, labels, judgment calls, review) and say that AI wrote much of the code. Adjust my version so every "I" is true.</p>
+
+<h2>3. Likely questions</h2>
+<details><summary>How does a video frame become a score?</summary><p>The pose model finds the people, the frame is cut to them, CLIP turns the cut-out into 512 numbers, and logistic regression trained on the labels turns those into a score. The detector also adds numbers from the past few seconds.</p></details>
+<details><summary>Why CLIP and not train your own network?</summary><p><i>Inferred:</i> the data is small and the laptop has no GPU, so a ready-made model with a simple classifier on top is what is affordable. UFC footage may not be uploaded to a cloud GPU.</p></details>
+<details><summary>What does 0.79 not mean?</summary><p>Not 79% accuracy, not 79% of chokes caught, not that it finds when a choke starts. Part of it is recognizing close-up grappling shots.</p></details>
+<details><summary>How did you avoid fooling yourself?</summary><p>Whole fights held out; the first three hypotheses frozen before labeling; failures kept in the reports; shuffled-label check for the arm reader (mean 0.50); comparison with random placement for the detector.</p></details>
+<details><summary>Where could you still be fooled?</summary><p>One person's labels; fights chosen toward finishes; arm reader settings picked after a first result; many exploratory looks, so some patterns will be chance.</p></details>
+<details><summary>Is the finish percentage a computer vision result?</summary><p>No. The position is typed in by a person. The model mixes labels with cards and coach multipliers, the coach being AI-simulated.</p></details>
+<details><summary>Did your fine-tuning help the results?</summary><p>It improved finding both people on public images, 70% to 79%. Its effect on 0.79 or 0.72 was never measured.</p></details>
+<details><summary>Would more data fix it?</summary><p>For the detector, probably not much of the same kind: the learning curve is nearly flat. For the arm reader, unclear.</p></details>
+<details><summary>What did you find about chokes?</summary><p>Directions match coaching, but from labels alone every single detail's range still includes "no effect". The planned test, at about 150 attempts, has not been run, and a later simulation suggests it may well come out inconclusive even then.</p></details>
+<details><summary>What would you do next?</summary><p>Run the frozen arm reader once on new fights; label where back control starts, to see how many "false alarms" are real back attacks; try a different method for the detector. (The first is the project's stated next test; the order is <i>my suggestion</i>.)</p></details>
+
+<h2>4. Traps</h2>
+<table>
+<tr><th>Don't say</th><th>Say</th></tr>
+<tr><td>"It's 79% accurate."</td><td>"ROC-AUC 0.79 on frames."</td></tr>
+<tr><td>"It predicts finishes from video."</td><td>"It estimates from a position a person enters."</td></tr>
+<tr><td>"We proved arm position matters."</td><td>"The direction fits; not confirmed yet."</td></tr>
+<tr><td>"It reads the choke."</td><td>"It finds the back attack; details are weak."</td></tr>
+</table>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="1" data-why="It is a ranking score over frames."><p>Safest way to state 0.79:</p>
+<button>chokes caught per fight</button><button>ranking score over frames</button><button>share of correct alarms</button></div>
+<div class="quiz" data-answer="0" data-why="Saying you don't know, and how you would find out, beats inventing a number."><p>Asked something never measured, you say:</p>
+<button>it was not measured</button><button>it probably improved slightly</button><button>a rough remembered figure</button></div>
+
+<h2>Your turn: mock interview</h2>
+<div class="box">Type <b>"interview me"</b> in the chat. I'll ask one question at a time, including follow-ups, and correct each answer.</div>
+<p>Wisdom comes from real listeners: give the 30-second pitch to one person who doesn't know MMA or machine learning, and note where they get lost.</p>
+<p>Read next: the project's <a href="../../README.md">README</a>, the short public version of the story.</p>
+<script src="../assets/quiz.js"></script>
+</body></html>

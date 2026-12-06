@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code names in plain English</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<h1>Code names in plain English</h1>
+<div class="box">The real code is unchanged. This page only translates it. A <b>function</b> is a named block of steps.</div>
+
+<h2>The flow</h2>
+<p style="text-align:center"><span class="dot">picture numbers (X)</span> + <span class="dot">your labels (y)</span> → <span class="dot">train on other fights</span> → <span class="dot">scores for the left-out fight (p)</span> → <span class="dot">ROC-AUC</span></p>
+
+<h2>Short names</h2>
+<table><tr><th>In the code</th><th>Read it as</th></tr>
+<tr><td><code>X</code></td><td>numbers describing each picture</td></tr>
+<tr><td><code>Xm</code></td><td>the same for the mirrored picture</td></tr>
+<tr><td><code>y</code></td><td>true answers from your labels (arm reader: 1 under chin, 0 over jaw, -1 unknown)</td></tr>
+<tr><td><code>p</code></td><td>the model's scores</td></tr>
+<tr><td><code>t</code></td><td>time in the video, seconds (in <code>attempts</code>: the true answers)</td></tr>
+<tr><td><code>el</code></td><td>seconds since the attempt started</td></tr>
+<tr><td><code>fight</code>, <code>clip</code></td><td>which fight or video each picture came from</td></tr>
+<tr><td><code>te</code>, <code>tr</code></td><td>which rows are for testing, for training</td></tr>
+<tr><td><code>~te</code></td><td>every row not being tested</td></tr>
+<tr><td><code>clf</code>, <code>m</code></td><td>the classifier (logistic regression)</td></tr>
+<tr><td><code>pca</code>, <code>pc</code></td><td>optional step squeezing X into fewer numbers</td></tr>
+<tr><td><code>C</code></td><td>how freely the classifier may fit; smaller is more cautious</td></tr>
+<tr><td><code>grp</code></td><td>which group of linked fights and attackers a row is in</td></tr></table>
+
+<h2>Pose model names (lesson 4)</h2>
+<table><tr><th>In the code</th><th>Read it as</th></tr>
+<tr><td><code>det</code></td><td>the pose model</td></tr>
+<tr><td><code>k</code>, <code>s</code></td><td>keypoint positions, and how sure the model is of each</td></tr>
+<tr><td><code>b</code></td><td>the person boxes</td></tr>
+<tr><td><code>pair_crop</code></td><td>cut out the two fighters</td></tr></table>
+
+<h2>Functions</h2>
+<table><tr><th>Name</th><th>Could be called</th><th>What it does</th></tr>
+<tr><td><code>oof</code><br><span class="dim">detector_v2.py 53–65</span></td><td>score_each_fight_unseen</td><td>"Out of fold": scores every fight with a model trained on the others</td></tr>
+<tr><td><code>past_mean</code><br><span class="dim">36–45</span></td><td>average_recent_frames</td><td>averages this frame with the few before it</td></tr>
+<tr><td><code>context</code><br><span class="dim">48–50</span></td><td>add_recent_history</td><td>puts the frame, recent averages and the change side by side</td></tr>
+<tr><td><code>groups</code><br><span class="dim">arm_reader.py 60–71</span></td><td>link_fights_by_attacker</td><td>keeps an attacker out of both training and testing</td></tr>
+<tr><td><code>fit_predict</code><br><span class="dim">74–77</span></td><td>train_then_score</td><td>trains with mirrored copies, averages the two scores</td></tr>
+<tr><td><code>attempts</code><br><span class="dim">80–87</span></td><td>one_score_per_attempt</td><td>averages seconds 1 to 4</td></tr></table>
+
+<h2>One example, renamed</h2>
+<p>The heart of <code>oof</code>, rewritten for reading only (the optional pca step left out):</p>
+<pre style="white-space:pre-wrap"><code>for test_fight in all_fights:
+    is_test = fight_of_frame == test_fight
+    model.fit(features[~is_test], labels[~is_test])
+    scores[is_test] = model.predict_proba(features[is_test])[:, 1]</code></pre>
+
+<h2>Practice</h2>
+<div class="quiz" data-answer="1" data-why="~ means not, so these are the rows used for training."><p><code>X[~te]</code> is…</p>
+<button>rows of the tested fight</button><button>rows of the other fights</button><button>rows of the mirrored fight</button></div>
+<div class="quiz" data-answer="0" data-why="p is the model's output; y is the truth."><p>Which one comes from your labeling?</p>
+<button>y</button><button>p</button><button>X</button></div>
+<script src="../assets/quiz.js"></script></body></html>

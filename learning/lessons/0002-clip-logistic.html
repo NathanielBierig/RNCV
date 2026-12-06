@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. From picture to score</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<p class="dim">RNCV lessons · 2 of 6 · <a href="0001-roc-auc.html">lesson 1</a> · <a href="../reference/clip-logistic.html">cheat sheet</a></p>
+<h1>How a picture becomes a score</h1>
+
+<h2>Warm-up from lesson 1 (from memory)</h2>
+<div class="quiz" data-answer="1" data-why="Kappa is itself agreement beyond luck: 0 is luck, and the project's bar is 0.40. How much a score could swing is the 95% range."><p>Kappa 0.37 tells you…</p>
+<button>how far the score swings</button><button>how much beats pure luck</button><button>how many calls were right</button></div>
+<div class="quiz" data-answer="2" data-why="69% comes from always answering 'under the chin'. For ROC-AUC the guessing line is 0.5."><p>69% is the number to beat for…</p>
+<button>the arm reader's ROC-AUC</button><button>the detector's frame ROC-AUC</button><button>the arm reader's accuracy</button></div>
+<div class="quiz" data-answer="0" data-why="Detector: one frame. Arm reader: one whole attempt, with its start given by hand."><p>The 0.72 ranks which items?</p>
+<button>whole attempts, not frames</button><button>single frames, not attempts</button><button>whole fights, not attempts</button></div>
+
+<h2>The big picture: two parts</h2>
+<div class="flow"><span>video frame</span><i>→</i><span>crop to the<br>fighters</span><i>→</i><span><b>CLIP</b><br>frozen</span><i>→</i><span>list of<br>512 numbers</span><i>→</i><span class="learn"><b>logistic regression</b><br>learns from your labels</span><i>→</i><span>score 0 to 1</span></div>
+<p><b>Frozen</b> means the project never changes it. Only the outlined box learns from your labels.</p>
+
+<h2>Part 1: CLIP turns a picture into numbers</h2>
+<p>A <b>model</b> here is a big calculation with adjustable numbers inside. <b>Training</b> means adjusting them using examples. <b>CLIP</b> is a model someone else already trained, on pictures paired with their captions.</p>
+<div class="flow"><span>picture</span><i>→</i><span>picture half</span><i>→</i><span>numbers A</span></div>
+<div class="flow"><span>caption</span><i>→</i><span>text half</span><i>→</i><span>numbers B</span></div>
+<p>Training pushes A and B close when the picture and caption belong together, and apart when they don't (<a href="https://openai.com/index/clip/">OpenAI's explanation</a>). To do that well, the picture half has to put what is in the picture into its numbers.</p>
+<p>The project uses a copy trained by LAION on about 2 billion English picture–caption pairs (<a href="https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K">model card</a>), not OpenAI's copy. The detector and arm reader use only the picture half.</p>
+<p>The list of numbers it gives out is called an <b>embedding</b> (the code comments also say "fingerprint"). Think of it as a description of the picture in 512 numbers. No single number has a name like "arm" or "neck". Pictures that look alike to CLIP get similar lists.</p>
+<p>Two facts worth knowing:</p>
+<ul>
+<li>CLIP only takes a <b>224 × 224 square</b>. The picture is shrunk until its short side is 224, then the middle square is cut out (<a href="../../research/attempt_clf/attempt_clf.py" data-lines="122">attempt_clf.py line 122</a> loads the preparation step, <a href="../../research/attempt_clf/attempt_clf.py" data-lines="154">line 154</a> applies it; its steps printed 2026-12-04). So the ends of a wide crop are thrown away.</li>
+<li>CLIP was not trained for choke spotting, and its makers say it is weak at telling apart very similar things (<a href="https://openai.com/index/clip/">limitations</a>).</li>
+</ul>
+<p class="dim">Why borrow it? Inferred, no written reason found: the picture half has about 88 million adjustable numbers, far too many to train from 58 fights on a laptop with no GPU.</p>
+
+<h2>Part 2: logistic regression turns numbers into a score</h2>
+<p>It keeps one <b>weight</b> per input number: how much that number pushes toward "yes" (positive weight) or "no" (negative). Multiply each number by its weight, add them all, add a starting value. Call the total <b>z</b>. Then an S-shaped curve, the <b>sigmoid</b>, squeezes z into 0 to 1 (<a href="https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function">Google ML Crash Course</a>).</p>
+<p><b>Toy example, made-up numbers with only 2 inputs.</b> Start value 0. Weights: +3 and −1.</p>
+<p>Picture number 1 (weight +3), then number 2 (weight −1): <input type="range" id="a" min="0" max="1" step="0.1" value="0.5" aria-label="first number"><input type="range" id="b" min="0" max="1" step="0.1" value="0.5" aria-label="second number"></p>
+<p id="read" class="box"></p>
+<svg id="sig" viewBox="-30 -10 340 150" width="420" role="img" aria-label="sigmoid curve"></svg>
+<p>Work it out before opening: the numbers are 1.0 and 1.0. What is z? Above or below 0.5?</p>
+<details><summary>Answer</summary><p>z = 3×1 − 1×1 = 2. The sigmoid of 2 is about 0.88, so well above 0.5.</p></details>
+
+<h3>Where the weights come from</h3>
+<p>Training searches for weights that make the scores agree with your labels. Two settings shape it:</p>
+<table><tr><th>Setting</th><th>Plain meaning</th></tr>
+<tr><td><code>C</code></td><td>How freely the weights may grow to fit the examples. Smaller is more cautious, which guards against memorising (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn</a>).</td></tr>
+<tr><td><code>class_weight="balanced"</code></td><td>Mistakes on the rare answer count more. About 9.8% of frames are positive, so one positive counts about 9 times as much as one negative (worked from the formula on the same page). This is why a score is not a probability.</td></tr></table>
+
+<h2>The real code, four lines</h2>
+<p><code>model</code> = CLIP, <code>x</code> = a batch of prepared pictures, <code>e</code> = their embeddings (<a href="../../research/attempt_clf/attempt_clf.py" data-lines="134-135">attempt_clf.py lines 134–135</a>; comments added by me):</p>
+<pre>e = model.encode_image(x).float()                      # picture -> 512 numbers
+out.append((e / e.norm(dim=-1, keepdim=True)).numpy()) # rescale every list to length 1</pre>
+<p><code>clf</code> = the logistic regression, <code>Xtr</code>/<code>Xte</code> = numbers for training/testing frames, <code>y[~te]</code> = your labels for the training frames, <code>p[te]</code> = scores for the left-out fight (<a href="../../research/attempt_clf/detector_v2.py" data-lines="63-64">detector_v2.py lines 63–64</a>):</p>
+<pre>clf = LogisticRegression(C=C, max_iter=3000, class_weight="balanced").fit(Xtr, y[~te])
+p[te] = clf.predict_proba(Xte)[:, 1]</pre>
+
+<h2>The two readers differ</h2>
+<table><tr><th></th><th>Detector (0.79)</th><th>Arm reader (0.72)</th></tr>
+<tr><td>Picture shown</td><td>crop of the fighters</td><td>crop around the neck</td></tr>
+<tr><td>Numbers per item</td><td>2,048: this frame, two averages of recent frames, and the change (4 × 512)</td><td>512 per crop</td></tr>
+<tr><td>Mirrored pictures</td><td>not used here</td><td>trains on both; averages the two scores</td></tr>
+<tr><td>C</td><td>0.5</td><td>0.1</td></tr>
+<tr><td>Attempt's score</td><td>not applicable, one per frame</td><td>average over seconds 1 to 4</td></tr></table>
+<p class="src"><a href="../../research/attempt_clf/detector_v2.py" data-lines="48-53">detector_v2.py lines 48–53</a>; <a href="../../research/attempt_clf/arm_reader.py" data-lines="74-87">arm_reader.py lines 74–87</a>, settings at <a href="../../research/attempt_clf/arm_reader.py" data-lines="32">line 32</a>. The extra recent-frame numbers barely matter at 58 fights: 0.788 without, 0.793 with (<a href="../scripts/check_detector.py">check_detector.py</a>, run 2026-12-03).</p>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-answer="2" data-why="CLIP is frozen. Only the weights of the logistic regression are fitted to your labels."><p>Your labels change which part?</p>
+<button>CLIP picture half weights</button><button>CLIP text half weights</button><button>logistic regression weights</button></div>
+<div class="quiz" data-answer="0" data-why="z = 3×0.2 − 1×0.9 = −0.3, below 0, so the score is below 0.5."><p>Toy weights, numbers 0.2 and 0.9. The score is…</p>
+<button>a little below half</button><button>a little above half</button><button>exactly at one half</button></div>
+<div class="quiz" data-answer="1" data-why="Same input, same embedding. New labels only move the weights."><p>You label 20 more fights. Old embeddings…</p>
+<button>all need new values</button><button>all stay the same</button><button>all become less useful</button></div>
+<div class="quiz" data-answer="0" data-why="The square cut keeps the middle only."><p>The fighters' crop is very wide. CLIP sees…</p>
+<button>only its middle square</button><button>all of it, squashed</button><button>all of it, padded</button></div>
+<div class="quiz" data-answer="2" data-why="A smaller C holds the weights back."><p>You lower C. The weights are…</p>
+<button>freer to fit examples</button><button>fixed at their start</button><button>held back more tightly</button></div>
+
+<h2>Your turn</h2>
+<div class="box">Without scrolling up, explain in the chat: <b>(1)</b> what CLIP does and what it was trained on, <b>(2)</b> what logistic regression adds, <b>(3)</b> which of the two learns RNCV's labels. Ask about any word that felt unclear.</div>
+<p>Read next: <a href="https://openai.com/index/clip/">OpenAI, "CLIP: Connecting text and images"</a> (first half).</p>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/code-data.js"></script>
+<script src="../assets/codeview.js"></script>
+<script>
+const s=z=>1/(1+Math.exp(-z)),X=z=>(z+4)*35,Y=v=>120-v*120;
+let path='';for(let z=-4;z<=4;z+=.2)path+=X(z)+','+Y(s(z))+' ';
+function draw(){const u=+a.value,v=+b.value,z=3*u-v;
+read.textContent=`z = 3 × ${u.toFixed(1)} − 1 × ${v.toFixed(1)} = ${z.toFixed(1)}  →  score ${s(z).toFixed(2)}`;
+sig.innerHTML=`<line x1="0" y1="60" x2="280" y2="60" stroke="var(--line)" stroke-dasharray="4"/><polyline points="${path}" fill="none" stroke="var(--acc)" stroke-width="3"/><circle cx="${X(z)}" cy="${Y(s(z))}" r="7" fill="var(--good)"/><g fill="var(--dim)" font-size="11"><text x="-22" y="8">1</text><text x="-22" y="64">.5</text><text x="-22" y="122">0</text><text x="${X(0)-3}" y="136">0</text><text x="270" y="136">z</text></g>`}
+a.oninput=b.oninput=draw;draw();
+</script></body></html>
