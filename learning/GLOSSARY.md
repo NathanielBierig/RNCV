@@ -33,7 +33,7 @@ What you believe before looking at the data. In RNCV it comes from cards (preten
 How much one detail multiplies the odds of a finish. x1.0 is no effect.
 
 **HP**:
-The defender's health bar, a formula over the typed position and time. Not learned from the labels.
+Defender HP: how much choking the defender has absorbed, a formula over the typed position and time. Not learned from the labels.
 
 **Brier score**:
 Average squared gap between a predicted chance and what happened (1 or 0). Lower is better.

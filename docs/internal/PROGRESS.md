@@ -3,12 +3,12 @@
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
 ## Demo and deck (2026-12-07)
-- 🟢 **Pipeline demo video, current = v5:** `data/mvp/pantoja_asakura_r2_b_v5.mp4` (local only, UFC footage), made by `tools/mvp/blind_demo.py`. About 89 s: fighters, referee, neck crop, arm reader, back-attack detector. v2, v4 and `_launch` are older.
+- 🟢 **Pipeline demo video, current = v5:** `data/mvp/pantoja_asakura_r2_b_v5.mp4` (local only, UFC footage), made by `tools/mvp/blind_demo.py`. About 89 s: fighters, referee, neck crop, arm position reader, back-attack detector. v2, v4 and `_launch` are older.
 - 🟢 **Learning-process deck:** 16 slides on how the plan changed (hand labels, skeletons 4 of 48, raw pixels no better than guessing, compartmentalize, finish % + HP bar on Pantoja vs Asakura, next up). Source `tools/mvp/learning_deck/` (`build_assets.py` builds the stills and clip locally); open `data/mvp/learning_deck/index.html`. Local only, not an artifact (footage). Replaces the video version (`tools/mvp/learning_demo.py`, dropped as too fast).
-- ⚪ Next: a conclusions deck or video, without repeating the detector and arm reader.
+- ⚪ Next: a conclusions deck or video, without repeating the detector and arm position reader.
 
 ## Computer vision update (2026-12-02)
-- 🟡 Results by stage: [CV_RESULTS.md](../../reports/CV_RESULTS.md). Detector 0.79; arm reader 0.72 (κ 0.37, below the bar); end to end weak.
+- 🟡 Results by stage: [CV_RESULTS.md](../../reports/CV_RESULTS.md). Detector 0.79; arm position reader 0.72 (κ 0.37, below the bar); end to end weak.
 - 🔴 Owner: label the new-fight test, [NEW_TEST_FIGHTS.md](../../phase3_labels/NEW_TEST_FIGHTS.md).
 - ⚪ Then: one `arm_reader.py --new` run; pose-geometry experiment if time.
 
@@ -24,7 +24,7 @@
 
 ## Fresh-eyes review (2026-10-26, concept and user-facing)
 - 🟢 Done: README rewritten for outsiders (results table with honest numbers); how-tos moved to [docs/OPERATIONS.md](../OPERATIONS.md); counts reconciled; MODEL_SPEC has a "current model" box; defender gauge renamed **choke meter** on screen ("consciousness" sounded like a medical measurement).
-- 🔴 Owner decisions: (1) keep the name "choke meter"? (2) show **RESULT: TAP** instead of 100% at the tap? (3) a footage-free demo route for the public (label-driven stick-figure replay, own gym rolls with consent, or a private video for interviews only); (4) narrow the showcase to study + overlay, with the detector marked experimental.
+- 🔴 Owner decisions: (1) ~~keep the name "choke meter"?~~ settled 2026-12-07: **Defender HP** (DECISIONS.md); (2) show **RESULT: TAP** instead of 100% at the tap? (3) a footage-free demo route for the public (label-driven stick-figure replay, own gym rolls with consent, or a private video for interviews only); (4) narrow the showcase to study + overlay, with the detector marked experimental.
 - Reviewer's biggest risk: the public demo and app need UFC pixels, which can't be published. Plan B needed before going public.
 
 ## Shelved (owner, 2026-10-21)
@@ -45,7 +45,7 @@
 | 3. Labeling | 🟡 36 attempts / 20 fights, QA clean. Goal ~60 this week, ~150 for the study. ~1.5 min per attempt. |
 | 4. Attempt detection | 🟡 experimental v2 ([report](../../reports/attempt_detector_v2.md)): frame ROC-AUC 0.74 (v1 0.70) on 19 fights, but a correct start on only ~8–22% of attempts; manual "attempt starts" key until M1 |
 | 5. Finish prediction + science | 🟡 live model v0.6 (Brier 0.226) and v0.7c = v0.7 + coach priors (0.228; best over every second, 0.204); base rate 0.270. **v0.7c is the demo default (owner, 2026-10-26).** Study waits on ~150 attempts |
-| 6. Overlay | 🟡 replay demo (`tools/mvp/demo.py`): finish chance + choke meter + grip + tracking layer |
+| 6. Overlay | 🟡 replay demo (`tools/mvp/demo.py`): finish chance + Defender HP + grip + tracking layer |
 | 7. Expansion | ⚪ |
 
 ## Tools that exist

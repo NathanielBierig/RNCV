@@ -12,14 +12,14 @@
 - **Most promising lead, not a finding:** each step up the grip ladder multiplied the odds by about ×2.1 (1.2–3.9) across all attempts, but only ×1.5 (0.7–3.4) using each round's first attempt, because attempts in one round aren't independent: earlier ones in a finish round always failed, and grips usually improved by the last one. It was named after seeing the data, so it's now a fourth hypothesis tested only on new attempts.
 - **The surprise:** strong leg control didn't help any single attempt finish.
 - **Timing:** finished chokes took a median 9.6 s from the start of the attempt to the tap. Failed ones lasted just as long, so time alone tells you nothing. A published study measured 9.0 s from a locked choke to unconsciousness: a different clock, so this is a rough match, not a validation.
-- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false alarms. It reads one detail, arm under the chin or over the jaw, weakly and only when told where the attempt starts. Current numbers by stage: [CV results](reports/CV_RESULTS.md).
+- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. It reads one detail, arm under the chin or over the jaw, weakly and only when told where the attempt starts. Current numbers by stage: [CV results](reports/CV_RESULTS.md).
 - **The honest part:** it's a pilot. The sample is small and tilted toward finishes, and the confirmatory test runs at ~150 attempts ([why 150](research/rnc_science/POWER_NOTE.md)).
 
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
 | 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4) |
-| 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
+| 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
 
@@ -29,8 +29,8 @@ All model numbers are on fights left out of training.
 |---|---|---|
 | Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~150) |
 | Finish model v0.8 (expert priors + labels) | Brier 0.244 at 2 s vs 0.256 for guessing the average; 0.223 vs 0.256 as the position changes | Following the position adds real information; the 2-s snapshot alone is within noise |
-| Attempt detector | Frame ROC-AUC 0.79 (95% 0.75–0.83), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
-| Arm reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean test on new fights is still to come |
+| Back-attack detector | Frame ROC-AUC 0.79 (95% 0.75–0.83), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
+| Arm position reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean test on new fights is still to come |
 | Other details from video | Grip, legs, defender's hands: near chance | Not readable yet ([earlier tests](reports/factor_pilot.md)) |
 | HP meter | Only 8 of 40 finishes reached HP 0 | Fighters usually tap before going out; HP is a readable estimate, not a measurement ([details](reports/hp_check.md)) |
 
@@ -71,7 +71,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 | [docs/paper/](docs/paper/) | Pilot report (markdown and PDF) |
 | [research/rnc_science/](research/rnc_science/) | Pre-registration, code book, power analysis |
 | [research/model/](research/model/) | Finish model, priors, validation and exploratory analyses |
-| [research/attempt_clf/](research/attempt_clf/) | Attempt detector and detail-reading experiments |
+| [research/attempt_clf/](research/attempt_clf/) | Back-attack detector and detail-reading experiments |
 | [phase3_labels/](phase3_labels/) | `labels.csv`, fight queues, schema, QA |
 | [tools/](tools/) | Labeler, demo videos, local app, clip fetching and checks |
 | [src/](src/) | Pose, two-fighter tracking, referee filter |
