@@ -2,7 +2,19 @@
 
 Draft v0.7, 2026-10-26, model-expert session. **v0.7 (§4f):** your structural review: grip by type, body triangle vs two hooks, hidden hand mainly vs the two-on-one, re-attacks. The labels support none of these yet, so they live in the cards. **v0.6 (§4e):** cards = your answers for C1–C4 + the evidence cards for C5–C9; gauge constants from the evidence review (9 s to out, Stellpflug 2020), not fitted. **v0.5 (owner batch 4, §4d):** a figure-four locked under the chin with a two-on-one squeezes at 0.9 of full. Fitting the other squeeze weights to the labels was tried and **rejected**: the labeled positions can't time a finish. **v0.4 (owner batch 3, §4c):** the defender gauge is now **CONSCIOUSNESS** (fast blood-flow deficit + slow lingering fatigue, out after 7.5 s of full squeeze); a late two-on-one keeps only 25% of its effect once the choke is locked under the chin with the hand hidden; fatigue is data-driven (C10 card dropped). v0.3 ran on the owner's bucket answers for C1–C4 (§4b) and adds **attacker fatigue** (§2c, a slow downward drift with time held that starts at zero, so it's not the rejected ramp) and **bucket answers** for cards (§3). v0.2 added the owner's answers (batches 1–2): portfolio showcase, **two** numbers (attacker finish % + defender gauge), priors + data, n ≈ 40–80 attempts, an attempt detector in the next version, and the live model kept separate from the frozen study. Replaces the MVP 0.1 math in `tools/mvp/demo.py` (rejected by the owner).
 
-> **Current model (v0.6, 2026-10-26).** Cards: owner answers C1–C4 + evidence C5–C9 (`research/model/priors_v06.csv`). Finish chance: leave-one-fight-out Brier **0.226** vs 0.270 for always guessing the average (gain not yet certain: 95% CI touches 0). Defender HP (called CONSCIOUSNESS below): physiology constants (9 s from lock to out), not fitted. Pantoja vs Asakura: finish 29% → 93% at the lock → 88% → 100% at the tap; Defender HP 0 at 18.0 s (out at 19.0 s). **v0.7c candidate (§4f + coach):** v0.7's structure with the coach review's multipliers as prior means ([run_v07_coach.py](../research/model/run_v07_coach.py)): Brier 0.228 at 2 s / 0.204 over every second (v0.7 alone 0.237 / 0.218). Pantoja 30% → 92% → 88%. Demo: `tools/mvp/demo.py <clip> --model v07c`. **Owner's pick (2026-10-26): v0.7c is the current model**; v0.6 stays as `--model v06`. Everything below is the version log (v0.2 → v0.7).
+> **Current model (v0.8, owner-approved 2026-12-03).**
+> - **What it is:** v0.7c with "both hooks", "chin tucked" and attacker fatigue shrunk to no effect (§4g, §4i). It's built by `setup()` in [run_v07_coach.py](../research/model/run_v07_coach.py), and `tools/app/export_model.py` exports it to the browser.
+> - **Finish chance:**
+>   - Scored on **73 attempts from 43 fights** (§4h), each fight predicted by a model that never saw it.
+>   - Brier **0.244** at 2 s vs 0.256 for always guessing the average, which is within noise.
+>   - **0.223** vs 0.256 as the position changes.
+>   - Too extreme at the low end (calibration slope 0.55); the numbers are kept and disclosed.
+>   - Dropping attacker fatigue (2026-12-06) was a tie (§4i).
+>   - Compared on the same 71 attempts: v0.8 0.245 vs v0.7c 0.249 (difference −0.004, 95% range −0.008 to 0.000): about a tie, so the simpler v0.8 was kept (§4g).
+>   - A refit on 116 attempts ([report](../reports/refit_v08_all.md)) scores better, but mostly because of how the rounds were picked. The official rerun is issue #6.
+> - **Defender HP** (called CONSCIOUSNESS below): physiology constants (9 s from lock to out), not fitted. It's an estimate, and it can run out before a fighter does.
+> - **HP floor:** decided 2026-12-03 that HP stops at 5 until a finish, as a display rule only. Not built yet (issue #5).
+> - **Older versions:** v0.7c and v0.6 stay in the version log below (v0.2 → v0.8).
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 

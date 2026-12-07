@@ -1,4 +1,4 @@
-# RNCV roadmap (updated 2026-10-29)
+# RNCV roadmap (updated 2026-12-07; dated notes keep their dates)
 
 All times are estimates. "Sitting" = about 20–30 min of labeling.
 
@@ -7,10 +7,10 @@ All times are estimates. "Sitting" = about 20–30 min of labeling.
 | Milestone | Where it stands | Result / status | Next |
 |---|---|---|---|
 | ✅ M0 Foundations | Plan, PREREG + amendments A1–A4, labeler, QA, queues, overlay renderer | done | — |
-| 🟡 **M1 Attempt detector usable** | 58 fights | frame ROC-AUC **0.79** (2026-12-02; target 0.80); finds back attacks but not the start second; many false alarms | clean up false alarms |
-| 🟡 M2 First factor detector | arm position, neck crops, 84 attempts | ROC-AUC 0.72, κ 0.37 (bar 0.4); other factors near chance ([CV_RESULTS.md](../reports/CV_RESULTS.md)) | one clean test on new fights |
-| 🟡 M3 Science v1 | **75 attempts / 43 fights**; second rater not yet | pilot report + exploratory findings done; confirmatory test waits on the recomputed target | footage supply is the bottleneck |
-| 🟢 M4 Finish-probability model | model v0.8 (expert priors + labels), held-out Brier 0.244 vs 0.256 at 2 s, 0.223 vs 0.256 as the position changes | done for the pilot; improves with labels | — |
+| 🟡 **M1 Back-attack detector usable** | 58 fights | spots back attacks well above chance, but not the second a choke starts; many flags fall outside labeled attempts (some are unlabeled back control). [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) | clean up false positives |
+| 🟡 M2 First factor detector | arm position, neck crops, 84 attempts | arm position reader is weak (below the agreement bar); other details near chance. [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) | one clean test on new fights |
+| 🟡 M3 Science v1 | **119 attempt rows** (2026-12-02); target ~120 ([PREREG amendment A9](../research/rnc_science/PREREG.md#a9-2026-12-07-confirmatory-sample-lowered-from-about-150-to-about-120-labeled-attempts)); second rater not yet | pilot report + exploratory findings done; confirmatory test runs once when labeling closes | footage supply is the bottleneck |
+| 🟢 M4 Finish-probability model | model v0.8 (expert priors + labels); [scores: the "Current model" box at the top of MODEL_SPEC](MODEL_SPEC.md) | done for the pilot; improves with labels | — |
 | 🟢 **MVP 0.3** | side-tab overlay, locked reticle, skeleton flashes, HP with seconds of air, local test app | done; polish for the pilot release | — |
 | ⏸️ Parked | Precise skeletons (pose merges tangled fighters; 4/48 correct). Revisit with a different kind of pose model later | — | — |
 
@@ -19,7 +19,7 @@ Where each step stands, on fights left out of training:
 
 | Step | Status | Evidence |
 |---|---|---|
-| Find the back attack | 🟡 broad | frame ROC-AUC ~0.74; flags 39% of footage; overlaps 97% of attempts vs ~64% by chance; mirrored training no help |
+| Find the back attack | 🟡 broad | well above chance; [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) |
 | Place the start second | 🔴 | correct start ~9% |
 | Read arm, grip, legs, hand fight | 🟡 arm weak, rest near chance | arm ROC-AUC 0.72, κ 0.37, [CV_RESULTS.md](../reports/CV_RESULTS.md) |
 | Odds from pixels alone | 🔴 no gain | Brier 0.256 vs 0.257 for guessing the average, even with labeled start times, [auto_odds.md](../reports/auto_odds.md) |
@@ -44,12 +44,14 @@ Goal: proof that it works, basic findings and a working model, presented honestl
 | 3 | **Pilot findings** | README charts + [pilot report](paper/PILOT_REPORT.md) + back exposures | 🟢 drafted |
 | 4 | **Local app** (`tools/app`) | The real detector on a clip you drop in (works on full broadcasts, not highlight reels) | 🟢 |
 | 5 | **Outward README** | 30-second story, honest limits, one-command app | 🟢 |
-| 6 | **Public hygiene** | `tools/make_public.py` exports a clean copy (224 files, 0 issues, fresh history); license still to choose | 🟡 |
+| 6 | **Public hygiene** | `tools/make_public.py` exports a clean copy (224 files, 0 issues, fresh history); licenses chosen (MIT code, CC BY-NC 4.0 data and writing; [LICENSING.md](../LICENSING.md)) | 🟢 |
 
 ## Public release (owner, 2026-10-26: "when the project is more promising, soon")
+The repo is public (the owner chose to keep it public on 2026-11-01); the items below are what is still open.
+
 The GitHub repo becomes outward-facing:
 1. **README for outsiders:** what RNCV is, results, demo GIF/video, no local-machine details (local paths already removed from public docs; `CLAUDE.md`, `docs/internal/HUMAN_TASKS.md` and the internal docs move out or get cleaned before going public).
-2. **"Test the detector" portal:** an interactive app (drop a clip → overlay with finish % + consciousness gauge). Hosted demo or a local one-command app; never redistributes UFC footage.
+2. **"Test the detector" portal:** an interactive app (drop a clip → overlay with finish % + Defender HP). Hosted demo or a local one-command app; never redistributes UFC footage.
 3. **Research paper (thesis style) on choke variables:** the pre-registered study ("what makes the UFC RNC finish"), methods, results with confidence intervals, the evidence review, limitations. PDF in the repo.
 4. **Checklist before flipping to public:** licenses (VICOS NC, AGPL YOLO), no UFC pixels in the repo or history, no personal paths or tokens, reproducible commands.
 

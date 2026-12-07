@@ -4,7 +4,7 @@
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
-*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](docs/explorer/index.html)**
+*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. In this replay a hand-set display rule also pushes the finish chance up as HP drains, and stops it dropping while HP falls, so it reads higher than the tested model. These videos will be re-made without the rule.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](docs/explorer/index.html)**
 
 ## In 30 seconds
 
@@ -13,7 +13,7 @@
 - **The surprise:** strong leg control didn't help any single attempt finish.
 - **Timing:** finished chokes took a median 9.6 s from the start of the attempt to the tap. Failed ones lasted just as long, so time alone tells you nothing. A published study measured 9.0 s from a locked choke to unconsciousness: a different clock, so this is a rough match, not a validation.
 - **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. It reads one detail, arm under the chin or over the jaw, weakly and only when told where the attempt starts. Current numbers by stage: [CV results](reports/CV_RESULTS.md).
-- **The honest part:** it's a pilot. The sample is small and tilted toward finishes, and the confirmatory test runs at ~150 attempts ([why 150](research/rnc_science/POWER_NOTE.md)).
+- **The honest part:** it's a pilot. The sample is small and tilted toward finishes. The confirmatory test runs once, at ~120 attempts, when labeling closes (lowered from ~150 in [amendment A9](research/rnc_science/PREREG.md)).
 
 | | Status |
 |---|---|
@@ -27,8 +27,8 @@ All model numbers are on fights left out of training.
 
 | Piece | Result | What it means |
 |---|---|---|
-| Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~150) |
-| Finish model v0.8 (expert priors + labels) | Brier 0.244 at 2 s vs 0.256 for guessing the average; 0.223 vs 0.256 as the position changes | Following the position adds real information; the 2-s snapshot alone is within noise |
+| Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~120, amendment A9) |
+| Finish model v0.8 (expert priors + labels) | Brier 0.244 at 2 s vs 0.256 for guessing the average; 0.223 vs 0.256 as the position changes. Scored on 73 attempts from 43 fights, not all 119 labeled rows; a rerun on the newer labels is planned | Following the position adds real information; the 2-s snapshot alone is within noise |
 | Back-attack detector | Frame ROC-AUC 0.79 (95% 0.75–0.83), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
 | Arm position reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean test on new fights is still to come |
 | Other details from video | Grip, legs, defender's hands: near chance | Not readable yet ([earlier tests](reports/factor_pilot.md)) |
@@ -54,14 +54,14 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 
 <img src="docs/media/pantoja_asakura_panel.gif" width="315" align="right" alt="Readout panel replaying Pantoja vs Asakura">
 
-**Example:** Pantoja vs Asakura, round 2, scored by models that never saw this fight. The finish chance sits near 26% while the arm is over the jaw, then jumps to ~89% when the figure-four locks under the chin. The boxes show what decides it (gold = very helpful, purple = helpful, blue = small, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet.
+**Example:** Pantoja vs Asakura, round 2, scored by models that never saw this fight. The finish chance sits near 26% while the arm is over the jaw, then jumps to ~89% when the figure-four locks under the chin. The boxes show what decides it (gold = very helpful, purple = helpful, blue = small, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet. The numbers in this panel include that display rule.
 
 <br clear="right">
 
 ## Try it
 
 - **Model explorer:** open [docs/explorer/index.html](docs/explorer/index.html), set the arm, grip, legs and hand fight, and watch the finish chance and HP. No footage; runs in the page.
-- **Detector app:** `python -I tools/app/serve.py` starts a local app: drop in a clip you have, and replay it with the detector's readouts ([how](tools/app/README.md)).
+- **Detector app:** `python -I tools/app/serve.py` starts a local app: drop in a clip you have, and replay it with the detector's readouts ([how](tools/app/README.md)). For now it only runs on the owner's laptop: it needs a fine-tuned pose model and saved detector inputs that are not in this repo.
 - **Labeler:** [tools/labeler/](tools/labeler/) is the browser tool used for every label: blind coding at a 2-s landmark, a position change log and keyboard-only flow.
 
 ## Repo map

@@ -15,7 +15,7 @@
 
 ## What doesn't
 - The detector flags 41% of footage (7% is inside an attempt); only 32% of its detections touch an attempt; 0.58 false
-  alarms per minute; it does not find the start.
+  positives per minute; it does not find the start.
 - The arm position reader's yes/no calls are weak: below the 0.40 agreement bar, and from the detector's start they are worse
   than always saying the common answer.
 - Adding 5 attempts moved the reader from 0.75 / kappa 0.44 (79 attempts) to 0.72 / 0.37 (84). It is that fragile.

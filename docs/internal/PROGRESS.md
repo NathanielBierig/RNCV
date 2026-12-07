@@ -1,4 +1,4 @@
-# RNCV progress (as of 2026-10-27)
+# RNCV progress (as of 2026-12-07; dated sections keep their own dates)
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
@@ -24,7 +24,7 @@
 
 ## Fresh-eyes review (2026-10-26, concept and user-facing)
 - 🟢 Done: README rewritten for outsiders (results table with honest numbers); how-tos moved to [docs/OPERATIONS.md](../OPERATIONS.md); counts reconciled; MODEL_SPEC has a "current model" box; defender gauge renamed **choke meter** on screen ("consciousness" sounded like a medical measurement).
-- 🔴 Owner decisions: (1) ~~keep the name "choke meter"?~~ settled 2026-12-07: **Defender HP** (DECISIONS.md); (2) show **RESULT: TAP** instead of 100% at the tap? (3) a footage-free demo route for the public (label-driven stick-figure replay, own gym rolls with consent, or a private video for interviews only); (4) narrow the showcase to study + overlay, with the detector marked experimental.
+- 🔴 Owner decisions: (1) ~~keep the name "choke meter"?~~ settled 2026-12-07: **Defender HP** (DECISIONS.md); (2) ~~show RESULT: TAP instead of 100% at the tap?~~ settled 2026-12-07: the replay shows TAP / OUT COLD / ESCAPED at the stoppage; the local app shows no result (3) a footage-free demo route for the public (label-driven stick-figure replay, own gym rolls with consent, or a private video for interviews only); (4) narrow the showcase to study + overlay, with the detector marked experimental.
 - Reviewer's biggest risk: the public demo and app need UFC pixels, which can't be published. Plan B needed before going public.
 
 ## Shelved (owner, 2026-10-21)
@@ -42,9 +42,9 @@
 | 1. Resource search | 🟢 |
 | 2. Position classifier (VICOS) | 🟢 GBM + swap aug 0.63 macro-F1 (original keypoints); 🟡 0.47 on YOLO11m keypoints (YOLO finds both athletes in only 46% of frames) |
 | 2b. Pose on UFC | ⏸️ parked: fine-tunes v1/v2 done, but both fighters are correct in only 4/48 tangled frames. The overlay uses only confident parts. |
-| 3. Labeling | 🟡 36 attempts / 20 fights, QA clean. Goal ~60 this week, ~150 for the study. ~1.5 min per attempt. |
-| 4. Attempt detection | 🟡 experimental v2 ([report](../../reports/attempt_detector_v2.md)): frame ROC-AUC 0.74 (v1 0.70) on 19 fights, but a correct start on only ~8–22% of attempts; manual "attempt starts" key until M1 |
-| 5. Finish prediction + science | 🟡 live model v0.6 (Brier 0.226) and v0.7c = v0.7 + coach priors (0.228; best over every second, 0.204); base rate 0.270. **v0.7c is the demo default (owner, 2026-10-26).** Study waits on ~150 attempts |
+| 3. Labeling | 🟡 119 attempt rows (2026-12-02); study target ~120 (PREREG A9). Next: the new-fight test ([NEW_TEST_FIGHTS.md](../../phase3_labels/NEW_TEST_FIGHTS.md)) |
+| 4. Back-attack detection | 🟡 experimental. It is meant to spot back attacks, and it does, well above chance, but it can't pinpoint the second a choke starts. Many of its flags fall outside a labeled choke attempt; some of those are real back control that was never labeled (back-control starts, key K, were rarely logged), so the false-positive count is too high by an unknown amount. Scores: [CV_RESULTS.md](../../reports/CV_RESULTS.md) |
+| 5. Finish prediction + science | 🟡 live model v0.8 (owner-approved 2026-12-03); scores and the v0.8 vs v0.7c comparison in the [MODEL_SPEC](../MODEL_SPEC.md) top box. Study waits on ~120 attempts (A9) |
 | 6. Overlay | 🟡 replay demo (`tools/mvp/demo.py`): finish chance + Defender HP + grip + tracking layer |
 | 7. Expansion | ⚪ |
 

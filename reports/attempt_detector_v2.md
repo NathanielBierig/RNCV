@@ -1,5 +1,7 @@
 # Attempt detector v2: adding a few seconds of context (2026-10-26, re-tested 2026-10-27)
 
+Note (2026-12-07): the saved output file is the older 41-fight run; the current 58-fight score is in [CV_RESULTS](CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02).
+
 ## Re-test on 40 fights (2026-10-28)
 11,333 frames, 14% inside attempts, ~65 min of no-attempt footage. Frame ROC-AUC **0.74–0.76** across variants (smoothed up to 0.77), PR-AUC 0.27–0.30 vs a 0.14 base rate. Any overlap with the attempt is 91%, but a correctly placed start only 9%, and there are 0.7–1.0 false alarms per minute. **The 0.80 on 29 fights was partly luck; ~0.75 is the honest level now.** Measured on far more no-choke grappling, false alarms are the main weakness. The demo shows the detector as is, and the overlay's numbers still start at the labeled attempt.
 
