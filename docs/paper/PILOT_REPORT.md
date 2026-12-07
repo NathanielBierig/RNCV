@@ -1,7 +1,7 @@
 # What finishes a UFC rear-naked choke, and can a computer see it?
 ### A pre-registered study of 75 hand-labeled attempts and a first test of automatic reading (pilot report)
 
-*Pilot report, 2026-11-01. 75 attempts from 43 men's UFC fights. The confirmatory test runs at ~150 attempts; every result below is exploratory unless marked otherwise. Code, labels and figures are in this repository. No UFC footage is included or redistributed.*
+*Pilot report, 2026-11-01. 75 attempts from 43 men's UFC fights. The confirmatory test runs at ~150 attempts (amended: now about 120, see A9); every result below is exploratory unless marked otherwise. Code, labels and figures are in this repository. No UFC footage is included or redistributed.*
 
 ---
 
@@ -15,7 +15,7 @@
 > - **These are directions, not proof.** With the labels alone, every one of these effects still has an uncertainty range that includes "no effect". The sample is too small to be sure.
 > - Strong leg control did **not** help a single attempt finish. One explanation is that it keeps the attacker on the back for more attempts rather than finishing any one of them. A first test of that idea didn't confirm it.
 > - Finished chokes took a median of 9.6 seconds from the start to the tap, and failed ones lasted just as long. A published study found 9.0 s from a locked choke to unconsciousness, which is a different clock, so this is a rough match, not a check.
-> - The real test was written down in advance and runs at 150 attempts.
+> - The real test was written down in advance and runs at 150 attempts. *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled attempts.)*
 > - **Can a computer do this alone? Not yet.** It finds back attacks on full broadcasts, but it can't read the arm or grip, and from video alone its odds and timing are no better than guessing the average.
 
 ---
@@ -44,7 +44,7 @@ Attempts were coded at a fixed landmark (2 s after the start) with a purpose-bui
 - An automatic detector finds back attacks with a frame-level ROC-AUC of about 0.75.
 - Reading the details from video is near chance (best κ 0.24, bar 0.4), and odds from video alone show no gain (Brier 0.256 vs 0.257).
 
-**Conclusion.** The pilot points the way coaching expects for the arm, the grip and the hidden hand, without proving any of them yet. It challenges the role of leg control per attempt. The computer finds the moment but can't yet read the choke. The confirmatory test waits for 150 attempts.
+**Conclusion.** The pilot points the way coaching expects for the arm, the grip and the hidden hand, without proving any of them yet. It challenges the role of leg control per attempt. The computer finds the moment but can't yet read the choke. The confirmatory test waits for 150 attempts. *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled attempts.)*
 
 ---
 
@@ -98,7 +98,7 @@ With dozens of possible details and a small sample, *something* will always look
 
 ## 3. Data
 
-**Population:** men's UFC fights, 2018–2026, with at least one RNC attempt. Women's fights are left out because finishing may differ and about 150 attempts can't power that comparison (A1). Men's fights should also suit the computer part: men fight shirtless, so more skin shows where bodies and arms begin and end, while rash guards hide more. That second reason is expected, not tested. Findings apply to men's divisions only.
+**Population:** men's UFC fights, 2018–2026, with at least one RNC attempt. Women's fights are left out because finishing may differ and about 150 attempts can't power that comparison (A1). Men's fights should also suit the computer part: men fight shirtless, so more skin shows where bodies and arms begin and end, while rash guards hide more. That second reason is expected, not tested. Findings apply to men's divisions only. *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled attempts.)*
 
 **Sampling**, in plain terms:
 - **Finish list.** Watching full fights at random to find chokes would take hundreds of hours, so most attempts come from fights known to end in an RNC (677 such finishes in the UFC's stats). This inflates the overall finish rate. Comparisons between details are less affected but not immune: a round ends only once, so the failed attempts mostly come from rounds the attacker went on to finish (24 of 34), and failures against defenders who survived are underrepresented. That is why failure rounds and fully watched random fights matter (none of the random fights is labeled yet), and why results are also checked on each round's first attempt.
@@ -215,7 +215,7 @@ The finish median sits near the 9.0 s from lock to unconsciousness measured in M
 
 - **H4 (grip ladder, added later): points the predicted way** across all attempts (×2.1, 1.2–3.9), but only ×1.5 (0.7–3.4) on first attempts, and these attempts helped suggest it, so it stays untested until new attempts arrive.
 
-These are pilot readings. The confirmatory test (Firth logistic regression with profile intervals, a bootstrap by attacker, and sensitivity checks; [prereg_analysis.py](../../research/rnc_science/prereg_analysis.py)) runs at 150 attempts.
+These are pilot readings. The confirmatory test (Firth logistic regression with profile intervals, a bootstrap by attacker, and sensitivity checks; [prereg_analysis.py](../../research/rnc_science/prereg_analysis.py)) runs at 150 attempts. *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled attempts.)*
 
 ## 6. Discussion
 
@@ -239,7 +239,7 @@ This wasn't pre-registered, and it was found after looking at the data, so it ca
 
 **The grip ladder is the most promising lead, and the most fragile.** Figure-four finished 68%, wrist pull 44% and one arm 38%. Across all attempts, each step up the ladder multiplied the odds by ×2.1 (1.2–3.9), and that holds when any one fight or fighter is left out. But using only the first attempt in each round, it falls to ×1.5 (0.7–3.4): attempts in a round aren't independent, and attackers usually had a better grip by the last one ([grip_hierarchy.md](../../reports/grip_hierarchy.md)). The ladder was also named after seeing these rates, and with 1 palm-to-palm and 0 gables it is mostly figure-four against everything else. H4 tests it on new attempts. No published study has measured this before.
 
-**How much the data can say (power).** Simulating the pre-registered test ([POWER_NOTE.md](../../research/rnc_science/POWER_NOTE.md)) gives a sobering answer. Only about 60% of labeled attempts are eligible for the primary model, so 150 labeled is about 90 eligible. With the labels-only effects, H1 would come out supported about 33% of the time at that size, and about 63% at roughly 250 labeled; with the coaches' larger effects, it would be near-certain. H3 stays under 20% unless its effect is as large as coaches expect, and H2 per attempt is unlikely ever to be supported. So "inconclusive" at 150 is the most likely result, and the paper will report it that way rather than hunt for significance (simulated estimates).
+**How much the data can say (power).** Simulating the pre-registered test ([POWER_NOTE.md](../../research/rnc_science/POWER_NOTE.md)) gives a sobering answer. Only about 60% of labeled attempts are eligible for the primary model, so 150 labeled is about 90 eligible. With the labels-only effects, H1 would come out supported about 33% of the time at that size, and about 63% at roughly 250 labeled; with the coaches' larger effects, it would be near-certain. H3 stays under 20% unless its effect is as large as coaches expect, and H2 per attempt is unlikely ever to be supported. So "inconclusive" at 150 is the most likely result, and the paper will report it that way rather than hunt for significance (simulated estimates). *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled, about 72 eligible; H1 supported about 27% of the time under labels-only effects. See POWER_NOTE.md.)*
 
 ## 7. Can a computer see it?
 
@@ -288,7 +288,7 @@ Details are in [auto_odds.md](../../reports/auto_odds.md). Start times came from
 1. **Teach the computer one detail at a time,** starting with the two-on-one, the only one showing a hint so far. Long-control rounds add varied training frames, and labeled videos now stay on the laptop so stronger image models can use them.
 2. **Model whole back exposures,** on failure rounds and fully watched fights, to test the retention explanation for leg control fairly.
 3. **Follow the damage lead** with the blind `defender_hurt_before` label and a dated amendment before testing it.
-4. Reach 150 attempts, add a second rater, and run the pre-registered test exactly as written.
+4. Reach 150 attempts, add a second rater, and run the pre-registered test exactly as written. *(Amended 2026-12-07, PREREG A9: the target is now about 120 labeled attempts.)*
 
 ## 10. Ethics and data
 
