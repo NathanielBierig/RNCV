@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RNCV: how the plan changed</title>
+<!-- Assets are built LOCALLY by tools/mvp/learning_deck/build_assets.py into data/mvp/learning_deck/ (UFC frames + a clip; git-ignored, never upload). Open that copy. -->
+<style>
+  @font-face { font-family: "Gara"; src: local("Garamond"), local("EB Garamond"); }
+  @font-face { font-family: "Gara"; font-weight: 700; src: local("Garamond Bold"), local("Garamond"); }
+  :root { --ink: #101012; --muted: #6e6e76; --amber: #e0a020; --line: #e6e6ea; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #f4f4f6; overflow: hidden; font-family: Gara, Garamond, "Times New Roman", serif; color: var(--ink); }
+  #stage { position: absolute; width: 1920px; height: 1080px; left: 50%; top: 50%; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: #fff; display: none; flex-direction: column; justify-content: center; padding: 120px 180px; }
+  .slide.on { display: flex; }
+  h1 { font-size: 112px; font-weight: 700; letter-spacing: -1px; line-height: 1.05; margin-bottom: 48px; }
+  h1.center, .center { text-align: center; }
+  ul { list-style: none; }
+  li { font-size: 50px; line-height: 1.35; color: var(--muted); margin: 6px 0; }
+  li b { color: var(--ink); font-weight: 700; }
+  li.lead { color: var(--ink); }
+  .big { font-size: 190px; font-weight: 700; line-height: 1; }
+  .num { font-weight: 700; color: var(--ink); }
+  .key { color: var(--amber); font-size: 38px; margin-top: 36px; }
+  .sub { font-size: 44px; color: var(--muted); margin-top: 18px; }
+  .row { display: flex; gap: 80px; align-items: center; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 900px; flex: none; }
+  .side { flex: 1; min-width: 0; } .side li { font-size: 40px; } .nowrap { white-space: nowrap; }
+  .grid img { height: 260px !important; }
+  .grid img { width: 100%; height: 290px; object-fit: cover; border-radius: 14px; }
+  .pill { font-size: 30px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 18px; }
+  .labels { flex: 1; }
+  .labels div { font-size: 38px; line-height: 1.55; color: var(--muted); transition: color .4s; }
+  .labels div span { color: var(--ink); font-weight: 700; }
+  .labels div.hot span { color: var(--amber); }
+  video { width: 1180px; border-radius: 14px; flex: none; }
+  .vs { display: flex; gap: 120px; justify-content: center; text-align: center; margin: 10px 0; }
+  .vs .big { font-size: 150px; }
+  .vs .cap { font-size: 36px; color: var(--muted); margin-top: 8px; }
+  #count { position: fixed; right: 18px; bottom: 12px; font: 16px Segoe UI, sans-serif; color: #999; }
+</style></head><body>
+<div id="stage">
+
+<section class="slide center"><img src="rncv_lockup.png" style="width:900px;margin:0 auto 40px">
+  <ul><li>A computer study of the rear-naked choke.</li><li>UFC fights only.</li></ul></section>
+
+<section class="slide"><h1>The plan</h1><ul>
+  <li class="lead">A computer watches UFC video of a rear-naked choke and tells you:</li>
+  <li>&nbsp;&nbsp;1&nbsp;&nbsp;The odds it finishes</li><li>&nbsp;&nbsp;2&nbsp;&nbsp;How long until it finishes</li><li>&nbsp;&nbsp;3&nbsp;&nbsp;Which details make it work</li></ul></section>
+
+<section class="slide"><h1>First, the hand labels</h1><ul>
+  <li>For every choke attempt, we typed in its details by hand.</li>
+  <li>Every change was logged second by second, while it happened.</li>
+  <li class="lead">We call these the <b>hand labels</b>.</li></ul></section>
+
+<section class="slide"><h1>The grip and the arm</h1><ul>
+  <li><b>Choking grip:</b> figure-four, palm-to-palm, gable, wrist pull (the "Dagestani" grip), short choke, one arm</li>
+  <li><b>Arm position:</b> under the chin, or over the jaw</li></ul></section>
+
+<section class="slide"><h1>The legs and the upper body</h1><ul>
+  <li><b>Legs:</b> body triangle, two hooks, one hook, none</li>
+  <li><b>Upper body:</b> body lock, seatbelt, none</li></ul></section>
+
+<section class="slide"><h1>The fight for the neck</h1><ul>
+  <li class="lead">Each one is a yes or a no, second by second:</li>
+  <li>Defender's two-on-one on the choking arm</li><li>Choking hand hidden</li><li>Chin tucked</li><li>Defender flattened</li></ul></section>
+
+<section class="slide"><h1>Where it starts, how it ends</h1><ul>
+  <li><b>Start:</b> back mount, turtle ride, standing back, scramble</li>
+  <li><b>End:</b> tap, ref stop, out cold, escape, position change, bell</li></ul></section>
+
+<section class="slide"><h1 class="center" style="font-size:130px">Can a computer see<br>all this from video?</h1></section>
+
+<section class="slide"><h1>Attempt 1: Skeletons</h1><ul>
+  <li>A pose model draws a stick-figure "skeleton" on each fighter: 17 joints per fighter.</li>
+  <li><b>Model:</b> YOLO11m-pose.</li>
+  <li>We fine-tuned it on grappling: trained it further on two grappling datasets, Harmony4D (MMA) and VICOS (jiu-jitsu).</li></ul></section>
+
+<section class="slide"><div class="row">
+  <div class="grid"><img src="r04_mid.jpg"><img src="r03_mid.jpg"><img src="r07_end.jpg"><img src="r16_end.jpg"></div>
+  <div class="side"><h1 style="font-size:84px">Two bodies,<br>one tangle</h1><ul>
+    <li>The model can't tell whose joints are whose.</li>
+    <li>One skeleton borrows the other fighter's arm.</li></ul>
+    <div class="big nowrap" style="margin-top:40px;font-size:160px">4 of 48</div>
+    <div class="sub" style="font-size:36px">UFC choke frames, checked by eye,<br>where both fighters were drawn right</div></div></div></section>
+
+<section class="slide"><h1>Attempt 2: Raw pixels</h1><ul>
+  <li>No skeletons this time. The pose model's boxes find the two fighters; we crop the picture to them.</li>
+  <li><b>CLIP</b> (OpenAI's image model) turns each frame into 512 numbers, a "fingerprint" of the picture.</li>
+  <li>Fingerprints from the first 2, 4 or 6 seconds are averaged, then squeezed to 8 or 16 numbers.</li>
+  <li>Two simple statistics models guess the odds of a finish (logistic regression) and the time (ridge regression).</li>
+  <li class="lead">Fair test: 73 choke attempts, each fight scored by a model that never saw it in training.</li></ul></section>
+
+<section class="slide center"><h1 class="center">No better than guessing</h1>
+  <div class="vs"><div><div class="big">0.256</div><div class="cap">finish odds: the computer</div></div>
+    <div><div class="big" style="color:var(--muted)">0.257</div><div class="cap">guessing the average every time</div></div></div>
+  <div class="vs" style="margin-top:40px"><div><div class="big">3.3 s</div><div class="cap">time to finish: typical miss</div></div>
+    <div><div class="big" style="color:var(--muted)">3.4 s</div><div class="cap">guessing the usual time</div></div></div>
+  <div class="key">Brier score: an error score for odds. Lower is better.</div></section>
+
+<section class="slide"><h1>The lesson: compartmentalize</h1><ul>
+  <li>Trying to do it all at once failed.</li>
+  <li>So we broke the problem into smaller pieces.</li>
+  <li class="lead">Each piece gets tested on its own.</li></ul></section>
+
+<section class="slide"><h1>The finish model</h1><ul>
+  <li class="lead">It turns the hand labels into two things on screen.</li>
+  <li><b>FINISH %:</b> the chance this attempt ends in a finish, given what's visible right now. It jumps when the position changes.</li>
+  <li><b>HP BAR:</b> the defender's health bar. A rear-naked choke cuts off blood to the brain, so the bar drains while the choke squeezes: fast with the arm under the chin, slowly over the jaw. It refills when he gets relief. Empty means out cold, after about 9 s of full squeeze.</li></ul></section>
+
+<section class="slide" style="padding:80px 90px"><h1 style="font-size:80px;margin-bottom:30px">Pantoja vs Asakura, UFC 310</h1>
+  <div class="row" style="gap:60px;align-items:flex-start">
+    <video id="vid" src="pantoja_finish.mp4" controls muted playsinline></video>
+    <div class="labels"><div class="pill">Hand labels right now</div><div id="lab"></div>
+      <div class="big nowrap" style="font-size:100px;margin-top:40px;color:var(--ink)">30% → 92%</div>
+      <div class="sub" style="font-size:34px">FINISH % when the figure-four locks under the chin</div></div></div></section>
+
+<section class="slide"><h1>Next up</h1><ul>
+  <li>A new fight the computer has never seen.</li>
+  <li>The computer reads the hand labels by itself.</li>
+  <li class="lead">FINISH % and the HP bar run from video alone.</li></ul></section>
+
+</div><div id="count"></div>
+<script>
+const S = [...document.querySelectorAll('.slide')]; let i = 0;
+const stage = document.getElementById('stage');
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+function show(n) { i = Math.max(0, Math.min(S.length - 1, n)); S.forEach((s, j) => s.classList.toggle('on', j === i));
+  document.getElementById('count').textContent = `${i + 1} / ${S.length}`; location.hash = i + 1;
+  const v = S[i].querySelector('video'); document.querySelectorAll('video').forEach(x => { if (x !== v) x.pause(); }); if (v) { v.currentTime = 0; v.play(); } }
+addEventListener('keydown', e => { if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1); });
+addEventListener('click', e => { if (!e.target.closest('video')) show(e.clientX > innerWidth / 3 ? i + 1 : i - 1); });
+addEventListener('resize', fit); fit(); show((parseInt(location.hash.slice(1)) || 1) - 1);
+// Hand labels of this attempt (phase3_labels/labels.csv). Clip time = video time + 22.5 s; attempt starts at 17.8 s.
+const OFF = 22.5, LOCK = 26.4, TWO = 34.7, OUT = 38.78;
+function state(t) {
+  if (t >= OUT) return [['End', 'out cold', OUT]];
+  const lock = t >= LOCK, two = !lock || t >= TWO;
+  return [['Grip', lock ? 'figure-four' : 'unclear', LOCK], ['Arm', lock ? 'under the chin' : 'over the jaw', LOCK], ['Legs', 'body triangle', 0],
+          ['Two-on-one', two ? 'yes' : 'no', t >= TWO ? TWO : LOCK], ['Choking hand hidden', lock ? 'yes' : 'no', LOCK], ['Chin tucked', 'yes', 0], ['Defender flattened', 'yes', 0]];
+}
+const vid = document.getElementById('vid'), lab = document.getElementById('lab');
+function draw() { const t = vid.currentTime + OFF;
+  lab.innerHTML = state(t).map(([k, v, c]) => `<div class="${c && t - c < 1.5 && t >= c ? 'hot' : ''}">${k}: <span>${v}</span></div>`).join(''); }
+vid.addEventListener('timeupdate', draw); draw();
+</script></body></html>
