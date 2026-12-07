@@ -2,6 +2,11 @@
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
+## Demo and deck (2026-12-07)
+- 🟢 **Pipeline demo video, current = v5:** `data/mvp/pantoja_asakura_r2_b_v5.mp4` (local only, UFC footage), made by `tools/mvp/blind_demo.py`. About 89 s: fighters, referee, neck crop, arm reader, back-attack detector. v2, v4 and `_launch` are older.
+- 🟢 **Learning-process deck:** 16 slides on how the plan changed (hand labels, skeletons 4 of 48, raw pixels no better than guessing, compartmentalize, finish % + HP bar on Pantoja vs Asakura, next up). Source `tools/mvp/learning_deck/` (`build_assets.py` builds the stills and clip locally); open `data/mvp/learning_deck/index.html`. Local only, not an artifact (footage). Replaces the video version (`tools/mvp/learning_demo.py`, dropped as too fast).
+- ⚪ Next: a conclusions deck or video, without repeating the detector and arm reader.
+
 ## Computer vision update (2026-12-02)
 - 🟡 Results by stage: [CV_RESULTS.md](../../reports/CV_RESULTS.md). Detector 0.79; arm reader 0.72 (κ 0.37, below the bar); end to end weak.
 - 🔴 Owner: label the new-fight test, [NEW_TEST_FIGHTS.md](../../phase3_labels/NEW_TEST_FIGHTS.md).
