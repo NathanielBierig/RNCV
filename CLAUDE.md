@@ -9,20 +9,23 @@ RNCV = RNC + CV. A UFC-only study of what makes rear-naked chokes finish (pre-re
 4. Then only what the task needs: `docs/internal/PLAN.md` (phases), `research/rnc_science/PREREG.md` + `FACTORS.md` (science + code book), `phase3_labels/LABEL_SCHEMA.md`, `docs/FOOTAGE.md`.
 
 ## Rules
-- **Git:** commit piece by piece with clear messages (`Phase N: ...`, `Docs: ...`, `Tools: ...`, `Research: ...`), then push to `origin main` (github.com/NathanielBierig/RNCV, **public**: the owner kept it public on 2026-11-01, so everything pushed is visible; never push footage, secrets or personal paths). Background helper sessions never commit; the main session does.
+- **Git:** commit piece by piece with clear messages (`Phase N: ...`, `Docs: ...`, `Tools: ...`, `Research: ...`). **Ask the owner before committing**, except a really small change: a typo, link or formatting fix in a document, a few lines, no change to any number, claim or rule, and no code, labels or study files. **Always ask before pushing** to `origin main` (github.com/NathanielBierig/RNCV, **public**: the owner kept it public on 2026-11-01, so everything pushed is visible), listing what becomes public. Never push footage, secrets or personal paths. Background helper sessions never commit; the main session does.
+- **Issues:** ask before creating, commenting on or closing a GitHub issue; one approval may cover a batch the owner has seen.
+- **To-dos vs tickets:** session tickets live in GitHub Issues. The owner's to-dos stay in `docs/internal/HUMAN_TASKS.md`, which may link to an issue but not copy it.
+- **Current numbers live in one place:** vision scores in `reports/CV_RESULTS.md`; finish-model numbers in the top box of `docs/MODEL_SPEC.md`. The README may repeat headline figures. Other documents link to these instead of copying numbers. Refresh the README and linking documents when the owner publishes (a release, or showing the project). Dated records stay as written.
 - **Footage:** UFC video never goes into git, Kaggle, cloud or social media. Only derived data (keypoints, timestamps, labels) is kept. Clips live in `data/clips/` (git-ignored) and are kept there after labeling (owner, 2026-11-01).
 - **Science:** PREREG.md is frozen at v1.0 before pilot labeling; after that, only dated amendments. FACTORS.md is the single code book.
 - **Python:** OpenCV/rtmlib need a short-path venv (`%USERPROFILE%\.venvs\ufc-cv`) because of a Windows long-path DLL issue.
-- **Communication:** short, color-coded bullets (🟢 done, 🟡 in progress, 🔴 needs owner, ⚪ not started), terms defined on first use, estimates marked as estimates, honest about weak results. End with the owner's next action in bold. Batch the owner's to-dos into one notification.
+- **Communication:** short, color-coded bullets (🟢 done, 🟡 in progress, 🔴 needs owner, ⚪ not started), terms defined on first use, estimates marked as estimates, honest about weak results. End with the owner's next action in bold. Batch the owner's to-dos into one notification. When the owner must judge several things (draft rules, decisions, findings), send them in medium batches, about 3 at a time with a before → after for each change: not one per message (too slow), not 7+ at once (too much to judge).
 - **Venvs (short paths):** `%USERPROFILE%\.venvs\rncv` (pose, training), `ufc-cv` (OpenCV, pandas, Pillow, Kaggle CLI, QA, MVP demo), `clip` (open_clip image features).
-- **Status (2026-12-02):** 119 labeled rows; four hypotheses, none confirmed. Detector frame ROC-AUC 0.79 (58 fights) but many false alarms and no choke start. Arm reader (under chin vs over jaw) ROC-AUC 0.72, κ 0.37 (below the 0.4 bar), weak from the detector's start; other details near chance. By stage: `reports/CV_RESULTS.md`. Clean new-fight test pending (`phase3_labels/NEW_TEST_FIGHTS.md`). Odds/time from video: no gain. Model v0.8 (`docs/MODEL_SPEC.md`); `docs/paper/PILOT_REPORT.md` covers the 75-attempt pilot.
-- **Background work:** start sessions or scheduled tasks only when the owner asks (they often do: "make an agent", "keep running"). Within a granted window, move on to the next issue instead of stopping to report. Don't burn tokens.
+- **Status:** four hypotheses tested, none confirmed. The detector finds choke moments partly, but has many false alarms and can't find the choke start. The arm reader (under chin vs over jaw) is weak; other details near chance. Odds and time from video: no gain. Scores: see "Current numbers" (don't copy them here). Overview: `docs/internal/PROGRESS.md`. Clean new-fight test: `phase3_labels/NEW_TEST_FIGHTS.md`. Pilot: `docs/paper/PILOT_REPORT.md`.
+- **Background work:** for tickets and listed tasks, do only what the owner listed or agreed, then stop and report, so the owner stays in the loop. The owner may let long jobs run while away (e.g. rendering videos, number crunching) without stopping to report. Start sessions or scheduled tasks only when the owner asks. Commit, push and issue rules still apply. Don't burn tokens.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues (public repo). See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues (public repo). See `docs/agents/issue-tracker.md`. Ask the owner before creating, commenting on or closing an issue (see Rules). Label every issue with the triage labels below.
 
 ### Triage labels
 
