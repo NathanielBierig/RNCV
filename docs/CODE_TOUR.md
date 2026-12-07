@@ -6,7 +6,7 @@ For someone who knows BJJ and Python but is new to computer vision. Read the fil
 ```
 fight video ──> find people, drop referee ──> image "fingerprint" per frame ──> back-attack detector
                           │
-                          └─> crop around the heads ──> fingerprint ──> arm reader (under chin / over jaw)
+                          └─> crop around the heads ──> fingerprint ──> arm position reader (under chin / over jaw)
 ```
 
 Words: a **pose model** marks body points in an image. **CLIP** is a ready-made network that turns an image into a list
@@ -21,7 +21,7 @@ out** means a fight (or attacker) is always scored by a model that never saw it.
 | 4 | [detector_v2.py](../research/attempt_clf/detector_v2.py) | Adds the last few seconds of context, then scores each frame | What does ROC-AUC measure? |
 | 5 | [detector_events.py](../research/model/detector_events.py), [detector_live.py](../tools/mvp/detector_live.py) | Turns frame scores into alerts (on/off thresholds) | Why two thresholds? |
 | 6 | [save_neck_crops.py](../tools/save_neck_crops.py), [factor_neck.py](../research/attempt_clf/factor_neck.py) | Head/neck crops and their fingerprints | Why crop? |
-| 7 | [arm_reader.py](../research/attempt_clf/arm_reader.py) | The frozen arm reader, its checks and report | What do the shuffled-label check and the freeze protect against? |
+| 7 | [arm_reader.py](../research/attempt_clf/arm_reader.py) | The frozen arm position reader, its checks and report | What do the shuffled-label check and the freeze protect against? |
 | 8 | [arm_demo.py](../tools/mvp/arm_demo.py), [score_demo.py](../tools/mvp/score_demo.py) | Detector plus reader on a held-out fight, scored on screen | Why is end to end worse than each part? |
 | 9 | [learning_curve.py](../research/attempt_clf/learning_curve.py) | Would more data help? | What would a flat curve mean? |
 
