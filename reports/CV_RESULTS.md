@@ -2,7 +2,7 @@
 
 | Stage | Score | 95% range | Compare with | Start time |
 |---|---|---|---|---|
-| Back-attack detector, per frame (ROC-AUC, 58 fights, one fight held out) | 0.79 | 0.75 to 0.83 | 0.50 guessing | none needed |
+| Back-attack detector, per frame (ROC-AUC, 58 fights, one fight held out) | 0.79 | 0.75 to 0.84 ([how](detector_range.md)) | 0.50 guessing | none needed |
 | Detector: attempts it overlaps | 90% (105 of 117) | not computed | 62% for the same detections placed at random | none needed |
 | Arm position reader, under chin vs over jaw (ROC-AUC, 84 attempts) | 0.72 | 0.57 to 0.84 | 0.50 guessing (200 shuffled-label runs: mean 0.50, p = 0.005) | hand-given |
 | Arm position reader, agreement (kappa) | 0.37 | not computed | bar 0.40 | hand-given |
