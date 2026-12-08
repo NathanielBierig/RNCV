@@ -45,7 +45,6 @@ python -I src\train_baseline.py --model gbm --swap-aug --tag _swapaug
 ```powershell
 python -I src\pose_attempts.py                # pose inside every labeled attempt → reports\pose_attempts.md
 python -I src\pose_smoke.py                   # whole clips → reports\pose_smoke.md
-python -I archive\tools\preview\corner_preview.py     # red/blue skeleton preview videos → data\pose\*_corners.mp4
 ```
 
 ## Position classifier evaluation (VICOS, side experiment)

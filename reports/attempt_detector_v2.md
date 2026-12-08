@@ -1,5 +1,7 @@
 # Attempt detector v2: adding a few seconds of context (2026-10-26, re-tested 2026-10-27)
 
+Note (2026-12-08): `onset_try.py` (with its output) and `extract_neck.py` moved to [archive/research/attempt_clf/](../archive/research/attempt_clf/) (issue #9). The links below point to their old place. To rerun one, move it back first: its paths assume the original folder.
+
 Note (2026-12-07): the saved output file is the older 41-fight run; the current 58-fight score is in [CV_RESULTS](CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02).
 
 ## Re-test on 40 fights (2026-10-28)

@@ -1,5 +1,7 @@
 # Red-team critique (snapshot 2026-10-18, ~17:00)
 
+> **Note (2026-12-08):** `shortcut_check.py` and `shortcut_check.log` moved to [archive/research/critique/](../../archive/research/critique/) (issue #9). The links below point to their old place.
+
 > **Status:** final (2026-10-18). The main table covers the pre-16:53 PLAN/DIRECTIONS and the code. **§B (addendum, at the end)** covers the Science-based RNC design: PLAN §3.4b, §5a, §5b and `research/rnc_science/FACTORS.md`. chief-of-staff reported that it is fixing rows #2–#12, #14–#17, #19 and #21, so those are not re-reviewed here.
 
 Scope: `docs/internal/PLAN.md`, `docs/internal/DIRECTIONS.md`, `docs/DOWNLOADS.md`, `src/` + `notebooks/` (Phase 2, VICOS), `tools/eval_harness/`, `phase3_labels/`, `research/rnc_science/FACTORS.md`.
