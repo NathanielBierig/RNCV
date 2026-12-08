@@ -33,6 +33,7 @@ Load the clip, link `labels.csv`, press <kbd>N</kbd>. The video jumps to 30 s be
 ## Back-control stretches (H key, added 2026-12-08)
 This works anywhere in a video and needs no attempt. It is for teaching the computer what back control looks like with and without a choke.
 1. Once per session, click **Link back_control.csv** and pick `phase3_labels/back_control.csv` (type the name to create it the first time). It is its own file; `labels.csv` is not touched.
+   - **Fight per video (2026-12-08):** a fight list with a `video_file` column (for example `h_mark_back_attempts.csv`, `new_test_to_label.csv`) sets the fight by itself when you open that video. If you open a different video without picking its fight, H and S refuse to save until you pick it (or retype fight_id). This stops rows from carrying the previous fight's ID and round.
 2. Press <kbd>H</kbd> the moment one fighter has the back (hooks, seatbelt or body triangle first in). Press <kbd>H</kbd> again when back control ends: escape, position change, a stand-up or the bell.
 3. Answer <kbd>1</kbd> **back only** (no choke attempt inside) or <kbd>2</kbd> **back + choke**, then <kbd>Enter</kbd>. If a labeled attempt overlaps the stretch, 2 is preselected.
 

@@ -246,9 +246,27 @@ function toCSV() {
 $("fVideo").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   videoName = f.name; v.src = URL.createObjectURL(f); clockOffset = null; clockSource = "";
-  setStatus(`Loaded <b>${f.name}</b>. Pause on a frame where the round clock is visible and press <kbd>C</kbd> to sync.`);
+  // Which fight is this video? A fight list with a video_file column picks it; else a fight picked before loading counts;
+  // else the old fight stays on screen but is marked stale, so H and S can't copy the previous fight's ID and round.
+  const match = [...fights.entries()].filter(([, x]) => x.video_file === f.name);
+  let note = "";
+  if (match.length === 1) { $("selFight").value = match[0][0]; $("selFight").onchange(); note = ` Fight set from the list: <b>${match[0][1].attacker} vs ${match[0][1].defender}</b>, R${match[0][1].round}.`; }
+  else if (fightVideo === PENDING) fightVideo = videoName;
+  else if ($("fight_id").value.trim() && fightVideo !== videoName) { fightVideo = null; note = " <b>Pick this video's fight</b> (the fight shown is from the previous video)."; }
+  setStatus(`Loaded <b>${f.name}</b>.${note} Pause on a frame where the round clock is visible and press <kbd>C</kbd> to sync.`);
   updateAnchor();
 };
+// The video the fight fields were set for. PENDING = picked before any video was loaded.
+const PENDING = "\u0000pending";
+let fightVideo = null;
+function fightIsForThisVideo() {
+  if (!$("fight_id").value.trim()) { setStatus("Fill fight_id (or pick a fight) first.", "blind"); return false; }
+  if (fightVideo !== videoName) {
+    setStatus(`The fight shown (<b>${$("fight_id").value}</b>, R${$("round").value}) was picked for another video. Pick this video's fight (or retype fight_id) first.`, "blind");
+    return false;
+  }
+  return true;
+}
 v.addEventListener("loadedmetadata", () => {
   if (isFinite(v.duration) && v.duration > 0) { drawTimeline(); return; }
   // some WebM files (screen/MediaRecorder captures) report no duration until seeked to the end
@@ -336,6 +354,7 @@ $("fFights").onchange = async e => {
         finish_s, finish_round, found_via, order: Number(r.queue_rank || r.findable_rank) || 0, list: tag,
         jump_s: r.jump_to_elapsed_s ? Number(r.jump_to_elapsed_s) : null, jump_clock: r.jump_to_clock_remaining || "",
         scope: r.watch_scope || r.jump_note || "", kind: tag + ((r.queue_rank || r.findable_rank) ? " #" + (r.queue_rank || r.findable_rank) : ""), event: r.event || "",
+        video_file: r.video_file || "",
       });
       n++;
     }
@@ -369,11 +388,13 @@ $("selFight").onchange = () => {
   const f = fights.get($("selFight").value); if (!f) return;
   $("fight_id").value = f.fight_id; $("round").value = f.round; $("attacker").value = f.attacker; $("defender").value = f.defender;
   $("found_via").value = f.found_via || "";
+  fightVideo = videoName || PENDING;
   $("watch").textContent = `rounds ${f.rounds}` + (f.scope ? ` — ${f.scope}` : "") +
     (f.jump_s != null ? ` — jump to ${fmtClock(f.jump_s)} elapsed (clock ${f.jump_clock})` : "") + " · label EVERY RNC attempt; ⇄ if the other fighter chokes";
   updateAnchor();
 };
 $("round").oninput = updateAnchor;
+$("fight_id").addEventListener("input", () => { fightVideo = videoName || PENDING; });   // typed by hand = meant for this video
 function updateAnchor() {
   const f = fights.get($("selFight").value);
   const ok = f && f.finish_s != null && String(f.finish_round) === String($("round").value);
@@ -506,6 +527,7 @@ function backControlKey(shift) {
   }
   const t = v.currentTime;
   if (!bcOpen) {
+    if (!fightIsForThisVideo()) return;
     bcOpen = {video: videoName, start: t}; drawTimeline();
     setStatus(`Back control started at ${t.toFixed(1)} s. Keep watching (or label a choke with <kbd>S</kbd> as usual). Press <kbd>H</kbd> again when back control ends.`);
     return;
@@ -538,7 +560,7 @@ function syncClock() {
 function startAttempt() {
   if (!v.duration) { setStatus("Open a video first."); return; }
   // No clock sync is OK: a finish in this round anchors the clock at save time (known finish time = end of the tap).
-  if (!$("fight_id").value.trim()) { setStatus("Fill fight_id (or pick a fight) first.", "blind"); return; }
+  if (!fightIsForThisVideo()) return;
   if (cur && !confirm("Discard the attempt in progress?")) return;
   const startV = v.currentTime;
   cur = {startV, landmarkV: Math.min(v.duration, startV + LANDMARK_S), factors: {}, factorsDone: false};
