@@ -1,0 +1,5 @@
+queue_rank,fight_id,date,attacker,defender,round,found_via,jump_to_elapsed_s,jump_note,video_file,folder_to_load,attempt_start_in_video_s,current_arm_at_2s
+1,800a35b3a7e52308,,Jan Blachowicz,Alex Pereira,1,candidate_round,125.5,re-check arm position at 2 s of the attempt starting at 127.84 s in f21_blachowicz_pereira_r1.mp4 (now 'unclear'),f21_blachowicz_pereira_r1.mp4,data/clips/ALL_TO_LABEL,127.84,unclear
+2,800a35b3a7e52308,,Jan Blachowicz,Alex Pereira,1,candidate_round,299.2,re-check arm position at 2 s of the attempt starting at 301.58 s in f21_blachowicz_pereira_r1.mp4 (now 'unclear'),f21_blachowicz_pereira_r1.mp4,data/clips/ALL_TO_LABEL,301.58,unclear
+3,a83ebbf013905949,,Marlon Vera,Davey Grant,3,candidate_round,,re-check arm position at 2 s of the attempt starting at 663.51 s in f29_vera_grant.mp4 (now 'unclear'),f29_vera_grant.mp4,data/clips/ALL_TO_LABEL,663.51,unclear
+4,a10deecfb8558335,,Mateusz Gamrot,Quillan Salkilld,1,candidate_round,246.4,re-check arm position at 2 s of the attempt starting at 379.08 s in q06_salkilld_gamrot.mp4 (now 'unclear'),q06_salkilld_gamrot.mp4,data/clips/ALL_TO_LABEL,379.08,unclear
