@@ -49,7 +49,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 ## How the readouts work
 
 - **Finish chance (attacker):** given the position visible right now (arm, grip, legs, the defender's hand fight), what share of similar UFC attempts finished? It jumps when the grip locks and drops when the defender fights the hands. There's no time ramp, because finishes don't get steadily likelier with time: after the first 5 s the rate per 5-s block stays roughly flat ([details](reports/time_curve.md)).
-- **HP (defender):** an estimate of blood flow left to the brain. It drains with squeeze strength, empties after ~9 s of a full squeeze, and refills between attempts. It's an average over fighters, so some fighters reach 0 and fight on.
+- **HP (defender):** an estimate of blood flow left to the brain. It drains with squeeze strength, empties after ~9 s of a full squeeze, and refills between attempts. It's an average over fighters and can run out before a fighter does, so the screens stop it at 5 until a finish (a tap or out cold).
 - **Back attack detected:** the image-based detector, trained without the fight on screen.
 
 <img src="docs/media/pantoja_asakura_panel.gif" width="315" align="right" alt="Readout panel replaying Pantoja vs Asakura">

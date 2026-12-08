@@ -90,7 +90,7 @@
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">RNCV · UFC rear-naked chokes · model v0.8</div>
+    <div class="eyebrow">RNCV · UFC rear-naked chokes · model v0.8b</div>
     <h1>RNC Finish Explorer</h1>
     <p class="lede">Set the position of a rear-naked choke and press play. Two numbers react: the attacker's <b>finish chance</b>, from a model that mixes expert estimates with 116 hand-labeled UFC attempts, and the defender's <b>HP</b>, a blood-flow model that empties after about 9 seconds of a full squeeze. No fight footage here: you are the eyes.</p>
   </header>
@@ -147,7 +147,7 @@
     <div>
       <h2>How the finish chance works</h2>
       <p>Each visible detail multiplies the odds of a finish. The model starts from expert estimates and a published-evidence review, then 116 hand-labeled UFC attempts from 60 fights pull the numbers toward what actually happened.</p>
-      <p>Tested on fights it never saw (scored on the first 73 attempts; a score on all 116 is pending), it is <b>only slightly better than guessing the average</b> from a single snapshot (Brier 0.244 vs 0.256), and clearly better when it follows the position as it changes (0.223 vs 0.256). Its numbers also run too extreme: when it says about 20%, roughly 40% of those attempts finished.</p>
+      <p>Tested on fights it never saw (116 attempts), it is <b>only slightly better than guessing the average</b> from a single snapshot (Brier 0.217 vs 0.251), and clearly better when it follows the position as it changes (0.202 vs 0.251). Part of that gain may come from how the rounds were picked, not from reading positions. Its low numbers run too low: when it says about 20%, roughly a third of those attempts finished.</p>
     </div>
     <div>
       <h2>How HP works</h2>
@@ -165,7 +165,7 @@
 </div>
 
 <script>
-const M = {"model":"v0.8","n_attempts":116,"n_fights":60,"feats":["arm_under","grip_f4","grip_other","legs_bt","legs_hooks","two_on_one","chin_tucked","flattened","def_fatigue","hand_tucked","fatigue"],"beta":[-2.03086,-0.61047,1.46295,1.25605,0.81278,-0.0,0.0,-0.49101,0.0,0.62546,0.0,0.90939,-0.0],"mult":{"arm_under":4.319,"grip_f4":3.512,"grip_other":2.254,"legs_bt":1.0,"legs_hooks":1.0,"two_on_one":0.612,"chin_tucked":1.0,"flattened":1.869,"def_fatigue":1.0,"hand_tucked":2.483,"fatigue":1.0},"unknown_grip":[0.5,0.2],"unknown_legs":[0.25,0.25],"other_locks":["gable","palm_to_palm","wrist_pull"],"open_grips":["one_arm","short_choke"],"deep_keep":0.25,"fatigue_scale":12.0,"squeeze":{"version":"v0.6","w_jaw":0.05,"w_one_arm":0.45,"chin_relief":0.3,"two_relief_open":0.35,"two_relief_locked":0.1,"hand_bonus":0.15},"hp":{"secs_to_out":9.0,"lingering_share":0.2,"blood_recovery_secs":3.0,"fatigue_recovery_secs":60.0,"light_below":0.3},"landmark":2.0};
+const M = {"model":"v0.8b","n_attempts":116,"n_fights":60,"feats":["arm_under","grip_f4","grip_other","legs_bt","legs_hooks","two_on_one","chin_tucked","flattened","def_fatigue","hand_tucked","fatigue"],"beta":[-2.02623,-0.60776,1.46522,1.25855,0.81499,-0.0,0.0,-0.51537,0.0,0.62252,0.0,0.92914,-0.0],"mult":{"arm_under":4.3285,"grip_f4":3.52032,"grip_other":2.25915,"legs_bt":1.0,"legs_hooks":1.0,"two_on_one":0.59728,"chin_tucked":1.0,"flattened":1.86362,"def_fatigue":1.0,"hand_tucked":2.53232,"fatigue":1.0},"unknown_grip":[0.5,0.2],"unknown_legs":[0.25,0.25],"other_locks":["gable","palm_to_palm","wrist_pull"],"open_grips":["one_arm","short_choke"],"deep_keep":0.5,"fatigue_scale":12.0,"squeeze":{"version":"v0.6","w_jaw":0.05,"w_one_arm":0.45,"chin_relief":0.3,"two_relief_open":0.35,"two_relief_locked":0.1,"hand_bonus":0.15},"hp":{"secs_to_out":9.0,"lingering_share":0.2,"blood_recovery_secs":3.0,"fatigue_recovery_secs":60.0,"light_below":0.3},"landmark":2.0};
 
 // ---- model (ported from research/model: model_v07.encode, state_model.squeeze / consciousness_trace) ----
 const b3 = v => (v === "True" ? 1 : v === "False" ? 0 : 0.5);

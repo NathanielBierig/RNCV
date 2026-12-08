@@ -43,12 +43,15 @@ def fit_cov(rows, cards):
 
 LEAN_DROP = ("legs_bt", "legs_hooks", "chin_tucked", "fatigue")   # v0.8: factors the labels can't support are shrunk to no effect; attacker fatigue added 2026-12-06 (owner; reports/fatigue_separability.md); body triangle added 2026-12-08 (owner: legs control can't lower the finish chance, correlation is not causation)
 LOCK_SD = 1e-6   # prior sd on their log-odds: locked at exactly x1.00 (owner 2026-12-08; was 0.05, which let them drift to x0.99-x1.004)
+DEEP_KEEP_V08B = 0.50   # v0.8b: in a deep lock a two-on-one keeps 50% of its effect (owner 2026-12-03; v0.4-v0.8 used 0.25; reports/rerun_v07c_v08.md)
 
 
 def setup(coach=True, lean=True):
-    """Install the coach-prior fit into model_v07 (also used by tools/mvp/demo.py). lean=True is model v0.8
-    (explore_v08.py, 2026-10-28: leaner model, LOFO Brier 0.245 vs 0.249 for v0.7c on 71 attempts)."""
+    """Install the coach-prior fit into model_v07 (also used by tools/mvp/demo.py). lean=True is model v0.8b
+    (v0.8 = explore_v08.py, 2026-10-28; v0.8b = refit on 116 attempts, LEAN_DROP locked at x1.00, deep lock 50%,
+    issue #6). lean=False (v0.7c) keeps the old deep-lock value 0.25."""
     global use_mu
+    sm.DEEP_TWO_ON_ONE_KEEP = DEEP_KEEP_V08B if lean else sm.DEEP_TWO_ON_ONE_KEEP_V04
     if lean:
         m.RIDGE_BY.update({f: LOCK_SD for f in LEAN_DROP})
         for f in LEAN_DROP:

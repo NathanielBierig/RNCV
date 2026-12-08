@@ -34,7 +34,7 @@ def main():
         x = m.encode(st, 0.0, 0.0)
         refs.append({"state": st, "finish": sm.predict(beta, x, sample=False), "squeeze": sm.squeeze(sm.encode(st), sm.SQUEEZE_V06)})
     out = {
-        "model": "v0.8", "n_attempts": len(rows), "n_fights": len({r["fight_id"] for r in rows}),
+        "model": "v0.8b", "n_attempts": len(rows), "n_fights": len({r["fight_id"] for r in rows}),
         "feats": m.FEATS, "beta": [float(b) for b in beta], "mult": mult,
         "unknown_grip": m.UNKNOWN_GRIP, "unknown_legs": m.UNKNOWN_LEGS, "other_locks": sorted(m.OTHER_LOCKS),
         "open_grips": sorted(sm.OPEN), "deep_keep": sm.DEEP_TWO_ON_ONE_KEEP, "fatigue_scale": sm.FATIGUE_SCALE,
