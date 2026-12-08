@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / p) for p in ("tools", "tools/mvp", "src", "research/model", "research/attempt_clf")]
 import detector_live as dl  # noqa: E402
 import hud as hudmod  # noqa: E402
+from hp_display import hp_shown, on_empty  # noqa: E402  HP stops at 5 until a finish (issue #5)
 from demo import OUTCOME_TXT, SUCCESS, state_at  # noqa: E402
 
 W, H, PANEL = 1600, 900, 420
@@ -425,9 +426,11 @@ class Show:
             if ended:
                 o = self.row["outcome"]
                 end = (OUTCOME_TXT.get(o, o.upper()), self.end - self.start, self.C["peak"], o in SUCCESS)
-            self.hud.draw(img, now, self.row["attacker"], self.row["defender"], fin if (live or ended) else 0, air if (live or ended) else 1.0,
+            finished = ended and self.row["outcome"] in SUCCESS
+            hp = 0.0 if finished else hp_shown(air) if (live or ended) else 1.0      # 0 only at a finish
+            self.hud.draw(img, now, self.row["attacker"], self.row["defender"], fin if (live or ended) else 0, hp,
                           0.0 if ended and self.row["outcome"] in SUCCESS else self.C["secs"][k] if live else None, st if (live or ended) else {},
-                          live or ended, (det_on, p_now), end)
+                          live or ended, (det_on, p_now), end, empty=live and on_empty(air))
             d = ImageDraw.Draw(img)
             text(d, (VW + 24, 700), "ARM READER (real)", T_TINY, DIM)
             text(d, (VW + 24, 722), word, T_MID, GREEN if "UNDER" in word else ORANGE if "OVER" in word else DIM)

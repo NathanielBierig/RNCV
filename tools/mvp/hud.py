@@ -1,7 +1,8 @@
 """Side tab for the replay demo (MVP 0.3, owner feedback 2026-10-27): numbers live in their own tab, not on the video.
 
 Top: detector status (the real model: BACK ATTACK DETECTED / SCANNING) and the attacker's FINISH chance.
-Middle: the defender's HP (modeled choke dose) and an estimate of the seconds of air left.
+Middle: the defender's HP (modeled choke dose) and an estimate of the seconds of air left. HP stops at 5 until a finish
+(tools/mvp/hp_display.py); while the model's HP is past empty, a small "running on empty" sits next to the number.
 Bottom half: big factor boxes that land with a "boom" when the position changes. Colour = how much the current
 model says the factor matters: gold = very helpful (x3+), purple = helpful (x1.5+), blue = small, red = against.
 At the stoppage the finish section becomes the result (TAP / OUT COLD / ESCAPED).
@@ -67,7 +68,7 @@ class Panel:
         if frac > 0.005:
             d.rounded_rectangle([x, y, x + max(8, int(w * frac)), y + h], 5, fill=col)
 
-    def draw(self, img, t, att, dfn, fin, hp, secs, st, live, det=None, end=None):
+    def draw(self, img, t, att, dfn, fin, hp, secs, st, live, det=None, end=None, empty=False):
         d = ImageDraw.Draw(img, "RGBA")
         x0, W, H = self.x0, self.W, self.H
         x, w = x0 + 24, W - x0 - 48
@@ -107,10 +108,14 @@ class Panel:
         y = 270
         hcol = mix(RED, BLUE, (hp - 0.2) / 0.6)
         d.text((x, y), f"{dfn.split()[-1].upper()}  HP", font=NAME, fill=INK)
-        d.text((x + w - d.textlength(f"{round(100 * hp)}", font=MID), y - 6), f"{round(100 * hp)}", font=MID, fill=hcol)
+        nx = x + w - d.textlength(f"{round(100 * hp)}", font=MID)
+        d.text((nx, y - 6), f"{round(100 * hp)}", font=MID, fill=hcol)
+        if empty:                                     # HP held at 5: the estimate ran out, the fighter hasn't
+            d.text((nx - 10 - d.textlength("running on empty", font=SMALL), y + 6), "running on empty", font=SMALL, fill=hcol)
         self.bar(d, x, y + 32, w, 18, hp, hcol)
-        air = "breathing" if secs is None else ("no air left" if secs <= 0.2 else f"~{secs:.0f} s of air left" if secs < 20 else "> 20 s of air left")
-        d.text((x, y + 58), air + ("" if secs is None else "  (estimate)"), font=SMALL, fill=hcol if secs is not None else DIM)
+        if not empty:
+            air = "breathing" if secs is None else ("no air left" if secs <= 0.2 else f"~{secs:.0f} s of air left" if secs < 20 else "> 20 s of air left")
+            d.text((x, y + 58), air + ("" if secs is None else "  (estimate)"), font=SMALL, fill=hcol if secs is not None else DIM)
         # factor boxes (bottom half)
         y = 372
         d.line([x, y, x + w, y], fill=LINE)

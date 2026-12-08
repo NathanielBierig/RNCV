@@ -161,6 +161,7 @@ def main():
     ox, oy = (vid_w - nw) // 2, (H - nh) // 2
     sys.path.insert(0, str(ROOT / "tools/mvp"))
     import hud as hudmod
+    from hp_display import hp_shown, on_empty      # HP stops at 5 until a finish (display only, issue #5)
     mult = {}                                    # factor -> odds multiplier of the current model (chip colour tiers)
     if a.model != "v06":
         mult = {f: math.exp(beta[2 + n]) for n, f in enumerate(m7.FEATS)}
@@ -232,6 +233,8 @@ def main():
                 elif not last_end:
                     air = 1.0
                 grip = min(1.0, grip + 0.02)
+        finished = not live and last_end is not None and last_end["outcome"] in SUCCESS
+        hp_draw, empty = hp_shown(air, finished), live and on_empty(air)    # air stays the model's HP underneath
         if a.no_pixels:                                   # replace the broadcast frame with derived data only
             if bg is None:
                 bg = np.zeros_like(fr); bg[:] = BG[::-1]
@@ -264,7 +267,7 @@ def main():
             cv2.putText(fr, "DERIVED DATA ONLY - no broadcast pixels", (16, fr.shape[0] - 16),
                         cv2.FONT_HERSHEY_DUPLEX, 0.6 * fr.shape[0] / 720, (139, 149, 163), 1, cv2.LINE_AA)
         if layer is not None:                             # tracking + readouts drawn on the fighters
-            fr = layer.draw(fr, i - 1, t, live, air=air, ended=banner is not None, fade=fade if live else 1.0)
+            fr = layer.draw(fr, i - 1, t, live, air=hp_draw, ended=banner is not None, fade=fade if live else 1.0)
         canvas[oy:oy + nh, ox:ox + nw] = cv2.resize(fr, (nw, nh))
         img = Image.fromarray(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB))
         end, secs = None, None
@@ -278,7 +281,7 @@ def main():
             air_hist = []
             if last_end and last_end["outcome"] in SUCCESS:      # finished: no "breathing" after the stoppage
                 secs = 0.0
-        hud.draw(img, t, att, dfn, shown, air, secs, st, live, gate(t) if gate else None, end)
+        hud.draw(img, t, att, dfn, shown, hp_draw, secs, st, live, gate(t) if gate else None, end, empty=empty)
         if po:
             if t_lo <= t <= t_hi:
                 pim = img.crop((W - PANEL, 0, W, H))

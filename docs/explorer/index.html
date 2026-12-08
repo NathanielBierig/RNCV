@@ -129,7 +129,7 @@
         </div>
         <div class="num">
           <div class="label">Defender HP</div>
-          <div class="big" id="hp">100</div>
+          <div class="big"><span id="hp">100</span><small id="empty" style="display:none;font-size:13px;font-weight:400;margin-left:10px">running on empty</small></div>
           <div class="bar"><i id="hpbar" style="width:100%"></i></div>
           <div class="sub" id="air">breathing</div>
         </div>
@@ -152,6 +152,7 @@
     <div>
       <h2>How HP works</h2>
       <p>HP is a blood-flow dose, not a forecast. Each position squeezes with a strength from 0 to 1: a locked figure-four under the chin about 0.9, one arm about 0.45, over the jaw 0.05. A full squeeze empties HP in <b>9 seconds</b>, the average from lock to unconsciousness in 81 MMA choke-outs (Stellpflug et al., 2020). In the labeled UFC finishes, the choke was on the neck for a median 9.6 s.</p>
+      <p>HP is an estimate for an average fighter: it can run out before a real fighter does, so the bar stops at 5 until the choke finishes.</p>
     </div>
     <div>
       <h2>Odds multipliers in the model</h2>
@@ -272,6 +273,11 @@ function stepSim(dt) {
   if (hp <= 0 && out === null) out = t;
 }
 function hpNow() { return Math.max(0, 1 - (B + D) / M.hp.secs_to_out); }
+// HP floor (owner decision 2026-12-03, issue #5), display only: HP is an estimate for an average fighter and can run out
+// before a real fighter does, so the screen stops at 5 until the choke finishes. Same rule as tools/app/rncv_model.js.
+const HP_FLOOR = 0.05;
+function hpShown(raw, finished) { return finished ? raw : Math.max(HP_FLOOR, raw); }
+function hpChart(r) { return hpShown(r[2], out !== null && r[0] >= out - 1e-9); }
 function airLeft() {
   if (hpNow() <= 0.005) return 0;
   const h = hist.filter(r => r[0] >= t - 1);
@@ -288,11 +294,13 @@ function renderNow() {
   $("fin").textContent = out !== null ? "OUT" : Math.round(100 * fin) + "%";
   $("fin").style.color = `rgb(${fc})`;
   $("finbar").style.width = 100 * fin + "%"; $("finbar").style.background = `rgb(${fc})`;
-  const h = hpNow(), hc = mix([255, 75, 62], [76, 194, 255], (h - 0.2) / 0.6);
+  const h = hpShown(hpNow(), out !== null), hc = mix([255, 75, 62], [76, 194, 255], (h - 0.2) / 0.6);
+  const empty = out === null && hpNow() < HP_FLOOR;
+  $("empty").style.display = empty ? "inline" : "none"; $("empty").style.color = `rgb(${hc})`;
   $("hp").textContent = Math.round(100 * h); $("hp").style.color = `rgb(${hc})`;
   $("hpbar").style.width = 100 * h + "%"; $("hpbar").style.background = `rgb(${hc})`;
   const a = airLeft();
-  $("air").textContent = out !== null ? `unconscious at ${out.toFixed(1)} s (model)` : a === null ? "breathing" : a < 20 ? `~${Math.max(1, Math.round(a))} s of air left (estimate)` : "> 20 s of air left (estimate)";
+  $("air").textContent = out !== null ? `unconscious at ${out.toFixed(1)} s (model)` : empty ? "" : a === null ? "breathing" : a < 20 ? `~${Math.max(1, Math.round(a))} s of air left (estimate)` : "> 20 s of air left (estimate)";
   $("clock").textContent = t.toFixed(1) + " s";
   const s = $("status");
   if (out !== null) { s.textContent = "Choke finished"; s.className = "status out"; }
@@ -341,11 +349,12 @@ function drawChart() {
     svg += `<text x="${Math.min(X(mt) + 4, W - R - 4)}" y="${T + ph - 6}" text-anchor="${X(mt) > W - 160 ? "end" : "start"}">${why}</text>`;
   });
   if (hist.length > 1) {
-    const path = k => hist.filter((_, i) => i % 2 === 0 || i === hist.length - 1).map((r, i) => `${i ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(r[k]).toFixed(1)}`).join("");
+    const val = (r, k) => (k === 2 ? hpChart(r) : r[k]);           // HP line as shown: stops at 5 until the finish
+    const path = k => hist.filter((_, i) => i % 2 === 0 || i === hist.length - 1).map((r, i) => `${i ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(val(r, k)).toFixed(1)}`).join("");
     svg += `<path d="${path(2)}" fill="none" stroke="#4cc2ff" stroke-width="2.5"/>`;
     svg += `<path d="${path(1)}" fill="none" stroke="#ffaa28" stroke-width="2.5"/>`;
     const lastR = hist[hist.length - 1];
-    svg += `<circle cx="${X(lastR[0])}" cy="${Y(lastR[1])}" r="4" fill="#ffaa28"/><circle cx="${X(lastR[0])}" cy="${Y(lastR[2])}" r="4" fill="#4cc2ff"/>`;
+    svg += `<circle cx="${X(lastR[0])}" cy="${Y(lastR[1])}" r="4" fill="#ffaa28"/><circle cx="${X(lastR[0])}" cy="${Y(hpChart(lastR))}" r="4" fill="#4cc2ff"/>`;
   }
   if (out !== null) svg += `<line x1="${X(out)}" x2="${X(out)}" y1="${T}" y2="${T + ph}" stroke="#ff4b3e" stroke-width="2"/><text x="${X(out) - 4}" y="${T + 26}" text-anchor="end" style="fill:#ff4b3e">out</text>`;
   $("chart").innerHTML = svg;

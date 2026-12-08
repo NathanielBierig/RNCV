@@ -87,7 +87,12 @@
     }
   }
 
+  // HP floor (owner decision 2026-12-03, issue #5), display only: HP is an estimate for an average fighter and can run
+  // out before a real fighter does, so the screen stops at 5 until a finish. Same rule as tools/mvp/hp_display.py.
+  const HP_FLOOR = 0.05;
+  const hpShown = (raw, finished = false) => (finished ? raw : Math.max(HP_FLOOR, raw));
+
   const tier = m => (m >= 3 ? "gold" : m >= 1.5 ? "purple" : m >= 0.8 ? "blue" : "red");
-  root.RNCV = { finish, squeeze, encode07, HP, tier };
+  root.RNCV = { finish, squeeze, encode07, HP, tier, HP_FLOOR, hpShown };
   if (typeof module !== "undefined") module.exports = root.RNCV;
 })(typeof window !== "undefined" ? window : globalThis);
