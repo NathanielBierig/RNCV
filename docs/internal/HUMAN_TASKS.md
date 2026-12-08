@@ -14,7 +14,10 @@
 2. 🟡 **Mark back-control starts** (about 20 min, estimate): open each clip that has labeled attempts, go back to where back control began (hooks or seatbelt first in, before any choke) and press **K**. It fills the next saved attempt. Reload the labeler first. In new fights, press K before S.
 3. 🟢 License chosen (2026-11-03): MIT for code, CC BY-NC 4.0 for labels and writing (`LICENSING.md`).
 4. 🟡 Decide whether display numbers stay as they are or use the calibrated version (the repo is already public).
-5. ⚪ Reliability, in a few weeks: re-code 20–30 attempts yourself without seeing your old labels, then have one person code about 15 of the same ones (kit ready in `archive/tools/second_rater/`).
+5. ⚪ **Publish the pose model when you're ready (issue #10, public, 2 commands):** first push the commit that holds `tools/app/pose_v1_release.md`, then run this from the project folder. It creates the public release `pose-v1` with `models/rncv_pose_v1.onnx` and uses that file as the release notes:
+   `gh release create pose-v1 models/rncv_pose_v1.onnx --repo NathanielBierig/RNCV --target main --title "pose-v1: fighter-finding pose model" --notes-file tools/app/pose_v1_release.md`
+   Afterwards, ask Claude to re-test the README download step from a fresh copy, then close #10. To undo: `gh release delete pose-v1 --repo NathanielBierig/RNCV --cleanup-tag`.
+6. ⚪ Reliability, in a few weeks: re-code 20–30 attempts yourself without seeing your old labels, then have one person code about 15 of the same ones (kit ready in `archive/tools/second_rater/`).
 
 ---
 

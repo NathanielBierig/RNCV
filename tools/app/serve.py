@@ -218,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    print("training the detector on the labeled fights...", flush=True)
+    print("getting the detector ready (trains on the labeled fights, or loads the saved one)...", flush=True)
     pool = {p.name for p in DEMOS.glob("*")} if DEMOS.exists() else set()
     STATE["clf"] = train_detector({fight_of(n) for n in pool} - {None})     # once: test-pool fights never train it
     print(f"ready: open http://localhost:8765  (detector trained on {STATE['clf'][2]} fights; Ctrl+C to stop)", flush=True)
