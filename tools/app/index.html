@@ -68,15 +68,13 @@
       <div class="bar"><i id="hpbar" style="width:100%"></i></div>
       <div class="lbl" id="air">breathing</div>
     </div>
-    <div id="ends" style="display:none"><span class="lbl">END THE ATTEMPT:</span>
-      <button data-end="tap" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#222a35;color:var(--ink);font:inherit;font-size:13px;cursor:pointer">Tap</button> <button data-end="out" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#222a35;color:var(--ink);font:inherit;font-size:13px;cursor:pointer">Out cold</button> <button data-end="escape" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#222a35;color:var(--ink);font:inherit;font-size:13px;cursor:pointer">Escape / position change</button></div>
     <div class="lbl">WHAT DECIDES IT <span id="live" style="float:right"></span></div>
     <div id="hint" style="display:none;background:var(--amber);color:var(--bg);border-radius:8px;padding:10px 12px;font-size:16px">
       Attempt live: describe the choke with keys <b>1–7</b> (arm, grip, legs, 2-on-1, hand, flattened, chin). The computer can't see these yet.</div>
     <div id="boxes"></div>
     <label><input type="checkbox" id="auto" checked> let the detector start and end attempts</label>
     <div class="keys">
-      <kbd>S</kbd> attempt starts · ends: <kbd>T</kbd> tap · <kbd>O</kbd> out cold · <kbd>E</kbd> escape / position change · <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 2 s<br>
+      <kbd>S</kbd> attempt starts · <kbd>E</kbd> attempt ends · <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 2 s<br>
       <kbd>1</kbd> arm (under chin → over jaw → ?) · <kbd>2</kbd> grip (figure-four → palm/gable/wrist → one arm → ?)<br>
       <kbd>3</kbd> legs (body triangle → hooks → one hook/none → ?) · <kbd>4</kbd> defender 2-on-1 · <kbd>5</kbd> hand hidden<br>
       <kbd>6</kbd> flattened · <kbd>7</kbd> chin tucked · <kbd>R</kbd> reset factors<br>
@@ -87,7 +85,7 @@
 <script src="/rncv_model.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let M = null, det = null, hp = null, live = false, finished = null, lastT = null, shown = 0, seen = {}, quietSince = null;
+let M = null, det = null, hp = null, live = false, lastT = null, shown = 0, seen = {}, quietSince = null;
 const st = {};
 const CYCLE = {
   "1": ["choke_arm_position", ["under_chin", "over_jaw", ""]],
@@ -100,7 +98,7 @@ const TH_ON = 0.40, TH_OFF = 0.25, MIN_OFF = 2.0;      // same as tools/mvp/dete
 
 fetch("/model.json").then(r => r.json()).then(m => { M = m; hp = new RNCV.HP(M); });
 fetch("/info").then(r => r.json()).then(i => {
-  $("hdr").textContent = `Everything runs on this laptop: the clip never leaves it. Detector trained on ${i.fights} labeled UFC fights; finish model v0.8.`;
+  $("hdr").textContent = `Everything runs on this laptop: the clip never leaves it. Detector trained on ${i.fights} labeled UFC fights; finish model v0.8b.`;
   if (i.demos.length) {
     $("demos").innerHTML = "Or try a demo clip: ";
     i.demos.forEach(n => { const a = document.createElement("a"); a.href = "#"; a.textContent = n.replace(/\.mp4|\.webm/g, "");
@@ -146,8 +144,9 @@ async function analyseVia(req, start) {
     const d = await (await req).json();
     if (d.error) throw new Error(d.error);
     det = gate(d); det.start = start; det.end = d.t.length ? d.t[d.t.length - 1] : start + WINDOW;
+    det.ends = d.ends || [];                       // how each labeled attempt ended (labeled clips only)
     $("vid").currentTime = start;
-    $("status").textContent = `Detector: done (${fmt(det.start)}–${fmt(det.end)}). ${det.spans.length} back-attack window(s). Click the timeline to jump; press the button again to analyse another 2 minutes.`;
+    $("status").textContent = `Detector: done (${fmt(det.start)}–${fmt(det.end)}). ${det.spans.length} back-attack window(s). Click the timeline to jump; press the button again to analyse another 2 minutes.${det.ends.length ? " Labeled clip: a tap or knockout from the labels takes HP to 0." : ""}`;
   } catch (e) { $("status").textContent = "Detector failed: " + e.message; }
   clearInterval(poll); drawTimeline();
   if ($("vid").duration > WINDOW + 5) $("go").style.display = "inline-block";
@@ -200,18 +199,21 @@ $("timeline").onclick = e => {
 };
 
 // ---------- attempt + readouts ----------
-function startAttempt() { if (!live && hp) { live = true; finished = null; hp.newAttempt(); seen = {}; } }
-// how it ended: a tap or out cold is a finish (only a finish takes HP below 5, down to 0); an escape lets HP recover
-function endAttempt(how = "escape") { if (live && how !== "escape") finished = how; live = false; quietSince = null; }
-document.querySelectorAll("#ends button").forEach(b => (b.onclick = () => endAttempt(b.dataset.end)));
+// A labeled finish (tap, ref stop, out cold), as the replay reads it: the latest labeled attempt end before t, if it was a finish
+const SUCCESS = { tap: "TAP", ref_stop: "REF STOP", unconscious: "OUT COLD" };
+function labeledFinish(t) {
+  const past = det && det.ends ? det.ends.filter(e => e.end <= t) : [];
+  const last = past[past.length - 1];
+  return last && SUCCESS[last.outcome] ? last : null;
+}
+function startAttempt() { if (!live && hp) { live = true; hp.newAttempt(); seen = {}; } }
+function endAttempt() { live = false; quietSince = null; }
 document.addEventListener("keydown", e => {
   const v = $("vid");
   if (e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (k === "s") startAttempt();
-  else if (k === "e") endAttempt("escape");
-  else if (k === "t") endAttempt("tap");
-  else if (k === "o") endAttempt("out");
+  else if (k === "e") endAttempt();
   else if (k === "r") Object.keys(st).forEach(x => delete st[x]);
   else if (k === " ") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
   else if (e.key === "ArrowLeft") v.currentTime -= 2;
@@ -249,17 +251,19 @@ function tick() {
   if (d && d.on) { de.className = "det on"; de.firstChild.textContent = "BACK ATTACK DETECTED "; }
   else { de.className = "det"; de.firstChild.textContent = "SCANNING "; }
   de.querySelector("i").style.width = (d ? 100 * Math.min(1, d.p) : 0) + "%";
+  const done = labeledFinish(t);                   // after a labeled finish the attempt is over and HP is 0
+  if (done && live) endAttempt();
   // the detector starts an attempt; it ends on E, or after the detector has been quiet for 8 s (chokes outlast its dips)
   if ($("auto").checked && d) {
-    if (d.on) { if (!finished) startAttempt(); quietSince = null; }   // after a finish, S starts the next one
-    else if (live) { quietSince = quietSince ?? t; if (t - quietSince > 8) endAttempt("escape"); }   // quiet detector: no finish
+    if (d.on) { if (!done) startAttempt(); quietSince = null; }
+    else if (live) { quietSince = quietSince ?? t; if (t - quietSince > 8) endAttempt(); }
   }
   $("hint").style.display = live && !Object.values(st).some(Boolean) ? "block" : "none";
   // advance HP with playback time while an attempt is live
   if (lastT !== null) {
     const dt = t - lastT;
     if (dt > 0 && dt < 0.5) live ? hp.step(st, dt, t) : hp.rest(dt, t);   // HP drains in attempts, recovers between
-    if (dt < 0 || dt > 2) { hp.reset(); finished = null; }
+    if (dt < 0 || dt > 2) hp.reset();
   }
   lastT = t;
   const p = live ? RNCV.finish(M, st, hp.fatigue) : 0;
@@ -268,13 +272,13 @@ function tick() {
   $("fin").textContent = live ? Math.round(100 * shown) + "%" : "—";
   $("fin").style.color = live ? `rgb(${fc})` : "var(--dim)";
   $("finbar").style.width = (live ? 100 * shown : 0) + "%"; $("finbar").style.background = `rgb(${fc})`;
-  const h = finished ? 0 : RNCV.hpShown(hp.hp), empty = live && hp.hp < RNCV.HP_FLOOR, hc = mix([255, 70, 60], [76, 194, 255], (h - 0.2) / 0.6);
+  const h = done ? 0 : RNCV.hpShown(hp.hp),   // only a labeled finish takes HP below 5
+        empty = live && hp.hp < RNCV.HP_FLOOR, hc = mix([255, 70, 60], [76, 194, 255], (h - 0.2) / 0.6);
   $("hp").textContent = Math.round(100 * h); $("hp").style.color = `rgb(${hc})`;
   $("hpbar").style.width = 100 * h + "%"; $("hpbar").style.background = `rgb(${hc})`;
   const s = live ? hp.secsLeft() : null;
   $("empty").style.display = empty ? "inline" : "none"; $("empty").style.color = `rgb(${hc})`;
-  $("ends").style.display = live ? "block" : "none";
-  $("air").textContent = finished ? (finished === "tap" ? "tapped" : "out cold") : empty ? "" : s === null ? "breathing" : s <= 0.2 ? "no air left (estimate)" : s < 20 ? `~${Math.round(s)} s of air left (estimate)` : "> 20 s of air left (estimate)";
+  $("air").textContent = done ? `${SUCCESS[done.outcome]} (from the labels)` : empty ? "" : s === null ? "breathing" : s <= 0.2 ? "no air left (estimate)" : s < 20 ? `~${Math.round(s)} s of air left (estimate)` : "> 20 s of air left (estimate)";
   $("live").textContent = live ? "ATTEMPT LIVE" : "no attempt";
   // factor boxes with a pop when new
   const bx = boxes(), wrap = $("boxes"), key = bx.map(b => b[0]).join("|");

@@ -49,6 +49,14 @@ def fight_of(clip_name):
     return None
 
 
+def labeled_ends(clip_name):
+    """How each labeled attempt in this clip ended, from phase3_labels/labels.csv, as the replay reads it (tools/mvp/demo.py).
+    Empty for clips that aren't labeled (your own clips, the test pool): the app then never takes HP below 5."""
+    import csv
+    rows = [r for r in csv.DictReader(open(ROOT / "phase3_labels/labels.csv", encoding="utf-8")) if r["video_url"] == clip_name]
+    return sorted(({"end": float(r["video_time_end"]), "outcome": r["outcome"]} for r in rows), key=lambda e: e["end"])
+
+
 def load_clip_model():
     import open_clip
     from yolo_pose_onnx import YoloPoseOnnx
@@ -61,11 +69,11 @@ def analyse(path, start=0.0):
     cache = UPLOADS / "cache" / f"{path.name}_{start:.0f}.json"         # re-opening a clip is instant
     if cache.exists() and cache.stat().st_mtime > path.stat().st_mtime:
         STATE["progress"] = "done"
-        return json.loads(cache.read_text())
+        return {**json.loads(cache.read_text()), "ends": labeled_ends(path.name)}
     out = _analyse(path, start)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out))
-    return out
+    return {**out, "ends": labeled_ends(path.name)}      # read fresh each time, so label fixes show up
 
 
 def _analyse(path, start=0.0):

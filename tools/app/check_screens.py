@@ -3,7 +3,7 @@
     python -I tools/app/check_screens.py          (needs node on the PATH)
 
 For the same position it compares:
-  - Python: the finish model v0.8 (research/model), fitted on all labeled attempts, as export_model.py does
+  - Python: the finish model v0.8b (research/model), fitted on all labeled attempts, as export_model.py does
   - replay: tools/mvp/demo.py's own code path (demo.state_at + model_v07.x_at + state_model.predict)
   - browser app: tools/app/rncv_model.js with tools/app/model.json
   - explorer: the finish() function and constants inside docs/explorer/index.html
@@ -193,7 +193,7 @@ def hp_floor_check(bad):
     # the replay scripts must draw the floored HP, not the raw one
     for f, needles in (("tools/mvp/demo.py", ("hp_shown(air, finished)", "air=hp_draw", "hp_draw, secs", "empty=empty")),
                        ("tools/mvp/pipeline_demo.py", ("hp_shown(air)", "0.0 if finished", "on_empty(air)")),
-                       ("tools/app/index.html", ("RNCV.hpShown(hp.hp)", "finished ? 0", "RNCV.HP_FLOOR", 'how !== "escape"'))):
+                       ("tools/app/index.html", ("RNCV.hpShown(hp.hp)", "RNCV.HP_FLOOR", "done ? 0", "labeledFinish(t)"))):
         src = (ROOT / f).read_text(encoding="utf-8")
         if not all(n in src for n in needles):
             bad.append(f"HP floor: {f} no longer draws the floored HP")
