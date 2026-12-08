@@ -41,7 +41,8 @@ def fit_cov(rows, cards):
     return beta, np.linalg.inv((X * (w * p * (1 - p))[:, None]).T @ X + np.diag(P))
 
 
-LEAN_DROP = ("legs_hooks", "chin_tucked", "fatigue")   # v0.8: factors the labels can't support are shrunk to no effect; attacker fatigue added 2026-12-06 (owner; reports/fatigue_separability.md)
+LEAN_DROP = ("legs_bt", "legs_hooks", "chin_tucked", "fatigue")   # v0.8: factors the labels can't support are shrunk to no effect; attacker fatigue added 2026-12-06 (owner; reports/fatigue_separability.md); body triangle added 2026-12-08 (owner: legs control can't lower the finish chance, correlation is not causation)
+LOCK_SD = 1e-6   # prior sd on their log-odds: locked at exactly x1.00 (owner 2026-12-08; was 0.05, which let them drift to x0.99-x1.004)
 
 
 def setup(coach=True, lean=True):
@@ -49,7 +50,7 @@ def setup(coach=True, lean=True):
     (explore_v08.py, 2026-10-28: leaner model, LOFO Brier 0.245 vs 0.249 for v0.7c on 71 attempts)."""
     global use_mu
     if lean:
-        m.RIDGE_BY.update({f: 0.05 for f in LEAN_DROP})
+        m.RIDGE_BY.update({f: LOCK_SD for f in LEAN_DROP})
         for f in LEAN_DROP:
             COACH.pop(f, None)
     for i, f in enumerate(m.FEATS):
