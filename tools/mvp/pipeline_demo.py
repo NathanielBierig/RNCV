@@ -194,16 +194,12 @@ def calc_timeline(row):
     mult = {f: math.exp(beta[2 + n]) for n, f in enumerate(m7.FEATS)}
     tr = [(tt, c) for tt, c, *_ in sm.consciousness_trace(row, ramp_in=sm.LANDMARK)]
     dur = sm.duration(row)
-    out, shown, prev_st, prev_air = [], 0.0, None, 1.0
+    out, shown = [], 0.0
     for n in range(int(dur / 0.1) + 1):
         el = n * 0.1
         st = state_at(row, el)
         air = tr[min(len(tr) - 1, n)][1] / 100
-        target = sm.predict(beta, m7.x_at(row, el), sample=False)
-        target += (1 - target) * 0.6 * (1 - air)            # display rule from demo.py
-        if st == prev_st and air < prev_air:
-            target = max(target, shown)
-        prev_st, prev_air = st, air
+        target = sm.predict(beta, m7.x_at(row, el), sample=False)   # the tested model's number, no display rule (#4)
         shown += (target - shown) * 0.35
         out.append((el, shown, air, st))
     secs = []

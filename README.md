@@ -4,7 +4,7 @@
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
-*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. In this replay a hand-set display rule also pushes the finish chance up as HP drains, and stops it dropping while HP falls, so it reads higher than the tested model. These videos will be re-made without the rule.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](docs/explorer/index.html)**
+*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. These replays were made before a hand-set display rule was added (it has since been removed), so they show the model's own finish chance, from an earlier fit of the model.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](docs/explorer/index.html)**
 
 ## In 30 seconds
 
@@ -54,7 +54,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 
 <img src="docs/media/pantoja_asakura_panel.gif" width="315" align="right" alt="Readout panel replaying Pantoja vs Asakura">
 
-**Example:** Pantoja vs Asakura, round 2, scored by models that never saw this fight. The finish chance sits near 26% while the arm is over the jaw, then jumps to ~89% when the figure-four locks under the chin. The boxes show what decides it (gold = very helpful, purple = helpful, blue = small, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet. The numbers in this panel include that display rule.
+**Example:** Pantoja vs Asakura, round 2, scored by models that never saw this fight. The finish chance sits near 26% while the arm is over the jaw, then jumps to ~89% when the figure-four locks under the chin. The boxes show what decides it (gold = very helpful, purple = helpful, blue = small, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet. The panel comes from an earlier fit of the model and has no display rule.
 
 <br clear="right">
 
