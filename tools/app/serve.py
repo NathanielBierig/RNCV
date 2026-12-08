@@ -31,10 +31,25 @@ FPS_S = 2.0
 STATE = {"progress": "", "clf": None, "clip": None}
 
 
+class SavedDetector:
+    """The detector saved by export_detector.py (tools/app/detector_weights.json): same maths as the fitted model."""
+    def __init__(self, path):
+        w = json.loads(path.read_text())
+        self.coef, self.intercept, self.fights = np.array(w["coef"]), w["intercept"], w["fights"]
+
+    def predict_proba(self, X):
+        p = 1 / (1 + np.exp(-(X @ self.coef + self.intercept)))
+        return np.column_stack([1 - p, p])
+
+
 def train_detector(exclude=frozenset()):
-    """Detector v2 on every labeled fight except any that also sit in the test pool (trained once at startup)."""
+    """Detector v2 on every labeled fight except any that also sit in the test pool (trained once at startup).
+    Without the cached features (a fresh copy of the repo), it loads the saved detector instead."""
     import detector_v2 as d2
     from sklearn.linear_model import LogisticRegression
+    if not (ROOT / "data/attempt_clf/feats_crop.npz").exists():
+        saved = SavedDetector(HERE / "detector_weights.json")
+        return saved, d2, saved.fights
     X, y, fight, clip, _ = d2.load("_crop")
     keep = ~np.isin(fight, list(exclude))
     clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(d2.context(X, clip)[keep], y[keep])
@@ -62,7 +77,10 @@ def load_clip_model():
     from yolo_pose_onnx import YoloPoseOnnx
     model, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
     model.eval()
-    return model, prep, YoloPoseOnnx(ROOT / "models/rncv_pose_v1.onnx")
+    pose = ROOT / "models/rncv_pose_v1.onnx"
+    if not pose.exists():
+        raise FileNotFoundError("models/rncv_pose_v1.onnx is missing: download it as tools/app/README.md says")
+    return model, prep, YoloPoseOnnx(pose)
 
 
 def analyse(path, start=0.0):

@@ -1,0 +1,9 @@
+# What tools/app/serve.py needs (CPU only). Tested with Python 3.12 and the versions in brackets.
+# For a CPU-only torch (smaller download): pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=1.26             # (2.5)
+scikit-learn>=1.4       # (1.9)
+opencv-python-headless>=4.9   # (5.0)
+onnxruntime>=1.17       # (1.31)
+pillow>=10              # (12.3)
+torch>=2.2              # (2.14 cpu)
+open_clip_torch>=2.24   # (3.3); downloads the CLIP ViT-B-32 image model (about 600 MB) on first run

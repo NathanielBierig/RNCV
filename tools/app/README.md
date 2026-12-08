@@ -5,7 +5,18 @@ Drop a UFC clip, and the real back-attack detector analyses it. Then play it bac
 ```bash
 python -I tools/app/serve.py
 ```
-Then open http://localhost:8765. It uses the image-features environment (open_clip, torch, onnxruntime, scikit-learn, OpenCV), the fine-tuned pose model in `models/` for the fighter crop, and the cached detector features in `data/attempt_clf/`. The pose model and the saved detector inputs are not in this repo (they're git-ignored), so for now the app only runs on the owner's laptop.
+Then open http://localhost:8765. It uses the image-features environment (open_clip, torch, onnxruntime, scikit-learn, OpenCV) and the fine-tuned pose model in `models/` for the fighter crop. On the owner's laptop it retrains the detector at startup from the cached features in `data/attempt_clf/` (git-ignored); anywhere else it loads the saved detector, `detector_weights.json`.
+
+## Run it on your own clip
+
+**Untested on non-broadcast footage.** The detector learned from full-round UFC broadcasts only. Gym video, phone video, other promotions and edited highlights may not work at all (it never fired on a highlight reel, below).
+
+1. Clone the repo and make a Python 3.12 environment. On Windows, keep its path short (e.g. `%USERPROFILE%\.venvs\rncv-app`): OpenCV can fail to load from a long path.
+2. `pip install -r tools/app/requirements.txt` (torch is the big one; the CPU-only build is enough).
+3. Download the fighter-finding pose model, `rncv_pose_v1.onnx` (about 80 MB), from the [pose-v1 release](https://github.com/NathanielBierig/RNCV/releases/tag/pose-v1) into a `models/` folder at the repo root. It's YOLO11s-pose fine-tuned on the VICOS BJJ images (no UFC footage); licenses: AGPL-3.0 (YOLO11) and CC BY-NC-SA 4.0 (VICOS data), so non-commercial use only.
+4. `python -I tools/app/serve.py`, open http://localhost:8765 and drop in a clip you have the right to use. The first run also downloads the CLIP ViT-B-32 image model (about 600 MB). Your clip is copied to `data/app_uploads/` on your own machine and goes nowhere else.
+
+What to expect: a few minutes of CPU work (estimate) for each 2-minute window, then a timeline of how sure the detector is that a back attack is on. It flags a lot: about 41% of footage, about 0.58 false positives per minute, and it can't tell the second the choke starts. The finish chance and HP come from your own key presses, not from the video. The saved detector (`detector_weights.json`, CC BY-NC 4.0, made by `export_detector.py`) holds only about 2,000 learned numbers, nothing a clip can be rebuilt from.
 
 - **Detector:** detector v2 (`research/attempt_clf/detector_v2.py`), trained once at startup on every labeled fight. It analyses **2 minutes** from where you are in the video (clips of 2 minutes or less are analysed whole), so a long video never costs more than that. It turns on above 0.40 and off after 2 s below 0.25 (the owner prefers extra flags to misses). [scores: first table in CV_RESULTS](../../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02).
 - **"Last few seconds" step:** with each frame, the detector also sees the past 2–4 seconds of picture. This helped on 19 fights (0.70 → 0.74) but makes no difference on 58 (0.79 either way). It stays for now. On the new-fight test it stays only if it scores clearly higher, otherwise it's removed ([decision 2026-12-07](../../docs/internal/DECISIONS.md)).

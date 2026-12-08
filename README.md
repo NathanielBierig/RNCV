@@ -61,7 +61,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 ## Try it
 
 - **Model explorer:** open [docs/explorer/index.html](docs/explorer/index.html), set the arm, grip, legs and hand fight, and watch the finish chance and HP. No footage; runs in the page.
-- **Detector app:** `python -I tools/app/serve.py` starts a local app: drop in a clip you have, and replay it with the detector's readouts ([how](tools/app/README.md)). For now it only runs on the owner's laptop: it needs a fine-tuned pose model and saved detector inputs that are not in this repo.
+- **Detector app:** `python -I tools/app/serve.py` starts a local app: drop in a clip you have, and replay it with the detector's readouts ([how](tools/app/README.md)). A fresh copy of the repo can run it on your own clip: the trained detector is saved in the repo, and the fighter-finding pose model is a separate download ([steps](tools/app/README.md#run-it-on-your-own-clip)). It was trained on UFC broadcast footage only and is **untested on non-broadcast footage** (gym, phone or other promotions).
 - **Labeler:** [tools/labeler/](tools/labeler/) is the browser tool used for every label: blind coding at a 2-s landmark, a position change log and keyboard-only flow.
 
 ## Repo map
