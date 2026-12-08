@@ -23,9 +23,10 @@
   video { width:100%; max-height:62vh; background:#000; border-radius:6px; display:block; }
   #hud { display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-variant-numeric: tabular-nums; }
   #hud b { color:var(--acc); }
-  #timeline { position:relative; height:26px; background:#0b0d10; border:1px solid var(--line); border-radius:4px; margin-top:6px; cursor:pointer; }
+  #timeline { position:relative; height:32px; background:#0b0d10; border:1px solid var(--line); border-radius:4px; margin-top:6px; cursor:pointer; }
   #timeline .seg { position:absolute; top:3px; height:8px; background:#3b6e4f; border-radius:2px; }
   #timeline .att { position:absolute; top:13px; height:10px; background:var(--warn); border-radius:2px; opacity:.85; }
+  #timeline .bc { position:absolute; top:24px; height:6px; border-radius:2px; }
   #timeline .head { position:absolute; top:0; bottom:0; width:2px; background:var(--acc); }
   .grid2 { display:grid; grid-template-columns: 110px 1fr; gap:6px 8px; align-items:center; }
   input[type=text], input[type=number], select, textarea { width:100%; background:#0d1014; color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:4px 6px; font:inherit; }
@@ -56,6 +57,7 @@
   <label class="btn">Load labels.csv<input id="fLabels" type="file" accept=".csv"></label>
   <button id="bLink" title="Chrome/Edge: write every save straight into labels.csv">Link labels.csv file</button>
   <label class="btn" style="display:none" title="unused (pose parked)">Back-control hints CSV<input id="fHints" type="file" accept=".csv"></label>
+  <button id="bLinkBC" title="Chrome/Edge: write every back-control stretch (H key) straight into phase3_labels\back_control.csv">Link back_control.csv</button>
   <button id="bExport" title="a backup copy; never save it over phase3_labels\labels.csv (use Link instead)">Download backup copy</button>
   <span id="fileState" class="dim"></span>
 </header>
@@ -122,6 +124,7 @@
         <kbd>N</kbd> K pass: jump to 30 s before the next labeled attempt that has no K yet (<kbd>Shift+N</kbd> back); then <kbd>K</kbd> fills it and moves on<br>
         <kbd>K</kbd> back control began here (when hooks or a seatbelt are first in, before any choke): fills the next saved attempt, or the next one you start<br>
         <kbd>L</kbd> same back-control start as your last K in this video (for a long control with several attempts: no scrubbing back)<br>
+        <kbd>H</kbd> back control: press when it starts, press again when it ends, then <kbd>1</kbd> back only (no choke) or <kbd>2</kbd> back + choke. Works anywhere, no attempt needed · <kbd>Shift+H</kbd> cancel an open stretch, or delete the last one in this video<br>
         <kbd>U</kbd> undo last saved row · <kbd>B</kbd> back 10 s
       </div>
     </div>
@@ -287,7 +290,7 @@ $("timeline").onclick = e => {
   v.currentTime = t;
 };
 function drawTimeline() {
-  const tl = $("timeline"); tl.querySelectorAll(".seg,.att").forEach(n => n.remove());
+  const tl = $("timeline"); tl.querySelectorAll(".seg,.att,.bc").forEach(n => n.remove());
   if (!v.duration) return;
   const pct = x => (100 * x / v.duration) + "%";
   for (const h of hints) { const d = document.createElement("div"); d.className = "seg"; d.style.left = pct(h.start); d.style.width = pct(Math.max(0.2, h.end - h.start)); d.title = "back-control hint"; tl.appendChild(d); }
@@ -297,6 +300,12 @@ function drawTimeline() {
     const d = document.createElement("div"); d.className = "att"; d.style.left = pct(a); d.style.width = pct(Math.max(0.2, b - a)); d.title = r.outcome; tl.appendChild(d);
     if (r.seconds_to_lock) { const k = document.createElement("div"); k.className = "att"; k.style.left = pct(a - Number(r.seconds_to_lock)); k.style.width = "2px"; k.style.background = "var(--ok, #4ade80)"; k.title = "K: back control began"; tl.appendChild(k); }
   }
+  for (const b of bcRows) {
+    if (b.video_url !== videoName) continue;
+    const d = document.createElement("div"); d.className = "bc"; d.style.left = pct(Number(b.start_s)); d.style.width = pct(Math.max(0.2, Number(b.end_s) - Number(b.start_s)));
+    d.style.background = b.kind === "back_only" ? "#a78bfa" : "var(--bad)"; d.title = b.kind; tl.appendChild(d);
+  }
+  if (bcOpen && bcOpen.video === videoName) { const d = document.createElement("div"); d.className = "bc"; d.style.left = pct(bcOpen.start); d.style.width = pct(Math.max(0.2, v.currentTime - bcOpen.start)); d.style.background = "#a78bfa"; d.style.opacity = ".5"; tl.appendChild(d); }
   if (cur && cur.startV != null) { const d = document.createElement("div"); d.className = "att"; d.style.left = pct(cur.startV); d.style.width = "3px"; d.style.background = "var(--acc)"; tl.appendChild(d); }
 }
 
@@ -448,6 +457,74 @@ $("fHints").onchange = async e => {
   hints = data.map(r => ({start: Number(r.start_s), end: Number(r.end_s)})).filter(h => !isNaN(h.start) && !isNaN(h.end));
   drawTimeline(); setStatus(`Loaded ${hints.length} back-control hints (green bars). Click one to jump there.`);
 };
+
+// ---------- back-control stretches (H key; own file phase3_labels/back_control.csv, independent of attempts) ----------
+const BC_COLS = ["video_url","fight_id","round","start_s","end_s","kind","reviewer","saved_at"];
+const BC_KINDS = ["back_only","back_plus_choke"];
+const BC_LS = "rncv_labeler_backcontrol_v1";
+let bcRows = [], bcOpen = null, bcFile = null;
+try { bcRows = JSON.parse(localStorage.getItem(BC_LS) || "[]"); } catch (e) {}
+function bcKey(b) { return b.video_url + "|" + b.start_s; }
+function bcPersist() { try { localStorage.setItem(BC_LS, JSON.stringify(bcRows)); } catch (e) {} }
+function bcCSV() { return BC_COLS.join(",") + "\n" + bcRows.map(b => BC_COLS.map(c => csvField(b[c])).join(",")).join("\n") + "\n"; }
+async function bcWrite() {     // merge with what is in the file (file rows kept, ours added or updated), then write
+  if (!bcFile) return;
+  const text = await (await bcFile.getFile()).text();
+  if (text.trim()) {
+    const mine = new Map(bcRows.map(b => [bcKey(b), b]));
+    const merged = parseCSV(text).data.filter(b => !bcDeleted.has(bcKey(b))).map(b => mine.get(bcKey(b)) || b);
+    const have = new Set(merged.map(bcKey));
+    for (const b of bcRows) if (!have.has(bcKey(b))) merged.push(b);
+    bcRows = merged; bcPersist();
+  }
+  const w = await bcFile.createWritable(); await w.write(bcCSV()); await w.close();
+}
+const bcDeleted = new Set();
+$("bLinkBC").onclick = async () => {
+  if (!window.showSaveFilePicker) { alert("This browser can't write files directly. Use Chrome or Edge."); return; }
+  try {
+    bcFile = await window.showSaveFilePicker({suggestedName: "back_control.csv", types: [{description: "CSV", accept: {"text/csv": [".csv"]}}]});
+    const text = await (await bcFile.getFile()).text();
+    if (text.trim() && !["video_url", "start_s", "end_s", "kind"].every(c => parseCSV(text).header.includes(c))) {
+      bcFile = null; alert("This isn't a back_control.csv file, so it was NOT linked. Pick phase3_labels\\back_control.csv, or type back_control.csv as a new file name."); return;
+    }
+    // The file wins over the browser's saved copy, so edits made to the file outside the labeler stick.
+    if (text.trim()) { bcRows = parseCSV(text).data; bcPersist(); }
+    await bcWrite(); drawTimeline();
+    setStatus(`Linked ${bcFile.name}: ${bcRows.length} back-control stretch(es). Press <kbd>H</kbd> when back control starts.`);
+  } catch (err) { if (err.name !== "AbortError") alert("Link failed: " + err.message); }
+};
+function backControlKey(shift) {
+  if (!v.duration) { setStatus("Open a video first."); return; }
+  if (shift) {
+    if (bcOpen) { bcOpen = null; drawTimeline(); setStatus("Open back-control stretch cancelled."); return; }
+    const mine = bcRows.filter(b => b.video_url === videoName); const last = mine[mine.length - 1];
+    if (!last) { setStatus("No back-control stretch in this video to delete."); return; }
+    if (!confirm(`Delete the back-control stretch ${last.start_s}–${last.end_s} s (${last.kind})?`)) return;
+    bcRows = bcRows.filter(b => b !== last); bcDeleted.add(bcKey(last)); bcPersist(); drawTimeline();
+    bcWrite().catch(err => alert("Write failed: " + err.message)); setStatus("Deleted."); return;
+  }
+  const t = v.currentTime;
+  if (!bcOpen) {
+    bcOpen = {video: videoName, start: t}; drawTimeline();
+    setStatus(`Back control started at ${t.toFixed(1)} s. Keep watching (or label a choke with <kbd>S</kbd> as usual). Press <kbd>H</kbd> again when back control ends.`);
+    return;
+  }
+  if (t <= bcOpen.start + 0.2) { setStatus(`The end must be after the start (${bcOpen.start.toFixed(1)} s). Play on, then press <kbd>H</kbd>.`); return; }
+  v.pause();
+  bcOpen.end = t;
+  // preselect from saved attempts: any labeled choke inside this stretch means "back + choke"
+  const hasChoke = rows.some(r => r.video_url === videoName && r.video_time_start !== "" && Number(r.video_time_start) <= t && Number(r.video_time_end || r.video_time_start) >= bcOpen.start);
+  openPanel("back", `Back control ${bcOpen.start.toFixed(1)}–${t.toFixed(1)} s: was there a choke attempt inside it?`, [["kind", BC_KINDS]], {kind: hasChoke ? "back_plus_choke" : ""},
+    `<div class="dim" style="font-size:12px">1 = back control only, no choke · 2 = back control with a choke attempt${hasChoke ? " (preselected: a labeled attempt overlaps)" : ""}</div>`);
+}
+function saveBackControl(kind) {
+  const b = {video_url: videoName, fight_id: $("fight_id").value, round: $("round").value, start_s: r1(bcOpen.start), end_s: r1(bcOpen.end),
+             kind, reviewer: $("reviewer").value, saved_at: new Date().toISOString().slice(0, 19)};
+  bcRows.push(b); bcOpen = null; bcPersist(); drawTimeline();
+  bcWrite().catch(err => alert("Write failed: " + err.message));
+  setStatus(`Saved back control ${b.start_s}–${b.end_s} s (${kind})${bcFile ? "" : ". <b>Not linked</b>: click <i>Link back_control.csv</i> so it is written to the file"}. Press <kbd>Space</kbd> to play on.`);
+}
 
 // ---------- attempt flow ----------
 function syncClock() {
@@ -632,6 +709,9 @@ function confirmPanel() {
     cur.seq = cur.factors.rnc_style_at_L ? [cur.factors.rnc_style_at_L] : [];
     showSeq();
     setStatus("Factors saved. Play on (<kbd>Space</kbd>). When the grip changes, press <kbd>T</kbd> then the style number. Press <kbd>E</kbd> at the end.");
+  } else if (panel.kind === "back") {
+    if (!panel.values.kind) { alert("Press 1 (back only) or 2 (back + choke)."); return; }
+    const kind = panel.values.kind; closePanel(); saveBackControl(kind);
   } else if (panel.kind === "change") {
     // Store only real changes vs the current state (compact); full state = landmark values + changes so far.
     const picked = Object.entries(panel.values).filter(([f, val]) => val && val !== BLANK && val !== panel.base[f]);
@@ -678,7 +758,7 @@ function addStyle(tag) {
   showSeq();
 }
 $("bConfirm").onclick = confirmPanel;
-$("bCancel").onclick = () => { if (panel && panel.kind === "factors") { if (!confirm("Cancel this attempt?")) return; cur = null; timerStart = null; drawTimeline(); setStatus("Attempt cancelled."); } closePanel(); };
+$("bCancel").onclick = () => { if (panel && panel.kind === "back") { closePanel(); setStatus("Not saved: the stretch is still open. Press <kbd>H</kbd> again at the real end, or <kbd>Shift+H</kbd> to cancel it."); return; } if (panel && panel.kind === "factors") { if (!confirm("Cancel this attempt?")) return; cur = null; timerStart = null; drawTimeline(); setStatus("Attempt cancelled."); } closePanel(); };
 
 // ---------- table ----------
 function renderTable() {
@@ -731,6 +811,7 @@ document.addEventListener("keydown", e => {
   if ((k === "n" || k === "N") && !cur) { e.preventDefault(); kPass(e.shiftKey ? -1 : 1); return; }
   if ((k === "k" || k === "K") && !cur) { e.preventDefault(); markBackStart(); return; }
   if ((k === "l" || k === "L") && !cur) { e.preventDefault(); markBackStart(true); return; }
+  if (k === "h" || k === "H") { e.preventDefault(); backControlKey(e.shiftKey); return; }
   if (k === "g" || k === "G") { e.preventDefault(); openChangePanel(); return; }
   if (k === "t" || k === "T") {
     if (!cur || !cur.factorsDone) { setStatus("Add styles after the landmark factors are coded (<kbd>S</kbd> first)."); return; }

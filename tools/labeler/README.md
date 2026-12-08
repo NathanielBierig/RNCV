@@ -30,6 +30,14 @@ This is one offline HTML file. There's no server, nothing is installed and nothi
 ## K pass: add back-control starts to clips you already labeled (about 1 min per attempt)
 Load the clip, link `labels.csv`, press <kbd>N</kbd>. The video jumps to 30 s before the next labeled attempt that has no K yet and plays. Press <kbd>K</kbd> the moment back control begins (hooks or seatbelt first in); it fills `seconds_to_lock` for that attempt and jumps to the next one. <kbd>N</kbd> skips an attempt (no clear back take), <kbd>Shift+N</kbd> goes back one. Attempt windows stay on the timeline as bars, and done K marks show as green ticks. When a clip is finished, the status line lists the other clips that still have attempts without a K.
 
+## Back-control stretches (H key, added 2026-12-08)
+This works anywhere in a video and needs no attempt. It is for teaching the computer what back control looks like with and without a choke.
+1. Once per session, click **Link back_control.csv** and pick `phase3_labels/back_control.csv` (type the name to create it the first time). It is its own file; `labels.csv` is not touched.
+2. Press <kbd>H</kbd> the moment one fighter has the back (hooks, seatbelt or body triangle first in). Press <kbd>H</kbd> again when back control ends: escape, position change, a stand-up or the bell.
+3. Answer <kbd>1</kbd> **back only** (no choke attempt inside) or <kbd>2</kbd> **back + choke**, then <kbd>Enter</kbd>. If a labeled attempt overlaps the stretch, 2 is preselected.
+
+You can still label a choke with <kbd>S</kbd> … <kbd>E</kbd> while a stretch is open. <kbd>Shift+H</kbd> cancels an open stretch, or deletes the last saved stretch in this video. On the timeline, stretches show as a thin bar under the attempts: purple = back only, red = back + choke. Columns: `video_url, fight_id, round, start_s, end_s, kind, reviewer, saved_at` (times in video seconds).
+
 ## What it fills automatically
 - `success` (from the outcome)
 - `fight_time_s` = (round − 1) × 300 + start

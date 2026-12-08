@@ -1,6 +1,15 @@
 # Your tasks (most urgent first)
 
-## ▶ Now (updated 2026-11-03)
+## ▶ Now (updated 2026-12-08)
+0. 🔴 **Mark back-control stretches with the new H key** (added 2026-12-08; about 10 rounds, roughly 10 min each, estimate). This is the only way to measure "back attack vs real choke" for the live detector and the CLIP light (`reports/choke_light_fusion.md`). Reload the labeler, click **Link back_control.csv** and pick or create `phase3_labels/back_control.csv`. Press **H** when one fighter gets the back (hooks, seatbelt or body triangle), **H** again when it ends, then **1** back only or **2** back + choke. It needs no attempt. Mark every stretch, with or without a choke. How-to: `tools/labeler/README.md`, "Back-control stretches". "Control" below is UFC Stats ground control, so not all of it will be back control: skip a round if there is none. Rounds on disk:
+   - `oliveira_chandler2_ufc309.mp4` (`to_label/`, **new: Oliveira vs Chandler 2, UFC 309**, full fight, 36 min, fan upload "Octagon Replays"). Mark every back stretch in all rounds, and label any RNC attempt as usual (S … E).
+   - `oliveira_chandler.mp4` (`to_label/`): UFC 262 (Chandler 1), R1. It has 1 RNC attempt labeled already (escape).
+   - `L66_muhammad_thompson.mp4` (`skipped/`): R2, 4:11 of control, went to decision.
+   - `L143_oliveira_nurmagomedov.mp4` (`to_label/`, Vinicius Oliveira): R3, 3:34 of control, went to decision.
+   - `L208_almeida_lewis.mp4` (`to_label/`): R2, 4:19 of control, went to decision.
+   - `L55_dvalishvili_o'malley.mp4` (`to_label/`): R3, 4:18 of control.
+   - `L126_orolbai_musayev.mp4` (`to_label/`): R1, 3:40 of control, ended by submission (may hold a real RNC: label it as usual).
+   - Already labeled long-control rounds (each choke is already labeled; mark the whole back stretches): `L03_allen_ridder` R4, `L05_barcelos_talbott` R1, `L29_chimaev_usman` R1, `L32_covington_masvidal` R3, `L92_plessis_till` R1.
 1. 🔴 **Label failure rounds first** ([NEXT_SESSION.md](../../archive/notes/NEXT_SESSION.md)): Vera R3, Barcelos R4, Holland R2, then finish fights. Press C on the on-screen clock.
 2. 🟡 **Mark back-control starts** (about 20 min, estimate): open each clip that has labeled attempts, go back to where back control began (hooks or seatbelt first in, before any choke) and press **K**. It fills the next saved attempt. Reload the labeler first. In new fights, press K before S.
 3. 🟢 License chosen (2026-11-03): MIT for code, CC BY-NC 4.0 for labels and writing (`LICENSING.md`).
