@@ -18,7 +18,7 @@
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
-| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4) |
+| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4) |
 | 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
@@ -28,7 +28,7 @@ All model numbers are on fights left out of training.
 | Piece | Result | What it means |
 |---|---|---|
 | Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~120, amendment A9) |
-| Finish model v0.8 (expert priors + labels) | Brier 0.244 at 2 s vs 0.256 for guessing the average; 0.223 vs 0.256 as the position changes. Scored on 73 attempts from 43 fights, not all 119 labeled rows; a rerun on the newer labels is planned | Following the position adds real information; the 2-s snapshot alone is within noise |
+| Finish model v0.8b (expert priors + labels) | Brier 0.217 at 2 s vs 0.251 for guessing the average; 0.202 vs 0.251 as the position changes. Scored on all 116 usable attempts from 60 fights. A guess that knows only how each round was picked scores 0.162, so the gain may come mostly from that sampling, not from reading positions | Following the position helps against a plain average; the 2-s snapshot alone is within noise |
 | Back-attack detector | Frame ROC-AUC 0.79 (95% 0.75–0.84), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
 | Arm position reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean test on new fights is still to come |
 | Other details from video | Grip, legs, defender's hands: near chance | Not readable yet ([earlier tests](reports/factor_pilot.md)) |

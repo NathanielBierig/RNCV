@@ -2,19 +2,19 @@
 
 Draft v0.7, 2026-10-26, model-expert session. **v0.7 (§4f):** your structural review: grip by type, body triangle vs two hooks, hidden hand mainly vs the two-on-one, re-attacks. The labels support none of these yet, so they live in the cards. **v0.6 (§4e):** cards = your answers for C1–C4 + the evidence cards for C5–C9; gauge constants from the evidence review (9 s to out, Stellpflug 2020), not fitted. **v0.5 (owner batch 4, §4d):** a figure-four locked under the chin with a two-on-one squeezes at 0.9 of full. Fitting the other squeeze weights to the labels was tried and **rejected**: the labeled positions can't time a finish. **v0.4 (owner batch 3, §4c):** the defender gauge is now **CONSCIOUSNESS** (fast blood-flow deficit + slow lingering fatigue, out after 7.5 s of full squeeze); a late two-on-one keeps only 25% of its effect once the choke is locked under the chin with the hand hidden; fatigue is data-driven (C10 card dropped). v0.3 ran on the owner's bucket answers for C1–C4 (§4b) and adds **attacker fatigue** (§2c, a slow downward drift with time held that starts at zero, so it's not the rejected ramp) and **bucket answers** for cards (§3). v0.2 added the owner's answers (batches 1–2): portfolio showcase, **two** numbers (attacker finish % + defender gauge), priors + data, n ≈ 40–80 attempts, an attempt detector in the next version, and the live model kept separate from the frozen study. Replaces the MVP 0.1 math in `tools/mvp/demo.py` (rejected by the owner).
 
-> **Current model (v0.8, owner-approved 2026-12-03).**
-> - **What it is:** v0.7c with "both hooks", "chin tucked" and attacker fatigue shrunk to no effect (§4g, §4i). It's built by `setup()` in [run_v07_coach.py](../research/model/run_v07_coach.py), and `tools/app/export_model.py` exports it to the browser.
-> - **Finish chance:**
->   - Scored on **73 attempts from 43 fights** (§4h), each fight predicted by a model that never saw it.
->   - Brier **0.244** at 2 s vs 0.256 for always guessing the average, which is within noise.
->   - **0.223** vs 0.256 as the position changes.
->   - Too extreme at the low end (calibration slope 0.55); the numbers are kept and disclosed.
->   - Dropping attacker fatigue (2026-12-06) was a tie (§4i).
->   - Compared on the same 71 attempts: v0.8 0.245 vs v0.7c 0.249 (difference −0.004, 95% range −0.008 to 0.000): about a tie, so the simpler v0.8 was kept (§4g).
->   - A refit on 116 attempts ([report](../reports/refit_v08_all.md)) scores better, but mostly because of how the rounds were picked. The official rerun is issue #6.
+> **Current model (v0.8b, owner-approved 2026-12-08).**
+> - **What it is:** v0.7c with body triangle, "both hooks", "chin tucked" and attacker fatigue locked at no effect (×1.00) (§4g, §4i, §4j). In a deep lock (arm under the chin, grip locked, hand hidden) a two-on-one keeps 50% of its effect (was 25%; owner 2026-12-03). It's built by `setup()` in [run_v07_coach.py](../research/model/run_v07_coach.py), and `tools/app/export_model.py` exports it to the browser.
+> - **Finish chance** ([rerun report](../reports/rerun_v07c_v08.md), issue #6):
+>   - Scored on **116 attempts from 60 fights**, each fight predicted by a model that never saw it.
+>   - Brier **0.217** at 2 s vs 0.251 for always guessing the average, which is within noise (difference −0.035, 95% range −0.069 to +0.002).
+>   - **0.202** vs 0.251 as the position changes (−0.050, range −0.081 to −0.018).
+>   - Calibration slope 0.73 (1.0 = the forecasts are spread just right).
+>   - The gain may come mostly from how the rounds were picked: a guess that knows only whether a round came from the finish list or from the failed-attempt candidates scores 0.162, better than the model. The labels don't yet show the model reading positions better than that.
+>   - v0.7c vs v0.8b on the 45 attempts labeled after v0.8 was chosen: 0.174 vs 0.173 (difference +0.001, 95% range −0.008 to +0.007). v0.7c doesn't win, so the simpler model stays (rule set 2026-12-03).
+>   - Deep lock at 25%, 50% and 100%: no clear winner, so 50% stays.
 > - **Defender HP** (called CONSCIOUSNESS below): physiology constants (9 s from lock to out), not fitted. It's an estimate, and it can run out before a fighter does.
 > - **HP floor:** decided 2026-12-03 that HP stops at 5 until a finish, as a display rule only. Not built yet (issue #5).
-> - **Older versions:** v0.7c and v0.6 stay in the version log below (v0.2 → v0.8).
+> - **Older versions:** v0.8 (73 attempts: Brier 0.244 at 2 s vs 0.256), v0.7c and v0.6 stay in the version log below (v0.2 → v0.8b).
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
@@ -462,3 +462,6 @@ For every card: **"Out of 100 of these in the UFC, how many end in a tap or knoc
 
 ## 4i. Attacker fatigue dropped (2026-12-06, owner decision)
 The labels can't separate attacker fatigue from the defender's HP drain: no fatigue is labeled, and both are built from the same squeeze-seconds (r = 0.94); the chance that a still-running attempt finishes is flat at ~41-52% over time ([report](../reports/fatigue_separability.md)). The owner judged attacker fatigue less sensible than defender fatigue, so the term is **shrunk to no effect** (weight x1.00) in v0.8 (`LEAN_DROP` in `run_v07_coach.py`). Re-score ([drop_attacker_fatigue.py](../research/model/drop_attacker_fatigue.py), 116 attempts / 60 fights, leave-one-fight-out): Brier 0.216 at 2 s and 0.201 over every second, vs 0.216 / 0.200 with it (difference +0.0001, 95% CI -0.0015 to +0.0019): a tie. A held choke no longer lowers the finish % by itself; the defender gauge (CONSCIOUSNESS) is unchanged. Sections above describe earlier versions and still mention the fatigue term.
+
+## 4j. v0.8b (2026-12-08): rerun on 116 attempts, body triangle at no effect
+Same recipe as v0.8, with three changes (owner, 2026-12-03 and 2026-12-08): body triangle joins both hooks, chin tucked and attacker fatigue at no effect, all four locked at exactly ×1.00; and the two-on-one keeps 50% of its effect in a deep lock (was 25%). Refit and scored on all 116 usable attempts (60 fights) under rules fixed in advance ([report](../reports/rerun_v07c_v08.md)). v0.7c doesn't beat it on the 45 newer attempts, so it stays. The old v0.8 numbers (73 attempts, §4h) stay as the record.
