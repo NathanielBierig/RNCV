@@ -134,3 +134,12 @@ Asked after the H4 result. **Exploratory only:** these attempts were already see
 | Saved after 2026-11-01 (n = 35) | 13/19 | 5/16 | 3.77 [0.93, 16.99] | 3.77 [0.93, 16.99] |
 
 The two identical intervals on the second line are a coincidence of a symmetric table, checked by cross-tab: swapping grip and arm gives the same counts.
+
+## Exploratory: H5 and H6 on the fights first labeled on 2026-12-09 (not the A12 test)
+
+Fights first labeled on 2026-12-09: 15 (31 labeled rows).
+
+- **H5 (every-second arm):** 14 attempts, 7 finishes, 138 person-seconds. Arm under the chin (current, 1 s earlier) finish-hazard OR 5.15 [0.98, 34.92].
+- **H6 (figure-four vs other two-hand grips):** n = 12: figure-four finished 7/8, other two-hand 1/4. Figure-four OR 3.89 [0.26, 87.97]; arm OR 6.60 [0.25, 1118.93].
+
+These attempts were part of the data that suggested H5 and H6, so this is a subset check, not a clean test, and gets no §8 verdict. A12 itself can't run: labeling is closed.
