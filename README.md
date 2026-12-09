@@ -4,7 +4,7 @@
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
-*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. These replays were made before a hand-set display rule was added (it has since been removed), so they show the model's own finish chance, from an earlier fit of the model.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](docs/explorer/index.html)**
+*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. These replays were made before a hand-set display rule was added (it has since been removed), so they show the model's own finish chance, from an earlier fit of the model.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](https://nathanielbierig.github.io/RNCV/explorer/)**
 
 ## In 30 seconds
 
@@ -60,7 +60,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 
 ## Try it
 
-- **Model explorer:** open [docs/explorer/index.html](docs/explorer/index.html), set the arm, grip, legs and hand fight, and watch the finish chance and HP. No footage; runs in the page.
+- **Model explorer:** open the [Finish Explorer](https://nathanielbierig.github.io/RNCV/explorer/) in your browser, set the arm, grip, legs and hand fight, and watch the finish chance and HP. No footage; runs in the page.
 - **Detector app:** `python -I tools/app/serve.py` starts a local app: drop in a clip you have, and replay it with the detector's readouts ([how](tools/app/README.md)). A fresh copy of the repo can run it on your own clip: the trained detector is saved in the repo, and the fighter-finding pose model is a separate download ([steps](tools/app/README.md#run-it-on-your-own-clip)). It was trained on UFC broadcast footage only and is **untested on non-broadcast footage** (gym, phone or other promotions).
 - **Labeler:** [tools/labeler/](tools/labeler/) is the browser tool used for every label: blind coding at a 2-s landmark, a position change log and keyboard-only flow.
 
