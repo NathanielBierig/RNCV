@@ -10,6 +10,10 @@ If a result is conclusive, the owner decides later whether to apply it, then rer
 | 2 | Pipeline demo video (ticket: `tickets/pipeline-demo.md`, issue 14). Non-labeled fight (Pantoja or Oliveira), slow-mo clean choke. Footage stays local | ⚪ same | git-ignored local folder | maybe: if the clip is not in `data/clips/` |
 | 3 | Finish % from 2 s: no attempt finishes at 2 s, so early values mislead. **Analysis only**: find the earliest real finish, show Brier by time into the attempt, test alternatives (start later, low-confidence flag) as side-by-side numbers. Also check the HP rule (floor 5%, jumps to 100 on finish; 8 of 40 finishes hit 0, 5 of 34 failures hit 0) | ⚪ same | new file in `reports/` | no |
 | 4 | Fatigue (attacker, 0.6x) vs blood loss (defender HP) pull in opposite directions. Data check only | 🔴 held until owner is back | note in `reports/` | no |
+| 5 | 🔴 **OWNER REMINDER: check how the first video came out, then make the SECOND video: the failed process** (skeletons mixing joints, 4 of 48 frames; the things that did not work) | ⚪ not started | git-ignored local folder | yes: check video 1 first |
+| 6 | Arm reader on the ~30 attempts not in the original 84 (settings frozen, no retuning) | ⚪ prompt A (2026-12-07) | `reports/arm_reader_holdout.md` | no |
+| 7 | CLIP for choke start on crops already on disk, within-attempt test, success bar written first | ⚪ prompt B | `reports/clip_choke_start.md` | no |
+| 8 | PREREG dated amendment 150 -> 120, written blind to results; confirmatory test held | ⚪ prompt C, owner reviews diff, main session commits | PREREG.md, PILOT_REPORT.md | yes: review diff |
 
 ## Prompt for task 3 (analysis only version)
 Read CLAUDE.md and docs/MODEL_SPEC.md. The finish % is shown from 2 seconds into an attempt, but no attempt actually

@@ -252,7 +252,7 @@ class Show:
             if not ok:
                 break
             slow = slow_from is not None and slow_from <= i / self.fps < (slow_to if slow_to is not None else 1e9)
-            img = self.layered(fr, i, layers, "slow motion" if slow else tag)
+            img = self.layered(fr, i, layers, tag)
             if slow and prev is not None:
                 for k in (1, 2):
                     self.emit(cv2.addWeighted(prev, 1 - k / 3, img, k / 3, 0))
