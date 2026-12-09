@@ -17,8 +17,9 @@ Follow-up for opponent flattened (2026-12-07, after the first run, same recipe):
     flattened_ondisk    crop (flattened_ondisk = fighter crop on the same clips), the reader may be seeing the
                         camera angle or scene rather than the posture.
     --freeze            saves the fights of the flattened test as its training set (flattened_frozen_fights.txt)
-    --new               scores flattened once on fights not in that list (needs their fighter-crop features from
-                        attempt_clf.py --crop) -> reports/flattened_new_fights.md
+    --new               scores flattened once on the clips listed in phase3_labels/NEW_TEST_FIGHTS.md, trained on the
+                        frozen fights only (needs their fighter-crop features from attempt_clf.py --crop)
+                        -> reports/flattened_new_fights.md. The joint #22 run is research/attempt_clf/newfight_test.py.
 """
 import csv
 import sys
@@ -148,15 +149,29 @@ def load(name):
     return rows, X, Xm, key, el, how, y, truth
 
 
+def test_clips():
+    """Clip file names listed in the table of phase3_labels/NEW_TEST_FIGHTS.md (the only clean test fights); rows whose
+    Labeled cell starts with "dropped" (no usable video) are left out."""
+    import re
+    text = (ROOT / "phase3_labels/NEW_TEST_FIGHTS.md").read_text(encoding="utf-8")
+    return {m.group(1) for m in re.finditer(r"^\|\s*`([^`]+\.mp4)`\s*\|[^|]*\|[^|]*\|\s*([^|]*)\|", text, flags=re.M)
+            if not m.group(2).strip().lower().startswith("dropped")}
+
+
 def new_fights():
-    """Score opponent flattened once on fights not in the frozen list (same recipe as arm_reader.py --new)."""
+    """Score opponent flattened once on the clean test clips (same recipe as arm_reader.py --new).
+    2026-12-08: test = clips listed in NEW_TEST_FIGHTS.md only; training = the frozen fights only (minus any attacker
+    who appears in the test). Other labeled fights that are neither (e.g. Oliveira v Chandler 2) are left out. This only
+    restricts which fights are used; the recipe is unchanged."""
     rows, X, Xm, key, el, _, y, truth = load("flattened")
     old = set(FROZEN.read_text(encoding="utf-8").split("\n"))
-    new = np.array([rows[k]["fight_id"] not in old for k in key])
+    tests = test_clips()
+    new = np.array([rows[k]["video_url"] in tests and rows[k]["fight_id"] not in old for k in key])
     if not new.any():
-        print("no new fights with fighter-crop features since --freeze"); return
+        print("no test-clip attempts with fighter-crop features"); return
     new_att = {rows[k]["attacker"] for k in key[new]}
-    tr = ~new & (y >= 0) & (el >= 0) & np.array([rows[k]["attacker"] not in new_att for k in key])
+    frozen = np.array([rows[k]["fight_id"] in old for k in key])
+    tr = frozen & (y >= 0) & (el >= 0) & np.array([rows[k]["attacker"] not in new_att for k in key])
     p = np.full(len(y), np.nan)
     p[new & (y >= 0)] = ar.fit_predict(X, Xm, y, tr, new & (y >= 0))
     f, t, s = ar.attempts(rows, key, el, p, truth)

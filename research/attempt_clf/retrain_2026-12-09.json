@@ -1,0 +1,148 @@
+{
+ "date": "2026-12-09",
+ "readers": {
+  "arm": {
+   "recipe": "unchanged from the frozen version (see its script docstring)",
+   "frozen_list": "arm_frozen_fights.txt",
+   "new_list": "arm_fights_2026-12-09.txt",
+   "model": "data/attempt_clf/arm_reader_2026-12-09.npz",
+   "test_fights_added": [
+    "1b6a3b0d27654d3e",
+    "1efc813ccd7a5aba",
+    "f87a3fa07f0009c9"
+   ],
+   "cv": {
+    "frozen fights (today's labels)": {
+     "n": 84,
+     "fights": 41,
+     "under": 58,
+     "auc": 0.7214854111405835,
+     "lo": 0.5701182601312024,
+     "hi": 0.8376131861912847,
+     "kappa": 0.3661417322834646,
+     "acc": 0.7261904761904762,
+     "common": 0.6904761904761905,
+     "bal": 0.6850132625994695
+    },
+    "frozen + test fights": {
+     "n": 90,
+     "fights": 44,
+     "under": 59,
+     "auc": 0.7364680153089119,
+     "lo": 0.6071315097945532,
+     "hi": 0.8382461605331788,
+     "kappa": 0.4416243654822335,
+     "acc": 0.7555555555555555,
+     "common": 0.6555555555555556,
+     "bal": 0.7140513942044833
+    }
+   },
+   "n_train_crops": 3785,
+   "labeled_clips_still_unused": [
+    "oliveira_chandler2_ufc309.mp4"
+   ]
+  },
+  "flattened": {
+   "recipe": "unchanged from the frozen version (see its script docstring)",
+   "frozen_list": "flattened_frozen_fights.txt",
+   "new_list": "flattened_fights_2026-12-09.txt",
+   "model": "data/attempt_clf/flattened_reader_2026-12-09.npz",
+   "test_fights_added": [
+    "1b6a3b0d27654d3e",
+    "1efc813ccd7a5aba",
+    "f87a3fa07f0009c9"
+   ],
+   "cv": {
+    "frozen fights (today's labels)": {
+     "n": 114,
+     "fights": 60,
+     "under": 48,
+     "auc": 0.7323232323232324,
+     "lo": 0.601754756871036,
+     "hi": 0.846592803030303,
+     "kappa": 0.3720491029272899,
+     "acc": 0.6929824561403509,
+     "common": 0.5789473684210527,
+     "bal": 0.6865530303030303
+    },
+    "frozen + test fights": {
+     "n": 120,
+     "fights": 63,
+     "under": 51,
+     "auc": 0.7300369423131572,
+     "lo": 0.6006745588735823,
+     "hi": 0.8389933790545203,
+     "kappa": 0.40778341793570216,
+     "acc": 0.7083333333333334,
+     "common": 0.575,
+     "bal": 0.7054560954816709
+    }
+   },
+   "n_train_crops": 2919,
+   "labeled_clips_still_unused": []
+  }
+ },
+ "light": {
+  "note": "choke_light_2026-12-09.json",
+  "frozen fights": {
+   "fights": 41,
+   "crops": 12508,
+   "choke_crops": 3342,
+   "cutoff_on": 1.0881634513537086,
+   "cutoff_off": -1.2418063898881275,
+   "on_percentile": 60,
+   "fill_score": -7.541186447143555,
+   "out_of_fold": {
+    "on_pct": 60,
+    "cutoff_on": 1.0881634513537086,
+    "attempts": 90.0,
+    "caught": 0.7222222222222222,
+    "fp_per_min": 0.8195542774982028,
+    "nochoke_min": 162.28333333333333,
+    "auc": 0.8294760510018837,
+    "lo": 0.7848090681302055,
+    "hi": 0.8642864251806032
+   }
+  },
+  "+ same-attacker fights left out of the freeze": {
+   "fights": 42,
+   "crops": 12682,
+   "choke_crops": 3365,
+   "cutoff_on": 1.077480129400889,
+   "cutoff_off": -1.2632419983545937,
+   "on_percentile": 60,
+   "fill_score": -7.503504133224487,
+   "out_of_fold": {
+    "on_pct": 60,
+    "cutoff_on": 1.077480129400889,
+    "attempts": 92.0,
+    "caught": 0.7065217391304348,
+    "fp_per_min": 0.8381415122988156,
+    "nochoke_min": 164.65,
+    "auc": 0.82961337090385,
+    "lo": 0.7880348398059388,
+    "hi": 0.8621664185618638
+   }
+  },
+  "+ test fights (new version)": {
+   "fights": 45,
+   "crops": 13551,
+   "choke_crops": 3736,
+   "cutoff_on": 1.2165337284406024,
+   "cutoff_off": -1.1593100388844808,
+   "on_percentile": 60,
+   "fill_score": -7.5986689122517905,
+   "out_of_fold": {
+    "on_pct": 60,
+    "cutoff_on": 1.2165337284406024,
+    "attempts": 98.0,
+    "caught": 0.6836734693877551,
+    "fp_per_min": 0.7958477508650519,
+    "nochoke_min": 173.4,
+    "auc": 0.8427436477041799,
+    "lo": 0.7998829833114238,
+    "hi": 0.8760489295072057
+   }
+  }
+ }
+}
