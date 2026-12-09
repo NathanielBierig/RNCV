@@ -99,7 +99,10 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--no-track", action="store_true", help="skip the fighter tracking layer")
     ap.add_argument("--model", choices=["v06", "v07c", "v08"], default="v08",
-                    help="v08 = current (lean v0.7 + coach priors); v07c = previous; v06 = older")
+                    help="v08 = finish model v0.8b (lean v0.7 + coach priors); v07c = previous; v06 = older")
+    ap.add_argument("--labels", choices=["current", "v08b"], default="v08b",
+                    help="training labels: v08b = the 116 attempts v0.8b was fit on (git snapshot, as the spec and the "
+                         "explorer); current = today's labels.csv")
     ap.add_argument("--full", action="store_true", help="render the whole video (default: the attempts +- a few seconds)")
     ap.add_argument("--no-pixels", action="store_true",
                     help="footage-free: draw only what the computer sees (keypoints, boxes, reticle) on a dark scope; publishable")
@@ -115,8 +118,11 @@ def main():
     import sys
     sys.path.insert(0, str(ROOT / "research/model"))
     import state_model as sm                     # finish model v0.6 (docs/MODEL_SPEC.md)
+    if a.labels == "v08b":
+        import v08b_labels
+        sm.load = v08b_labels.load               # training rows and round_d0 come from the v0.8b snapshot
     train = [r for r in sm.load() if r["fight_id"] != mine[0]["fight_id"]]
-    if a.model != "v06":                        # v0.8 = lean v0.7 + coach priors (run_v07_coach.py); v07c = not lean
+    if a.model != "v06":                        # v0.8b = lean v0.7 + coach priors (run_v07_coach.py); v07c = not lean
         import model_v07 as m7
         import run_v07_coach as rc
         rc.setup(lean=a.model == "v08"); sm.USE_FATIGUE = False
@@ -124,7 +130,7 @@ def main():
         sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
         cards = list(csv.DictReader(open(ROOT / "research/model/priors_v07.csv", encoding="utf-8")))
         beta, cov = rc.fit_cov(train, cards)
-        x_at, fat_i, label = m7.x_at, m7.FEATS.index("fatigue"), ("v0.8" if a.model == "v08" else "v0.7c")
+        x_at, fat_i, label = m7.x_at, m7.FEATS.index("fatigue"), ("v0.8b" if a.model == "v08" else "v0.7c")
     else:
         sm.USE_FATIGUE = True
         cards = list(csv.DictReader(open(ROOT / "research/model/priors_v06.csv", encoding="utf-8")))

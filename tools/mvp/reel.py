@@ -1,16 +1,21 @@
-"""30-second portfolio reel with no broadcast footage: docs/media/rncv_reel.mp4
+"""RNCV reel with no broadcast footage: docs/media/rncv_reel.mp4 (1280x720, 30 fps, under 90 seconds, a few MB).
 
     python tools/mvp/demo.py data/clips/demos/oliveira_gamrot.mp4.webm --no-pixels
-    python tools/mvp/reel.py
+    python tools/mvp/reel.py [--trial] [--stills DIR]
 
     python tools/mvp/demo.py data/clips/demos/oliveira_gamrot.mp4.webm --out data/mvp/oliveira_gamrot.mp4_demo.mp4
     python tools/mvp/reel.py --footage      # data/mvp/rncv_reel_footage.mp4: real broadcast pixels, stays local (git-ignored)
-    python tools/mvp/reel.py --footage --fight oliveira_poirier     # another fight from FIGHTS (render its demo first)
 
-Title card -> the derived-data replay at 1.5x with captions -> pilot rates with their 95% intervals -> what the computer
-can and can't do yet -> end card.
-The rates are read from reports/findings_pilot.md, so rerunning after new labels keeps the numbers current.
+Timeline: logo, one-line white cards (what is measured, the 116 labeled attempts), the derived-data replay of
+Oliveira vs Gamrot with captions (3 s before the attempt to 27 s after, 2x in the middle), what moves the odds
+(v0.8b), the pre-registered test, what a computer can and cannot see yet, the explorer link, logo.
+White cards use the look of tools/mvp/blind_demo.py (Garamond, ink on white, bold gold numbers).
+The replay part comes only from data/mvp/oliveira_gamrot.mp4_nopixels.mp4 (no broadcast pixels) unless --footage.
+The three odds multipliers on the cards are read from the 116-attempt v0.8b fit and checked against the card text.
+--trial renders only cards 1-5 to data/mvp/rncv_reel_trial.mp4; --stills DIR saves one still per card and one per caption.
 """
+import csv
+import math
 import re
 import shutil
 import subprocess
@@ -22,144 +27,202 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FOOTAGE = "--footage" in sys.argv
-FIGHT = sys.argv[sys.argv.index("--fight") + 1] if "--fight" in sys.argv else "oliveira_gamrot"
+sys.path[:0] = [str(ROOT / "research/model")]
+FOOTAGE, TRIAL = "--footage" in sys.argv, "--trial" in sys.argv
+STILLS = Path(sys.argv[sys.argv.index("--stills") + 1]) if "--stills" in sys.argv else None
 FFMPEG = shutil.which("ffmpeg")
-W, H, FPS = 1280, 720, 30
-SPEED = 1.5
-TITLE_S, RATES_S, COMPUTER_S, END_S, FADE = 3.0, 5.0, 4.0, 2.5, 0.3
-# fight -> (replay video stem, stretch of the replay in its own seconds, captions). Times are the demo video's seconds.
-FIGHTS = {
-    "oliveira_gamrot": ("oliveira_gamrot.mp4", 6.0, 34.5, [
-        (6.0, 12.0, "A detector that never saw this fight flags the back attack"),
-        (12.0, 19.5, "Position details are hand-labeled; the model turns them into a finish chance"),
-        (19.5, 27.0, "The grip becomes a figure-four: the finish chance jumps"),
-        (27.0, 34.5, "HP, the estimated air left, has run out. Then the tap")]),
-}
-STEM, T_IN, T_OUT, CAPTIONS = FIGHTS[FIGHT]
-SRC = ROOT / f"data/mvp/{STEM}_{'demo' if FOOTAGE else 'nopixels'}.mp4"
-OUT = ROOT / (f"data/mvp/rncv_reel_footage{'' if FIGHT == 'oliveira_gamrot' else '_' + FIGHT}.mp4" if FOOTAGE
-              else f"docs/media/rncv_reel{'' if FIGHT == 'oliveira_gamrot' else '_' + FIGHT}.mp4")
-BG, INK, DIM, ORANGE, BLUE, GOLD = (13, 16, 22), (235, 238, 242), (140, 150, 162), (249, 115, 22), (74, 158, 255), (250, 190, 40)
-F = lambda s: ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", s)
+W, H, FPS, FADE = 1280, 720, 30, 0.3
+SRC = ROOT / f"data/mvp/oliveira_gamrot.mp4_{'demo' if FOOTAGE else 'nopixels'}.mp4"
+OUT = ROOT / ("data/mvp/rncv_reel_trial.mp4" if TRIAL else "data/mvp/rncv_reel_footage.mp4" if FOOTAGE else "docs/media/rncv_reel.mp4")
+ATTEMPT_START, CLIP_START = 34.66, 26.66          # video seconds: the attempt, and where the replay mp4 starts (demo.py: attempt - 8 s)
+# speed map in attempt-relative seconds: (from, to, speed)
+SPEED_MAP = [(-3.0, 16.0, 1.0), (16.0, 22.5, 2.0), (22.5, 27.0, 1.0)]
+CAPTIONS = [(-3.0, -0.2, "A detector trained without this fight flags the back attack"),
+            (0.5, 11.9, "Arm under the chin, wrist grip: the model says 55%"),
+            (12.1, 15.5, "The grip locks into a figure-four and the hand hides: 83%"),
+            (15.5, 24.0, "HP, Gamrot’s estimated air, is spent. He hasn’t tapped, so it holds at 5"),
+            (24.2, 27.0, "He taps after 24 s on the neck")]
+# white-card look copied from tools/mvp/blind_demo.py (1920x1080 sizes scaled to 1280x720)
+INK, MUTED, GOLD = (16, 16, 18), (110, 110, 118), (214, 150, 0)
+FONT, FONT_B = "C:/Windows/Fonts/GARA.TTF", "C:/Windows/Fonts/GARABD.TTF"
+BASE, NUM, SMALL, MINSIZE = 74, 130, 38, 34
 
 
-def rate(section, label):
-    """(attempts, percent, low, high) of one row of the findings report."""
-    text = (ROOT / "reports/findings_pilot.md").read_text(encoding="utf-8")
-    block = text.split(f"## {section}")[1].split("\n## ")[0]
-    m = re.search(rf"\| {re.escape(label)} \| (\d+) \| \d+ \((\d+)%\) \| (\d+)–(\d+)% \|", block)
-    return tuple(int(v) for v in m.groups())
+def odds():
+    """Odds multipliers of the 116-attempt v0.8b fit, as charts.py computes them."""
+    import model_v07 as m
+    import run_v07_coach as rc
+    import state_model as sm
+    import v08b_labels
+    rc.setup(); sm.load = v08b_labels.load; sm.USE_FATIGUE = False
+    rows = sm.load(); m.D0.update(m.round_d0(rows))
+    sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
+    cards = list(csv.DictReader(open(m.HERE / "priors_v07.csv", encoding="utf-8")))
+    beta, _ = rc.fit_cov(rows, cards)
+    return len(rows), {f: math.exp(beta[2 + n]) for n, f in enumerate(m.FEATS)}
 
 
-ROWS = [("Arm position", "under the chin", "Arm position (at 2 s)", "under the chin", "over the jaw", "over the jaw"),
-        ("Grip", "figure-four", "Grip (at 2 s)", "figure-four", "one arm", "one arm / short choke"),
-        ("Choking hand", "hidden", "Choking hand hidden (at 2 s)", "yes", "not hidden", "no"),
-        ("Leg control", "one hook / none", "Legs (at 2 s)", "one hook / none", "body triangle", "body triangle")]
+def cards_text():
+    n, mult = odds()
+    got = {k: f"{mult[k]:.1f}" for k in ("arm_under", "grip_f4", "hand_tucked")}
+    assert n == 116 and got == {"arm_under": "4.3", "grip_f4": "3.5", "hand_tucked": "2.5"}, (n, got)
+    # (main line with **accent** numbers, small grey line or None)
+    return [
+        ("[logo]", None),
+        ("Commentators say a choke is “in deep”.", None),
+        ("This project measures it.", None),
+        (f"**{n}** UFC chokes, every one labeled by hand.", None),
+        ("No fight footage, only the poses a computer drew.", None),
+        ("[replay]", None),
+        ("What moves the odds?", "×2 = the odds of a finish double"),
+        (f"Arm under the chin: **×{got['arm_under']}**", None),
+        (f"Figure-four grip: **×{got['grip_f4']}**", None),
+        (f"Choking hand hidden: **×{got['hand_tucked']}**", None),
+        ("Estimates, not proof. The ranges are wide.", None),
+        ("The real test’s rules were set in advance.", None),
+        ("It runs once, at about **150** attempts.", None),
+        ("Can a computer see it on its own?", None),
+        ("**Partly.**", None),
+        ("It spots back attacks, with many false alarms.", None),
+        ("A “choke likely” light caught **6 of 6** new attempts.", "In 3 fights it never saw. A small test."),
+        ("It can’t reliably read the grip or arm position yet.", None),
+        ("Try the model yourself", "nathanielbierig.github.io/RNCV/explorer"),
+        ("[logo]", None),
+    ]
 
 
-def card(lines):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    for text, y, size, color in lines:
-        d.text((W / 2, y), text, font=F(size), fill=color, anchor="mm")
+def fnt(name, size):
+    return ImageFont.truetype(name, size)
+
+
+SHRUNK = []
+
+
+def text_card(main, small, idx):
+    """One centred line (accent runs in bold gold, bigger); shrinks instead of wrapping."""
+    parts = [(t, i % 2 == 1) for i, t in enumerate(re.split(r"\*\*(.+?)\*\*", main)) if t]
+    scale = 1.0
+    only_num = len(parts) == 1 and parts[0][1]
+    while True:
+        def font(acc):
+            return fnt(FONT_B, int((BASE * 2.6 if only_num else NUM) * scale)) if acc else fnt(FONT, int(BASE * scale))
+        img = Image.new("RGB", (W, H), (255, 255, 255)); d = ImageDraw.Draw(img)
+        width = sum(d.textlength(t, font=font(a)) for t, a in parts)
+        if width <= W - 120 or BASE * scale <= MINSIZE:
+            break
+        scale -= 0.02
+    if scale < 1.0:
+        SHRUNK.append((idx, round(BASE * scale)))
+    y = H / 2 - (30 if small else 0)
+    x = (W - width) / 2
+    for t, a in parts:
+        f = font(a)
+        d.text((x, y), t, font=f, fill=GOLD if a else INK, anchor="ls" if not only_num else "ls")
+        x += d.textlength(t, font=f)
+    if small:
+        sf, ss = fnt(FONT, SMALL), SMALL
+        while d.textlength(small, font=sf) > W - 120:
+            ss -= 2; sf = fnt(FONT, ss)
+        d.text((W / 2, y + 70), small, font=sf, fill=MUTED, anchor="mm")
     return np.array(img)[:, :, ::-1].copy()
 
 
-def rates_frame(grow):
-    """Bars grow to the rate; the thin line is the 95% interval, so overlap is visible."""
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    d.text((70, 62), "First findings: how often the choke finished", font=F(38), fill=INK, anchor="lm")
-    d.text((70, 108), "75 hand-labeled attempts from 43 UFC fights  ·  pre-registered study  ·  pilot", font=F(21), fill=DIM, anchor="lm")
-    x0, full, y = 450, 720, 158
-    for name, a_lab, sec, a_key, b_lab, b_key in ROWS:
-        d.text((70, y + 32), name, font=F(27), fill=INK, anchor="lm")
-        for j, (lab, key, col) in enumerate(((a_lab, a_key, ORANGE), (b_lab, b_key, BLUE))):
-            n, pct, lo, hi = rate(sec, key)
-            yy = y + 16 + j * 34
-            d.text((x0 - 14, yy), lab, font=F(19), fill=DIM, anchor="rm")
-            d.rectangle((x0, yy - 11, x0 + full * pct / 100 * grow, yy + 11), fill=col)
-            if grow == 1:
-                d.line((x0 + full * lo / 100, yy, x0 + full * hi / 100, yy), fill=INK, width=2)
-                for v in (lo, hi):
-                    d.line((x0 + full * v / 100, yy - 6, x0 + full * v / 100, yy + 6), fill=INK, width=2)
-                d.text((x0 + full + 12, yy), f"{pct}%", font=F(22), fill=INK, anchor="lm")
-        y += 100
-    d.text((70, 618), "Directions, not proof.", font=F(29), fill=GOLD, anchor="lm")
-    d.text((70, 658), "White lines are 95% ranges and they overlap. The confirmatory test runs at 150 attempts.", font=F(23), fill=INK, anchor="lm")
-    return np.array(img)[:, :, ::-1].copy()
+def logo_card():
+    lg = Image.open(ROOT / "tools/mvp/assets/rncv_wordmark.png").convert("RGBA")
+    w = 760
+    lg = lg.resize((w, int(lg.height * w / lg.width)), Image.LANCZOS)
+    img = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    img.paste(lg, ((W - w) // 2, (H - lg.height) // 2), lg)
+    return np.array(img.convert("RGB"))[:, :, ::-1].copy()
+
+
+def to_white(frame, k):
+    return (frame.astype(np.float32) * k + 255.0 * (1 - k)).astype(np.uint8)
 
 
 def caption(frame, text):
-    """Band across the bottom of the replay pane; the side panel stays clear."""
+    """Band at the bottom of the replay pane only; the side panel stays clear."""
     pane = int(W * 1180 / 1600)
-    img = Image.fromarray(frame[:, :, ::-1])
-    d = ImageDraw.Draw(img, "RGBA")
-    font, size = F(25), 25
+    img = Image.fromarray(frame[:, :, ::-1]); d = ImageDraw.Draw(img, "RGBA")
+    size = 30; font = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", size)
     while font.getlength(text) > pane - 50:
-        size -= 1
-        font = F(size)
+        size -= 1; font = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", size)
     d.rectangle((0, H - 96, pane - 2, H - 50), fill=(13, 16, 22, 215))
-    d.text((pane / 2, H - 73), text, font=font, fill=INK, anchor="mm")
+    d.text((pane / 2, H - 73), text, font=font, fill=(235, 238, 242), anchor="mm")
     return np.array(img)[:, :, ::-1].copy()
 
 
-def faded(frame, i, n):
-    k = min(1.0, (i + 1) / (FADE * FPS), (n - i) / (FADE * FPS))
-    return (frame.astype(np.float32) * k + np.array(BG[::-1], np.float32) * (1 - k)).astype(np.uint8)
+def rel_at(i):
+    """Attempt-relative second shown at output frame i of the replay, and the total frame count."""
+    t = 0.0
+    for a, b, s in SPEED_MAP:
+        seg = (b - a) / s * FPS
+        if i < t + seg:
+            return a + (i - t) * s / FPS
+        t += seg
+    return None
 
 
 def main():
-    title = card([("Commentators say a choke is “in deep”.", H / 2 - 44, 50, INK),
-                  ("This project measures it.", H / 2 + 28, 50, ORANGE),
-                  ("Rear-naked chokes in the UFC" + ("" if FOOTAGE else "  ·  shown here as derived data, no broadcast footage"), H - 90, 22, DIM)])
-    computer = card([("Can a computer see it?", H / 2 - 110, 50, INK),
-                     ("Not yet.", H / 2 - 40, 50, ORANGE),
-                     ("It finds back control on full broadcasts,", H / 2 + 40, 30, INK),
-                     ("but it can't see the choke start or read the grip.", H / 2 + 84, 30, INK),
-                     ("Tested on fights it never trained on  ·  more labeled fights needed", H - 90, 22, DIM)])
-    end = card([("RNCV", H / 2 - 64, 76, ORANGE),
-                ("What finishes a UFC choke, and can a computer see it?", H / 2 + 8, 32, INK),
-                ("Pilot: hand labels, pre-registered tests and honest computer-vision results", H / 2 + 56, 24, DIM)])
+    texts = cards_text()
+    if TRIAL:
+        texts = texts[:5]
     enc = subprocess.Popen([FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT)],
+                            "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT)],
                            stdin=subprocess.PIPE)
-    n = int(TITLE_S * FPS)
-    for i in range(n):
-        enc.stdin.write(faded(title, i, n).tobytes())
+    if STILLS:
+        STILLS.mkdir(parents=True, exist_ok=True)
+    total, lengths, written = 0, [], 0
 
-    cap = cv2.VideoCapture(str(SRC))
-    src_fps = cap.get(cv2.CAP_PROP_FPS)
-    n, last = int((T_OUT - T_IN) / SPEED * FPS), int(T_IN * src_fps) - 1
-    cap.set(cv2.CAP_PROP_POS_FRAMES, last + 1)
-    frame = None
-    for i in range(n):
-        t = T_IN + i * SPEED / FPS
-        want = int(t * src_fps)
-        while last < want:
-            ok, f = cap.read()
-            assert ok, f"replay ended at {t:.1f} s"
-            last += 1
-            frame = f
-        out = cv2.resize(frame, (W, H), interpolation=cv2.INTER_AREA)
-        text = next((c for a, b, c in CAPTIONS if a <= t < b), None)
-        enc.stdin.write(faded(caption(out, text) if text else out, i, n).tobytes())
+    def emit(fr):
+        nonlocal written
+        enc.stdin.write(fr.tobytes()); written += 1
 
-    n = int(RATES_S * FPS)
-    done = rates_frame(1)
-    for i in range(n):
-        g = min(1.0, i / (0.9 * FPS))
-        enc.stdin.write(faded(done if g == 1 else rates_frame(1 - (1 - g) ** 3), i, n).tobytes())
-    n = int(COMPUTER_S * FPS)
-    for i in range(n):
-        enc.stdin.write(faded(computer, i, n).tobytes())
-    n = int(END_S * FPS)
-    for i in range(n):
-        enc.stdin.write(faded(end, i, n).tobytes())
-    enc.stdin.close()
-    enc.wait()
-    print("wrote", OUT, f"{OUT.stat().st_size / 1e6:.1f} MB")
+    for idx, (main_t, small) in enumerate(texts, 1):
+        if main_t == "[replay]":
+            cap = cv2.VideoCapture(str(SRC)); sfps = cap.get(cv2.CAP_PROP_FPS)
+            last = int((CLIP_START - CLIP_START + 8.0 + SPEED_MAP[0][0]) * sfps) - 1
+            cap.set(cv2.CAP_PROP_POS_FRAMES, last + 1)
+            n = sum(int((b - a) / s * FPS) for a, b, s in SPEED_MAP)
+            shown = {}
+            frame = None
+            for i in range(n):
+                rel = rel_at(i)
+                want = int((8.0 + rel) * sfps)
+                while last < want:
+                    ok, f = cap.read(); assert ok, f"replay ended at rel {rel:.1f}"
+                    last += 1; frame = f
+                out = cv2.resize(frame, (W, H), interpolation=cv2.INTER_AREA)
+                cap_t = next((c for a, b, c in CAPTIONS if a <= rel < b), None)
+                if cap_t:
+                    out = caption(out, cap_t)
+                    shown[cap_t] = shown.get(cap_t, 0) + 1
+                    if STILLS and cap_t not in [k for k in shown if k == "_saved"]:
+                        pass
+                k = min(1.0, (i + 1) / (FADE * FPS), (n - i) / (FADE * FPS))
+                if STILLS:
+                    for ci, (a, b, c) in enumerate(CAPTIONS, 1):
+                        if abs(rel - (a + b) / 2) < 0.5 / FPS * (2 if rel > 16 else 1) and not (STILLS / f"06_caption{ci}.png").exists():
+                            cv2.imwrite(str(STILLS / f"06_caption{ci}.png"), out)
+                emit(to_white(out, k))
+            lengths.append((idx, n / FPS)); total += n
+            print("caption real-time seconds:", {c[:34]: round(v / FPS, 2) for c, v in shown.items()})
+            continue
+        base = logo_card() if main_t == "[logo]" else text_card(main_t, small, idx)
+        chars = len(re.sub(r"\*\*", "", main_t)) + (len(small) if small else 0)
+        dur = 2.5 if main_t == "[logo]" else min(3.5, max(1.8, 1.0 + 0.04 * chars))
+        n = int(round(dur * FPS))
+        for i in range(n):
+            k = min(1.0, (i + 1) / (FADE * FPS), (n - i) / (FADE * FPS))
+            fr = to_white(base, k)
+            if STILLS and i == n // 2:
+                cv2.imwrite(str(STILLS / f"{idx:02d}.png"), fr)
+            emit(fr)
+        lengths.append((idx, dur))
+    enc.stdin.close(); enc.wait()
+    print("wrote", OUT, f"{OUT.stat().st_size / 1e6:.2f} MB, {written / FPS:.1f} s")
+    print("card seconds:", [(i, round(d, 2)) for i, d in lengths])
+    print("shrunk (card, px):", SHRUNK)
 
 
 if __name__ == "__main__":

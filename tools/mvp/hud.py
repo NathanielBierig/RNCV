@@ -32,6 +32,7 @@ def chips_for(st, mult):
     """(text, colour) for the visible factors, coloured by the current model's odds multipliers."""
     g = lambda k, d=1.0: mult.get(k, d)
     out = []
+    flat = lambda k: k in mult and 0.98 <= mult[k] <= 1.02        # locked at no effect (v0.8b): not shown
     arm = st.get("choke_arm_position")
     if arm == "under_chin":
         out.append(("ARM UNDER THE CHIN", tier(g("arm_under", 4.0))))
@@ -43,9 +44,9 @@ def chips_for(st, mult):
     elif lock in ("palm_to_palm", "gable", "wrist_pull"):
         out.append((lock.replace("_", " ").upper() + " LOCK", tier(g("grip_other", 2.0))))
     c = st.get("control", "")
-    if c == "body_triangle":
+    if c == "body_triangle" and not flat("legs_bt"):
         out.append(("BODY TRIANGLE", tier(g("legs_bt", 1.1))))
-    elif c == "two_hooks":
+    elif c == "two_hooks" and not flat("legs_hooks"):
         out.append(("BOTH HOOKS IN", tier(g("legs_hooks", 1.0))))
     if st.get("opponent_flattened") == "True":
         out.append(("FLATTENED OUT", tier(g("flattened", 3.0))))
@@ -53,7 +54,7 @@ def chips_for(st, mult):
         out.append(("CHOKING HAND HIDDEN", tier(g("hand_tucked", 1.6))))
     if st.get("defender_two_on_one") == "True":
         out.append(("2-ON-1 HAND FIGHT", tier(g("two_on_one", 0.5))))
-    if st.get("chin_tucked") == "True":
+    if st.get("chin_tucked") == "True" and not flat("chin_tucked"):
         out.append(("CHIN TUCKED", tier(g("chin_tucked", 0.85))))
     return out
 

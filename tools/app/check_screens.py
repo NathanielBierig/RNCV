@@ -31,6 +31,7 @@ sys.path[:0] = [str(ROOT / "research/model"), str(ROOT / "tools/mvp")]
 import model_v07 as m7  # noqa: E402
 import run_v07_coach as rc  # noqa: E402
 import state_model as sm  # noqa: E402
+import v08b_labels  # noqa: E402
 
 TOL = 1e-4          # explorer constants are rounded to 5 decimals; 1e-4 = 0.01 percentage points
 KEYS = ("choke_arm_position", "rnc_style", "control", "defender_two_on_one", "choking_hand_tucked",
@@ -58,6 +59,7 @@ def state_at(row, t_rel):
 def fit():
     """The model as tools/mvp/demo.py --model v08 and tools/app/export_model.py set it up."""
     rc.setup(lean=True); sm.USE_FATIGUE = False
+    sm.load = v08b_labels.load                 # the 116-attempt v0.8b snapshot the app, explorer and replay use
     rows = sm.load()
     m7.D0.update(m7.round_d0(rows))
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
@@ -212,7 +214,7 @@ def main():
     cs = cases(rows)
     res = js(cs)
     d_exp = max(abs(a - b) for a, b in zip(res["beta"], beta))
-    print(f"Model numbers vs today's Python fit ({len(rows)} attempts): app max diff {d_app:.1e}, explorer {d_exp:.1e}")
+    print(f"Model numbers vs the v0.8b Python fit ({len(rows)} attempts): app max diff {d_app:.1e}, explorer {d_exp:.1e}")
     if d_app > 1e-9 or d_exp > 1e-5:
         bad.append("an exported model is out of date: run tools/app/export_model.py and refresh the explorer")
     import inspect
