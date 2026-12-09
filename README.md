@@ -1,10 +1,36 @@
 # RNCV: what finishes a UFC rear-naked choke, and can a computer see it?
 
-**Commentators say a choke is "in deep". This project measures it.** RNCV (RNC + computer vision) has two parts: a pre-registered study of hand-labeled UFC rear-naked choke attempts (pilot report: 75 attempts, 43 fights), and an honest test of how much of that a computer can read from broadcast video on its own. No UFC footage is published: only labels, numbers and code.
+### 🥋 [Open the Finish Explorer →](https://nathanielbierig.github.io/RNCV/explorer/)
+
+No footage, no install: it runs in your browser.
+
+RNCV (RNC + CV) measures what makes a rear-naked choke finish in the UFC, from hand-labeled fights, and tests how much of that a computer can read from broadcast video on its own.
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
-*Oliveira vs Gamrot, drawn only from derived data. The detector (trained without this fight) flags the back attack; the finish chance and HP come from hand-labeled positions, not from vision. These replays were made before a hand-set display rule was added (it has since been removed), so they show the model's own finish chance, from an earlier fit of the model.* **[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)** · **[Try the model in your browser](https://nathanielbierig.github.io/RNCV/explorer/)**
+*Oliveira vs Gamrot, round 2, drawn only from pose keypoints, no broadcast pixels. The back-attack detector was trained without this fight. The finish chance comes from finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), also fit without this fight, reading hand labels, not video: 55% with the arm under the chin, 83% once the figure-four locks and the hand hides. HP is an estimate: it runs out before the tap, so it holds at 5 until the finish.*
+
+**[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)**
+
+## What it's for
+
+- **The study.** Commentators say a choke is "in deep". RNCV puts numbers on that. Each UFC choke attempt is hand-labeled (where the arm sits, the grip, the legs, the defender's hand fight) and checked against whether it finished. The analysis plan was frozen before the main data came in (a *pre-registration*), and the main test runs once, at about 150 attempts ([amendment A10](research/rnc_science/PREREG.md#a10-2026-12-09-confirmatory-sample-back-to-about-150-labeled-attempts)).
+- **Can a computer see it?** The same details are read from broadcast video with *pose estimation* (finding each fighter's joints) and image models. Every piece is scored on fights it never saw.
+
+No UFC footage is published: only labels, numbers and code.
+
+## Features
+
+- **Finish Explorer** — set the arm, grip, legs and hand fight, and watch the finish chance and the defender's HP (an estimate of blood flow left to the brain) from finish model v0.8b. [Open it](https://nathanielbierig.github.io/RNCV/explorer/).
+- **Detector app** — a local app: drop in a clip you have and replay it with the back-attack detector's readouts ([how](tools/app/README.md)).
+- **Labeler** — the browser tool used for every label: blind coding at a 2-s mark, a log of position changes, keyboard only ([tools/labeler/](tools/labeler/)).
+- **Pilot report** — the first 75 attempts from 43 fights, written up ([read](docs/paper/PILOT_REPORT.md), [PDF](docs/paper/RNCV_pilot_report.pdf)).
+- **Pre-registration and code book** — the frozen plan with its dated amendments ([PREREG](research/rnc_science/PREREG.md)), and what every label means ([FACTORS](research/rnc_science/FACTORS.md)).
+
+## Quick start
+
+- **No footage?** Open the [Finish Explorer](https://nathanielbierig.github.io/RNCV/explorer/). Nothing to install.
+- **Have a clip?** Run `python -I tools/app/serve.py` and drop it in. The trained detector is in the repo; the fighter-finding pose model comes from the [pose-v1 release](https://github.com/NathanielBierig/RNCV/releases/tag/pose-v1) ([steps](tools/app/README.md#run-it-on-your-own-clip)). It was trained on UFC broadcasts only and is **untested on other footage** (gym, phone or other promotions).
 
 ## In 30 seconds
 
@@ -12,14 +38,14 @@
 - **Most promising lead, not a finding:** each step up the grip ladder multiplied the odds by about ×2.1 (1.2–3.9) across all attempts, but only ×1.5 (0.7–3.4) using each round's first attempt, because attempts in one round aren't independent: earlier ones in a finish round always failed, and grips usually improved by the last one. It was named after seeing the data, so it's now a fourth hypothesis tested only on new attempts.
 - **The surprise:** strong leg control didn't help any single attempt finish.
 - **Timing:** finished chokes took a median 9.6 s from the start of the attempt to the tap. Failed ones lasted just as long, so time alone tells you nothing. A published study measured 9.0 s from a locked choke to unconsciousness: a different clock, so this is a rough match, not a validation.
-- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. It reads one detail, arm under the chin or over the jaw, weakly and only when told where the attempt starts. Current numbers by stage: [CV results](reports/CV_RESULTS.md).
-- **The honest part:** it's a pilot. The sample is small and tilted toward finishes. The confirmatory test runs once, at ~150 attempts (or on what's labeled if footage runs out), when labeling closes ([amendment A10](research/rnc_science/PREREG.md#a10-2026-12-09-confirmatory-sample-back-to-about-150-labeled-attempts)).
+- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. A "choke on" light passed its test on new fights, but on only 6 attempts, and it lights during plain back control about as often as during a real choke ([details](reports/back_control_stretches.md)). The readers for arm position and a flattened defender did not pass theirs. Current numbers: [CV results](reports/CV_RESULTS.md).
+- **The honest part:** it's a pilot. The sample is small and tilted toward finishes. The confirmatory test runs once, at about 150 attempts (or on what's labeled if footage runs out), when labeling closes.
 
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
-| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4); a "choke on" light from neck crops that passed its clean new-fight test (few attempts; shown in the demo, not used in the odds) |
-| 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
+| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops on known attempts (ROC-AUC 0.72, agreement κ 0.37, bar 0.4); a "choke on" light from neck crops that passed its clean new-fight test on 6 attempts (5 over the jaw) but also lights during plain back control (shown in the demo, not used in the odds) |
+| 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position and flattened-defender readers on new fights (neither passed); odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
 
@@ -36,13 +62,13 @@ All model numbers are on fights left out of training.
 
 ### The science so far
 
-<img src="docs/media/effects.png" width="620" alt="Odds multipliers per choke factor in model v0.8">
+<img src="docs/media/effects_v08b.png" width="620" alt="Odds multipliers per choke factor in finish model v0.8b">
 
-Odds multipliers in model v0.8, which blends expert estimates with the labels. The expert estimates were given after about 40–60 attempts had been labeled, so they aren't fully independent of the data. With the labels alone, every single-factor effect still has a range that includes "no effect". These results come from about 25 exploratory looks at 75 attempts, so some patterns will be chance. Full write-up: [pilot report](docs/paper/PILOT_REPORT.md) · [pre-registration](research/rnc_science/PREREG.md) · [code book](research/rnc_science/FACTORS.md) · [model spec](docs/MODEL_SPEC.md).
+Odds multipliers in finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), which blends expert estimates with the labels: ×2 means the odds of a finish double. The expert estimates were given after about 40–60 attempts had been labeled, so they aren't fully independent of the data. With the labels alone, every single-factor effect still has a range that includes "no effect". These results come from about 25 exploratory looks at 75 attempts, so some patterns will be chance. Full write-up: [pilot report](docs/paper/PILOT_REPORT.md) · [pre-registration](research/rnc_science/PREREG.md) · [code book](research/rnc_science/FACTORS.md) · [model spec](docs/MODEL_SPEC.md).
 
-<img src="docs/media/calibration.png" width="380" align="right" alt="Calibration of the finish chance on held-out fights">
+<img src="docs/media/calibration_v08b.png" width="440" align="right" alt="Calibration of finish model v0.8b on held-out fights">
 
-On fights it never saw, positions the model rated ~80% finished ~80% of the time. Lower down its numbers run too extreme (calibration slope 0.55, where 1.0 is perfect); a correction fixes the bins but not overall accuracy, so the raw numbers are kept and disclosed.
+On fights it never saw, attempts the model rated about 80% finished about 80% of the time. Its lowest numbers run too low: when it said about 20%, about a third finished. Scores: [model spec](docs/MODEL_SPEC.md).
 
 <br clear="right">
 
@@ -54,7 +80,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 
 <img src="docs/media/pantoja_asakura_panel.gif" width="315" align="right" alt="Readout panel replaying Pantoja vs Asakura">
 
-**Example:** Pantoja vs Asakura, round 2, scored by models that never saw this fight. The finish chance sits near 26% while the arm is over the jaw, then jumps to ~89% when the figure-four locks under the chin. The boxes show what decides it (gold = very helpful, purple = helpful, blue = small, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet. The panel comes from an earlier fit of the model and has no display rule.
+**Example:** Pantoja vs Asakura, round 2, scored by finish model v0.8b fit without this fight. The finish chance sits near 23% while the arm is over the jaw, jumps to 90% when the figure-four locks under the chin, and dips to 88% when Asakura fights the hand again (in a locked choke that counts for half). The boxes show what decides it (gold = very helpful, purple = helpful, red = against). The readouts come from hand labels in replay; the computer can't read these positions yet.
 
 <br clear="right">
 
