@@ -1,4 +1,4 @@
-# Computer vision: results by stage (2026-12-02, detail readers added 2026-12-07)
+# Computer vision: results by stage (2026-12-02, detail readers added 2026-12-07, clean new-fight test 2026-12-08)
 
 | Stage | Score | 95% range | Compare with | Start time |
 |---|---|---|---|---|
@@ -32,9 +32,32 @@
 
 Sources: `reports/arm_reader.md`, `reports/arm_pipeline.md`, `reports/auto_demo.md`, `reports/clip_details_try.md`,
 `research/attempt_clf/detector_v2.py`. The arm-reader setup was chosen after a first result on these attempts; the clean
-test is still to come (`phase3_labels/NEW_TEST_FIGHTS.md`). One person's labels, finish-enriched sample.
+new-fight test is below (`phase3_labels/NEW_TEST_FIGHTS.md`). One person's labels, finish-enriched sample.
 
 Setup and training fights frozen in commit `31b0e2b`, before the new-fight labels.
+
+## Clean new-fight test (scored once, 2026-12-08, [report](newfight_test.md))
+Frozen models, bars fixed before any score was seen, 3 new fights the models never saw, 6 RNC attempts (5 over the
+jaw, 1 under the chin), 59 minutes of footage. **Very few attempts:** one call more or less changes a score a lot.
+
+| Part (frozen version) | Score | 95% range | Bar | Result |
+|---|---|---|---|---|
+| Choke-on light (2026-12-08): attempts caught | 6 of 6 (100%) | not computed | ≥ 50% | passed |
+| Choke-on light: false positives per minute | 0.73 | not computed | ≤ 1.0 | passed |
+| Choke-on light: per second (ROC-AUC) | 0.96 | 0.94 to 0.96 | none | |
+| Arm position reader (2026-12-02), kappa | −0.29 | not computed | ≥ 0.40 | not passed |
+| Arm position reader, ROC-AUC | 0.00 | 0.00 to 0.00 | none | the single under-chin attempt scored lowest |
+| Opponent-flattened reader (2026-12-08), kappa | 0.33 | not computed | ≥ 0.40 | not passed |
+| Opponent-flattened reader, ROC-AUC | 0.67 | 0.00 to 1.00 | none | |
+
+- The light's counting (a run of 2 lit grid seconds, i.e. a 1-s span) differs from the detector's 2-s span, so its
+  numbers are not comparable with the detector rows above.
+- Flattened reader: the whole frame scored the same ROC-AUC (0.67), so it may read the camera shot.
+- Arm position reader: its new-fight scores sat at 0.31–0.54, near the 0.5 cut-off. Many real attempts sit between
+  under the chin and over the jaw, so mid-range scores are not necessarily wrong (owner, 2026-12-09). With 1 under-chin
+  attempt the test can't tell bad luck from a real weakness.
+- Dated retrains with these 6 attempts added (2026-12-09) are research only; only the frozen versions have this clean
+  score ([retrain](retrain_2026_12_09.md), decision 2026-12-09).
 
 ## Owner's viewing notes (2026-12-02, one scored video, `tools/mvp/score_demo.py`)
 - Looks good; better than expected. It is OK at back attacks.
