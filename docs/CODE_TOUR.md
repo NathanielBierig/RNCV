@@ -38,7 +38,7 @@ Use the venv that has `open_clip`, OpenCV, onnxruntime and scikit-learn. All fro
 [PREREG.md](../research/rnc_science/PREREG.md) (the plan), [FACTORS.md](../research/rnc_science/FACTORS.md) (code book),
 [prereg_analysis.py](../research/rnc_science/prereg_analysis.py) (the study's main test, written in advance: it checks the
 arm, legs and two-on-one hypotheses once, after labeling closes; until then it only runs on made-up practice data), and
-the finish model: [state_model.py](../research/model/state_model.py) holds the shared math. The current version (v0.8) is
+the finish model: [state_model.py](../research/model/state_model.py) holds the shared math. The current version (v0.8b) is
 set up by `setup()` in [run_v07_coach.py](../research/model/run_v07_coach.py), and
 [export_model.py](../tools/app/export_model.py) writes it to `model.json` for the app and the explorer.
 

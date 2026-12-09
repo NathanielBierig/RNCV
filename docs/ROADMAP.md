@@ -1,4 +1,4 @@
-# RNCV roadmap (updated 2026-12-07; dated notes keep their dates)
+# RNCV roadmap (updated 2026-12-09; dated notes keep their dates)
 
 All times are estimates. "Sitting" = about 20–30 min of labeling.
 
@@ -8,9 +8,9 @@ All times are estimates. "Sitting" = about 20–30 min of labeling.
 |---|---|---|---|
 | ✅ M0 Foundations | Plan, PREREG + amendments A1–A4, labeler, QA, queues, overlay renderer | done | — |
 | 🟡 **M1 Back-attack detector usable** | 58 fights | spots back attacks well above chance, but not the second a choke starts; many flags fall outside labeled attempts (some are unlabeled back control). [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) | clean up false positives |
-| 🟡 M2 First factor detector | arm position, neck crops, 84 attempts | arm position reader is weak (below the agreement bar); other details near chance. [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) | one clean test on new fights |
-| 🟡 M3 Science v1 | **119 attempt rows** (2026-12-02); target ~120 ([PREREG amendment A9](../research/rnc_science/PREREG.md#a9-2026-12-07-confirmatory-sample-lowered-from-about-150-to-about-120-labeled-attempts)); second rater not yet | pilot report + exploratory findings done; confirmatory test runs once when labeling closes | footage supply is the bottleneck |
-| 🟢 M4 Finish-probability model | model v0.8 (expert priors + labels); [scores: the "Current model" box at the top of MODEL_SPEC](MODEL_SPEC.md) | done for the pilot; improves with labels | — |
+| 🟡 M2 First factor detector | arm position, neck crops, 84 attempts | arm position reader is weak (below the agreement bar); other details near chance. [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) | clean new-fight test done 2026-12-08: not passed yet, with too few under-chin attempts to settle it ([results](../reports/CV_RESULTS.md#clean-new-fight-test-scored-once-2026-12-08-report)); the arm reader stays in use (owner, 2026-12-09) |
+| 🟡 M3 Science v1 | **119 attempt rows** (2026-12-02); target ~150 ([PREREG amendment A10](../research/rnc_science/PREREG.md#a10-2026-12-09-confirmatory-sample-back-to-about-150-labeled-attempts)); second rater not yet | pilot report + exploratory findings done; confirmatory test runs once when labeling closes | footage supply is the bottleneck |
+| 🟢 M4 Finish-probability model | model v0.8b (expert priors + labels); [scores: the "Current model" box at the top of MODEL_SPEC](MODEL_SPEC.md) | done for the pilot; improves with labels | — |
 | 🟢 **MVP 0.3** | side-tab overlay, locked reticle, skeleton flashes, HP with seconds of air, local test app | done; polish for the pilot release | — |
 | ⏸️ Parked | Precise skeletons (pose merges tangled fighters; 4/48 correct). Revisit with a different kind of pose model later | — | — |
 
@@ -20,8 +20,9 @@ Where each step stands, on fights left out of training:
 | Step | Status | Evidence |
 |---|---|---|
 | Find the back attack | 🟡 broad | well above chance; [scores: first table in CV_RESULTS](../reports/CV_RESULTS.md#computer-vision-results-by-stage-2026-12-02) |
+| Show when a choke is on (choke-on light) | 🟢 passed its clean new-fight test (few attempts) | a demo indicator, not part of the odds (owner, 2026-12-09); [results](../reports/CV_RESULTS.md#clean-new-fight-test-scored-once-2026-12-08-report) |
 | Place the start second | 🔴 | correct start ~9% |
-| Read arm, grip, legs, hand fight | 🟡 arm weak, rest near chance | arm ROC-AUC 0.72, κ 0.37, [CV_RESULTS.md](../reports/CV_RESULTS.md) |
+| Read arm, grip, legs, hand fight | 🟡 arm weak, rest near chance | arm: above chance when cross-validated; clean new-fight test not passed yet, too few attempts to settle it ([CV_RESULTS.md](../reports/CV_RESULTS.md#clean-new-fight-test-scored-once-2026-12-08-report)) |
 | Odds from pixels alone | 🔴 no gain | Brier 0.256 vs 0.257 for guessing the average, even with labeled start times, [auto_odds.md](../reports/auto_odds.md) |
 | Odds from public stats alone | 🔴 no gain end to end | Brier 0.248 vs 0.256 with the true attacker, but 0.258 vs 0.259 in the [full pipeline](../reports/auto_demo.md) |
 | Pick the attacker | 🟢 works | 96% from control time in the round |

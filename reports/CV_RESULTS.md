@@ -18,7 +18,7 @@
 - The arm position reader ranks attempts above chance when told where the attempt starts.
 - The opponent-flattened reader does about as well (same recipe, untuned, one of three tries). Caveat: on the same 88
   attempts the whole frame scores nearly as well as the fighter crop (0.78 vs 0.81), so it may partly read the camera
-  shot rather than the posture. Its training fights are frozen for a clean new-fight test (GitHub issue 21).
+  shot rather than the posture. On the clean new-fight test below it came close to the agreement bar but did not pass it.
 
 ## What doesn't
 - The detector flags 41% of footage (7% is inside an attempt); only 32% of its detections touch an attempt; 0.58 false

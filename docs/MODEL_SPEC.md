@@ -14,6 +14,7 @@ Draft v0.7, 2026-10-26, model-expert session. **v0.7 (§4f):** your structural r
 >   - Deep lock at 25%, 50% and 100%: no clear winner, so 50% stays.
 > - **Defender HP** (called CONSCIOUSNESS below): physiology constants (9 s from lock to out), not fitted. It's an estimate, and it can run out before a fighter does.
 > - **HP floor:** decided 2026-12-03 that HP stops at 5 until a finish, as a display rule only. Built in the replay, browser app and explorer (issue #5); `tools/app/check_screens.py` checks it.
+> - **Not in the finish chance:** the choke-on light (a demo indicator only, owner 2026-12-09).
 > - **Older versions:** v0.8 (73 attempts: Brier 0.244 at 2 s vs 0.256), v0.7c and v0.6 stay in the version log below (v0.2 → v0.8b).
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
