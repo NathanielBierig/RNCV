@@ -18,7 +18,7 @@
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
-| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4) |
+| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops (ROC-AUC 0.72, agreement κ 0.37, bar 0.4); a "choke on" light from neck crops that passed its clean new-fight test (few attempts; shown in the demo, not used in the odds) |
 | 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position reader on a fully automatic run; odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
