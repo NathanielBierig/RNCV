@@ -123,3 +123,14 @@ Out-of-fight Brier per second (792 seconds, 55 fights, each predicted by a model
 | log seconds since start | 0.97 [0.59, 1.56] | 1.13 [0.57, 2.20] |
 
 Out-of-fight Brier per second (685 seconds, 46 fights, each predicted by a model that never saw it; lower is better): every second **0.0604**, 2-s state **0.0606**, constant rate 0.0590. Every second minus 2-s: -0.0002 (95% range -0.0026 to +0.0026).
+
+## Exploratory: figure-four vs other two-hand grips (2026-12-09, owner question, after all results above)
+
+Asked after the H4 result. **Exploratory only:** these attempts were already seen. The clean test is H6 in PREREG amendment A12, on new fights only, and it was written before these numbers were computed. Model: `success ~ figure_four + arm under the chin`, Firth with 95% profile CI. Exclusions are as in H4: one-arm chokes and unclear grip or arm are left out. Palm-to-palm, gable and wrist pull form one "other two-hand" group (gable never occurs).
+
+| Attempts | Figure-four finished | Other two-hand finished | Figure-four OR [95% CI] | Arm under the chin OR [95% CI] |
+|---|---|---|---|---|
+| All labeled (n = 76) | 36/52 | 9/24 | 3.39 [1.22, 9.92] | 3.85 [1.41, 11.17] |
+| Saved after 2026-11-01 (n = 35) | 13/19 | 5/16 | 3.77 [0.93, 16.99] | 3.77 [0.93, 16.99] |
+
+The two identical intervals on the second line are a coincidence of a symmetric table, checked by cross-tab: swapping grip and arm gives the same counts.
