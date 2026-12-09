@@ -119,3 +119,10 @@ Among UFC RNC attempts, which technical states at a fixed early moment are assoc
 - **Unchanged:** H1, H2, H3 and H4 (A7), their codings, the primary model, the sensitivity and secondary analyses (§7), and the §8 decision rules. H4 still counts only attempts saved after 2026-11-01.
 - **Why:** more footage looks reachable than A9 assumed, and A9's own simulation shows low power at about 120 (27% chance that H1 comes out *supported* if the labels-only effect is the true one).
 - **Timing and blindness:** made at 127 labeled rows, before any confirmatory or hypothesis-outcome analysis of H1–H4 was run or opened, and without consulting current effect estimates for H1–H4. No hypothesis, coding, model or decision rule changes.
+
+### A11 (2026-12-09): reliability check dropped
+- **Change:** the reliability check in §7, as reduced by A8 (the main coder re-codes 20–30 attempts blind to the first labels, and a second person codes about 15 of the same attempts), is **dropped**. Neither part is run. Every factor is coded by one person.
+- **Consequence, stated in the write-up:** the κ < 0.4 rule (§7) can't be applied, so no factor can be reported as "not reliably codable from broadcast". All results rest on a single coder whose consistency is unmeasured. Agreement scores between the computer's readers and the hand labels compare a model with this one coder; they are not inter-rater reliability.
+- **Why:** owner decision (confirmed 2026-12-09). A solo project not aimed at journal publication, with no second rater available, and the check would take a lot of labeling time.
+- **Unchanged:** H1, H2, H3 and H4 (A7), their codings, the primary model, the sensitivity and secondary analyses (§7, apart from the reliability check), the §8 decision rules and the A10 target.
+- **Timing and blindness:** made at 127 labeled rows, before any confirmatory or hypothesis-outcome analysis of H1–H4 was run or opened, and without consulting current effect estimates for H1–H4. No hypothesis, coding, model or decision rule changes.
