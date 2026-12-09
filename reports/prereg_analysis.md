@@ -143,3 +143,15 @@ Fights first labeled on 2026-12-09: 15 (31 labeled rows).
 - **H6 (figure-four vs other two-hand grips):** n = 12: figure-four finished 7/8, other two-hand 1/4. Figure-four OR 3.89 [0.26, 87.97]; arm OR 6.60 [0.25, 1118.93].
 
 These attempts were part of the data that suggested H5 and H6, so this is a subset check, not a clean test, and gets no §8 verdict. A12 itself can't run: labeling is closed.
+
+## Exploratory: one-arm chokes at the landmark that later switched grip (2026-12-09, owner question)
+
+Asked after the H4 result. **Descriptive counts only, on attempts already seen; no model and no §8 verdict.** All labeled RNC attempts whose grip at the 2-s landmark was one arm (rows tagged `excluded_` left out; bell counts as no finish; no other exclusion, so this is wider than the H4 sample). "Switched" means a two-hand grip (figure-four, palm-to-palm, gable or wrist pull) appears later in the logged grip sequence. Script: `research/rnc_science/one_arm_switch.py`.
+
+| One arm at the landmark | Attempts | Finished |
+|---|---|---|
+| Later switched to a two-hand grip | 21 | 7 |
+| Stayed one arm | 23 | 1 |
+| All | 44 | 8 |
+
+The H4 sample's 0/16 for one-arm chokes covers only the newer attempts, with H4's exclusions. Across all labeled attempts, one-arm starts that later got the second hand on finished more often than those that stayed one-armed.
