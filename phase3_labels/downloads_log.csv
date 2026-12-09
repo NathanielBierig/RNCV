@@ -1806,3 +1806,59 @@ date_run,findable_rank,fight_id,attacker,defender,result,video_id,channel,second
 2026-12-08,25,5086f9fb4fdc2f60,Bryan Battle,Gilbert Urbina,"no full video found (fan uploads checked; DG3b4zVAE2w is blocked: fake UFC channel, tennis thumbnail; others too short)",,,,,
 2026-12-08,34,f87a3fa07f0009c9,Anthony Hernandez,Roman Kopylov,downloaded (replacement for Battle-Urbina; chapter 3640-4285 s of an official career video),GeY7OocncT8,UFC,648,Don't Let This Fighter's Nickname FOOL You! (chapter: Hernandez vs Kopylov),q34_hernandez_kopylov.mp4
 2026-12-08,restore22,c03b6b6ce5d03276,Aljamain Sterling,Cory Sandhagen,download failed (#22 arm hold-out restore),-AHOvhBKGW4,,,,
+2026-12-09,owner,9a8964b148cb5923,Aljamain Sterling,Petr Yan,"downloaded (official UFC Eurasia upload, full fight, 720p; owner found the link)",I6WajDmm3yk,UFC Eurasia,1772,Aljamain Sterling vs Petr Yan 2 (Russian title),sterling_yan2.mp4
+2026-12-09,queue,1f0d4572e0facbea,Aljamain Sterling,TJ Dillashaw,"downloaded (official UFC Eurasia upload, full fight, 720p; scorebug checked)",n82e_lo9RRM,UFC Eurasia,785,Aljamain Sterling vs TJ Dillashaw (Russian title),sterling_dillashaw.mp4
+2026-12-09,queue,b7b867eb3c3cf163,Charles Oliveira,Tony Ferguson,"downloaded (fan upload, full broadcast, 720p; scorebug checked)",Ig1uEluqs2s,Leandro Martins,1383,Charles Oliveira vs Tony Fergunson - FULL FIGHT,oliveira_ferguson.mp4
+2026-12-09,queue,,Jailton Almeida,Derrick Lewis,"no full video found (YouTube search: highlights and breakdowns only)",,,,,
+2026-12-09,queue,f524e42c36028de0,Aljamain Sterling,Youssef Zalal,"no full video found (only a 12-min fan edit of a 25-min fight)",,,,,
+2026-12-09,queue,,Isaac Dulgarian,Brendon Marotte,"no full video found (interviews and previews only)",,,,,
+2026-12-09,queue,d66164d2c770da68,Movsar Evloev,Hakeem Dawodu,"downloaded (official UFC Russia upload, full fight, 720p; scorebug checked)",k7T8hDuU2zY,UFC Russia,1310,Movsar Evloev vs Hakeem Dawodu (Russian title),evloev_dawodu.mp4
+2026-12-09,queue,a160e94fdb66de17,Pat Sabatini,Joanderson Brito,"downloaded (fan upload, full broadcast, 720p; the fight clock in the scorebug is blurred)",B8muCqMQE7I,domdood,947,Pat Sabatini VS Joanderson Brito|FULL FIGHT,sabatini_brito.mp4
+2026-12-09,queue,348de8e364ecf041,Raoni Barcelos,Montel Jackson,"downloaded (chapter 3608-4544 s of an official UFC Brasil career video, 720p; scorebug checked)",EHj3hdgybd4,UFC Brasil,935,RAONI BARCELOS' FIVE-FIGHT WIN STREAK (chapter: Barcelos x Montel Jackson),barcelos_jackson.mp4
+2026-12-09,queue,69f67a4a690eb15d,Vitor Petrino,Marcin Prachnio,"downloaded (chapter 985-1868 s of an official UFC Brasil career video, 720p; scorebug checked)",zANsmmn6JSA,UFC Brasil,883,ALL VITOR PETRINO WINS (chapter: Petrino x Prachnio),petrino_prachnio.mp4
+2026-12-09,queue,50cae63d530ede7c,Chan Sung Jung,Dan Ige,"download failed (official ufcespanol upload wsZOGFQ2nrA: HTTP 403)",wsZOGFQ2nrA,ufcespanol,,,
+2026-12-09,22,ecec1b0dd64ca2ae,Caio Borralho,Michal Oleksiejczuk,"downloaded (chapter 4402-4939 s of an official UFC fight marathon, 720p; scorebug checked)",bYRh9cM33bU,UFC,537,,borralho_oleksiejczuk.mp4
+2026-12-09,37,4f672dd40867d8c6,Jack Della Maddalena,Randy Brown,"downloaded (chapter 2145-2382 s of an official UFC fight marathon, 720p; scorebug checked)",Redcot4iDe0,UFC,237,,dellamaddalena_brown.mp4
+2026-12-09,30,1158a27a1a04b971,King Green,Jeremy Stephens,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,GG4SXAr8044,,,,
+2026-12-09,32,69d63c057aebffaf,Reinier de Ridder,Kevin Holland,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,1fIVy9Aktas,,,,
+2026-12-09,38,4bf3010fdeea9d93,Dustin Poirier,Michael Chandler,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,nP1cAyBgpPg,,,,
+2026-12-09,41,987cdcbc809e210d,Khamzat Chimaev,Li Jingliang,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,6ZCmgd36OuY,,,,
+2026-12-09,42,32a8f38bd1d46e3e,Diego Ferreira,Anthony Pettis,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,ZGWqNjmalSk,,,,
+2026-12-09,43,d22c19fd92426567,Nikita Krylov,Ovince Saint Preux,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,ZzBYqpXIU9U,,,,
+2026-12-09,51,6102e7a6dcbc62f0,Michael Chiesa,Niko Price,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,jYQJnLGAn4k,,,,
+2026-12-09,56,4b75d3b7738cb278,Vitor Petrino,Austen Lane,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,9SsYVGte_kU,,,,
+2026-12-09,63,673a156925dfb31d,Manuel Torres,Chris Duncan,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,mOatqsqCM54,,,,
+2026-12-09,67,5098d052525da54f,Volkan Oezdemir,Bogdan Guskov,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,I7xSSjILdds,,,,
+2026-12-09,68,6adfe44b110c1510,JunYong Park,Albert Duraev,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,T1Je-TkXTtU,,,,
+2026-12-09,69,cd137988da724076,Benoit Saint Denis,Ismael Bonfim,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,gIcIvZXb-3I,,,,
+2026-12-09,74,8e02bdaac8ed50e5,Paddy Pimblett,Jordan Leavitt,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,b0hTuJdncKc,,,,
+2026-12-09,77,001441f70c293931,Paddy Pimblett,Kazula Vargas,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,lLOYWzGxD9s,,,,
+2026-12-09,r01,69b31593175f77ec,Mason Jones,Bolaji Oki,no usable video found (full fight; official + fan search),,,,,
+2026-12-09,r02,9f66d450af690df5,Austin Hubbard,MarQuel Mederos,no usable video found (full fight; official + fan search),,,,,
+2026-12-09,r03,450534f9fb9b13cd,Loopy Godinez,Loma Lookboonmee,skip: women's bout (A1),,,,,
+2026-12-09,r04,0f51869f98afa6c0,Deiveson Figueiredo,Brandon Moreno,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,mzJBc5wcxtc,,,,
+2026-12-09,r05,5868c154789648f0,Sodiq Yusuff,Andre Fili,no usable video found (full fight; official + fan search),,,,,
+2026-12-09,r06,241a0833e1c76804,Demian Maia,Ben Askren,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,ESNeuaZ-K0Q,,,,
+2026-12-09,r07,bed2710e06dabe6a,Luis Pena,Matt Frevola,no usable video found (full fight; official + fan search),,,,,
+2026-12-09,r08,413a4c217ee0193f,Ryan Spann,Rogerio Nogueira,download blocked (YouTube bot check; not bypassed). Candidate fan upload found,l9d1j5MSGmc,,,,
+2026-12-09,r09,880f2bb0a639a5a0,Nikita Krylov,Jan Blachowicz,download blocked (YouTube bot check; not bypassed). Candidate fan upload found (suspect reupload channel),-y-_W2QrQVY,,,,
+2026-12-09,r10,77be83973766e104,Alex Morono,Jordan Mein,no usable video found (full fight; official + fan search),,,,,
+2026-12-09,51,6102e7a6dcbc62f0,Michael Chiesa,Niko Price,"downloaded (fan upload, 720p; frame checked)",jYQJnLGAn4k,,,,chiesa_price.mp4
+2026-12-09,41,987cdcbc809e210d,Khamzat Chimaev,Li Jingliang,"downloaded (fan upload, 720p; frame checked)",6ZCmgd36OuY,,,,chimaev_li.mp4
+2026-12-09,32,69d63c057aebffaf,Reinier de Ridder,Kevin Holland,"downloaded (fan upload, 720p; frame checked)",1fIVy9Aktas,,,,deridder_holland.mp4
+2026-12-09,42,32a8f38bd1d46e3e,Diego Ferreira,Anthony Pettis,"downloaded (fan upload, 720p; frame checked, looks like a screen recording of a TV)",ZGWqNjmalSk,,,,ferreira_pettis.mp4
+2026-12-09,43,d22c19fd92426567,Nikita Krylov,Ovince Saint Preux,"downloaded (fan upload, 720p; frame checked, channel watermark on screen)",ZzBYqpXIU9U,,,,krylov_saintpreux.mp4
+2026-12-09,74,8e02bdaac8ed50e5,Paddy Pimblett,Jordan Leavitt,"downloaded (fan upload, 720p; frame checked)",b0hTuJdncKc,,,,pimblett_leavitt.mp4
+2026-12-09,77,001441f70c293931,Paddy Pimblett,Kazula Vargas,"downloaded (fan upload, 720p; frame checked, close, zoomed framing; scorebug not seen in the frame checked)",lLOYWzGxD9s,,,,pimblett_vargas.mp4
+2026-12-09,38,4bf3010fdeea9d93,Dustin Poirier,Michael Chandler,"downloaded (fan upload, 720p; frame checked)",nP1cAyBgpPg,,,,poirier_chandler.mp4
+2026-12-09,69,cd137988da724076,Benoit Saint Denis,Ismael Bonfim,"downloaded (fan upload, 720p; frame checked, French RMC Sport broadcast)",gIcIvZXb-3I,,,,saintdenis_bonfim.mp4
+2026-12-09,30,1158a27a1a04b971,King Green,Jeremy Stephens,"downloaded then discarded: video game, not the real fight",GG4SXAr8044,,,,
+2026-12-09,68,6adfe44b110c1510,JunYong Park,Albert Duraev,"downloaded then discarded: video game, not the real fight",T1Je-TkXTtU,,,,
+2026-12-09,63,673a156925dfb31d,Manuel Torres,Chris Duncan,"downloaded then discarded: video game, not the real fight",mOatqsqCM54,,,,
+2026-12-09,67,5098d052525da54f,Volkan Oezdemir,Bogdan Guskov,downloaded then discarded: filmed from the arena stands,I7xSSjILdds,,,,
+2026-12-09,56,4b75d3b7738cb278,Vitor Petrino,Austen Lane,downloaded then discarded: whole video under a sketch filter,9SsYVGte_kU,,,,
+2026-12-09,r04,0f51869f98afa6c0,Deiveson Figueiredo,Brandon Moreno,"downloaded (fan upload, full broadcast, 720p; frame checked)",mzJBc5wcxtc,,969,,r04_figueiredo_moreno.mp4
+2026-12-09,r06,241a0833e1c76804,Demian Maia,Ben Askren,"downloaded (fan upload, full broadcast, 720p; frame checked)",ESNeuaZ-K0Q,,1345,,r06_maia_askren.mp4
+2026-12-09,r08,413a4c217ee0193f,Ryan Spann,Rogerio Nogueira,"downloaded then discarded: reaction video with a streamer overlay, 6.5 min (not the full fight)",l9d1j5MSGmc,,388,,
+2026-12-09,r09,880f2bb0a639a5a0,Nikita Krylov,Jan Blachowicz,"downloaded then discarded: 6 min, shorter than the fight itself (cut)",-y-_W2QrQVY,,364,,
+2026-12-09,77,001441f70c293931,Paddy Pimblett,Kazula Vargas,download blocked (YouTube bot check; not bypassed). Owner-supplied better upload; retry later,RO9Qqx3UsFQ,,,,
