@@ -1,16 +1,21 @@
 """Label-free, Apple-style walk through the pipeline on ONE fight (issue #14).
 
-    "%USERPROFILE%\\.venvs\\clip\\Scripts\\python.exe" -I tools/mvp/blind_demo.py data/clips/demos/pantoja_asakura_r2_b.mp4
+    "%USERPROFILE%\\.venvs\\clip\\Scripts\\python.exe" -I tools/mvp/blind_demo.py data/clips/demos/oliveira_gamrot.mp4.webm
     ... --stage analyse        # only the slow analysis (cached in data/mvp/<clip>_blind.pkl)
+    ... --trial 36 42          # render only that window with every panel (data/mvp/<clip>_blind_trial.mp4)
+    ... --stills 5,20,39       # still frames with every panel, plus the detector's CLIP square (data/mvp/stills/)
 
-Everything drawn before the last card is computed from the pixels alone: person boxes + joints (YOLO11m-pose, fine-tuned),
-referee filter, neck crop, arm reader, back-attack detector. No typed label, no finish %, no HP bar. The detector and the
-arm reader were trained without this fight (the arm reader also without the same attacker's other fights).
-Labels are used for exactly one thing: the model split and where the short slow-motion sits. Nothing from them is shown.
+Everything drawn is computed from the pixels alone: person boxes + joints (YOLO11m-pose, fine-tuned), referee filter,
+neck crop, arm reader, back-attack detector (and the middle square its CLIP model actually sees), choke-on light.
+No typed label, no finish %, no HP bar. The detector, the arm reader and the light were trained without this fight
+(the arm reader and the light also without the same attacker's other fights). The light is the leave-out retrain made
+by research/attempt_clf/light_demo_fight.py (frozen recipe and cutoffs); the frozen light itself trained on some demo fights.
+Labels are used only for the model splits and where the short slow-motion sits. Nothing from them is shown.
 Output: data/mvp/<clip>_blind.mp4 (1920x1080). LOCAL ONLY: broadcast pixels, data/ is git-ignored.
 """
 import argparse
 import csv
+import json
 import pickle
 import shutil
 import subprocess
@@ -29,6 +34,17 @@ W, H = 1920, 1080
 FPS_READ, HISTORY, REF_THR, SIZE = 4.0, 3.0, 0.6, 224
 SKEL = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6)]
 WHITE, GREY, AMBER, GREEN, ORANGE = (255, 255, 255), (150, 158, 170), (255, 190, 60), (110, 220, 150), (255, 140, 70)
+SOFT_GREEN, SKY, GOLD = (150, 215, 170), (130, 195, 255), (214, 150, 0)
+LIGHT_RANGE = (-4.0, 4.0)          # the light's score is a log-odds number; its strip shows this range (fill -7.5 is a gap)
+
+# Per-clip moments (seconds on the video clock, as in labels.csv) for each step. Pick them from the analysis: people in frame, a referee, a neck crop.
+DEMOS = {
+    "pantoja_asakura_r2_b.mp4": dict(
+        title=[("Alexandre Pantoja VS Kai Asakura", "name"), ("UFC 310, 8 Dec 2024", "sub"), ("Flyweight title fight", "sub")],
+        open=(15.2, 18.0), boxes=(13.8, 15.7), ref=(13.8, 15.7), neck=(26.2, 29.0), arm=(26.2, 31.2), clipsq=(13.8, 17.0), light=(30.0, 36.0), full=8.0),
+    "oliveira_gamrot.mp4.webm": dict(
+        open=(10.2, 12.5), boxes=(10.2, 12.5), ref=(37.0, 39.0), neck=(35.0, 39.0), arm=(41.0, 46.0), clipsq=(22.0, 26.0), light=(36.0, 42.0), full=27.0, stop=61.75),   # stop: after he rolls off, before the cage climb
+}
 fnt = lambda n, s: ImageFont.truetype(f"C:/Windows/Fonts/{n}", s)
 F = {"h": fnt("GARA.TTF", 100), "s": fnt("GARA.TTF", 40), "t": fnt("GARA.TTF", 32), "tb": fnt("GARABD.TTF", 32),
      "w": fnt("segoeuil.ttf", 66), "m": fnt("GARA.TTF", 34), "xs": fnt("segoeui.ttf", 22)}
@@ -137,16 +153,76 @@ def text_layer(draw_fn, alpha):
     return lay
 
 
+def load_light(clip_name):
+    """The leave-out choke-on light for this clip (never the frozen one, which trained on some demo fights)."""
+    import light_demo_fight as ldf
+    f = ldf.DEMO / f"{clip_name}_leaveout.npz"
+    if not f.exists():
+        raise SystemExit(f"no leave-out light for {clip_name}: run research/attempt_clf/light_demo_fight.py {clip_name} first")
+    fid, drop, keep = ldf.leaveout_fights(clip_name)
+    assert fid not in keep and not (drop & keep), "the demo light must never have trained on this fight or this attacker"
+    z = np.load(f)
+    if "train_fights" in z.files:
+        trained = set(map(str, z["train_fights"]))
+        assert fid not in trained and not (drop & trained), f"{f.name} trained on this fight or this attacker"
+    note = json.load(open(ldf.clf.FREEZE))
+    return dict(t=z["t"].astype(float), s=z["score"].astype(float), lit=z["lit"].astype(bool), filled=z["filled"].astype(bool),
+                on=float(note["cutoff_on"]), off=float(note["cutoff_off"]), n_train=len(keep))
+
+
+def det_crop(boxes, pad=0.25):
+    """The detector's fighter crop, same rule as attempt_clf.pair_crop: ALL person boxes (no referee filter) that
+    overlap the top-scoring box, padded 25%; the whole frame when nobody is found."""
+    if not boxes:
+        return 0, 0, W, H
+    top = boxes[0]
+    keep = [x for x in boxes if not (x[2] < top[0] or x[0] > top[2] or x[3] < top[1] or x[1] > top[3])]
+    x0, y0 = min(x[0] for x in keep), min(x[1] for x in keep)
+    x1, y1 = max(x[2] for x in keep), max(x[3] for x in keep)
+    w, h = x1 - x0, y1 - y0
+    x0, y0 = int(max(0, x0 - pad * w)), int(max(0, y0 - pad * h))
+    x1, y1 = int(min(W, x1 + pad * w)), int(min(H, y1 + pad * h))
+    return (x0, y0, x1, y1) if x1 > x0 + 10 and y1 > y0 + 10 else (0, 0, W, H)
+
+
+def clip_square(c):
+    """CLIP's preprocessing (resize short side to 224, then centre-crop 224x224) keeps only the middle square."""
+    x0, y0, x1, y1 = c
+    s = min(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return int(round(cx - s / 2)), int(round(cy - s / 2)), int(round(cx - s / 2)) + s, int(round(cy - s / 2)) + s
+
+
+def fit_font(d, txt, key, max_w):
+    """The card font, shrunk until the line fits."""
+    name, size = CARD[key]
+    f = CF[key]
+    while d.textlength(txt, font=f) > max_w and size > 30:
+        size -= 4
+        f = fnt(name, size)
+    return f
+
+
 class Show:
     def __init__(self, clip, A):
         self.clip, self.A = clip, A
         self.cap = cv2.VideoCapture(str(clip))
         self.fps = A["fps"]
+        self.cap.grab()                     # some webm clips start their clock late (Oliveira v Gamrot: 9.92 s). Labels, the
+        self.t0 = self.cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0   # detector and the light use that clock; frames count from 0
         self.ts, self.ps = dl.scores(clip.name, FIGHT_ID)
         self.lo, self.hi = 0.5 - A["margin"], 0.5 + A["margin"]
         self.reads = [(f["t"], f["p"]) for f in A["frames"] if f["p"] is not None]
         self.gate = dl.Gate(self.ts, self.ps)
+        self.light = load_light(clip.name)
         self.writer = None
+
+    def light_at(self, now):
+        L = self.light
+        k = int(np.searchsorted(L["t"], now, side="right")) - 1        # last second at or before now: never peeks ahead
+        if k < 0 or L["filled"][k]:
+            return "NO VIEW", None
+        return ("CHOKE LIKELY" if L["lit"][k] else "NO"), float(L["s"][k])
 
     def rec(self, i):
         return self.A["frames"][min(i // 2, len(self.A["frames"]) - 1)]
@@ -162,9 +238,10 @@ class Show:
         p = float(np.mean(recent))
         return p, "UNDER CHIN" if p >= self.hi else "OVER JAW" if p <= self.lo else "NOT SURE"
 
-    # layers: boxes, skel, ref, neck, pip, arm, det
+    # layers: boxes, skel, ref, neck, pip, arm, det, clipsq (detector crop + CLIP's square + its view), light
     def layered(self, fr, i, layers, tag=None, reset_gate=False):
-        now = i / self.fps
+        now = i / self.fps                  # frame clock (the pose analysis and arm reads)
+        tv = now + self.t0                  # video clock (detector, light)
         rec = self.rec(i)
         img = Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)).convert("RGBA")
         d = ImageDraw.Draw(img, "RGBA")
@@ -185,6 +262,28 @@ class Show:
                     n_f += 1
                 else:
                     brackets(d, b, WHITE, 5, "Person")
+        if "clipsq" in layers:
+            c = det_crop(rec["boxes"])
+            q = clip_square(c)
+            shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(shade)
+            sd.rectangle(c, fill=(0, 0, 0, 120))
+            sd.rectangle(q, fill=(0, 0, 0, 0))
+            img.alpha_composite(shade)
+            d = ImageDraw.Draw(img, "RGBA")
+            d.rectangle(c, outline=GREY + (230,), width=2)
+            d.text((c[0] + 10, c[1] + 8), "Fighter crop (people + 25%)", font=F["xs"], fill=GREY + (255,))
+            brackets(d, q, SKY, 6, "What the detector's CLIP sees")
+            a0, b0, a1, b1 = max(0, q[0]), max(0, q[1]), min(W, q[2]), min(H, q[3])
+            if a1 - a0 > 10 and b1 - b0 > 10:
+                s = 560
+                small = cv2.resize(fr[b0:b1, a0:a1], (224, 224), interpolation=cv2.INTER_AREA)       # CLIP's input size
+                pip = Image.fromarray(cv2.cvtColor(cv2.resize(small, (s, s), interpolation=cv2.INTER_NEAREST), cv2.COLOR_BGR2RGB))
+                x, y = 70, 90
+                d.rounded_rectangle([x - 16, y - 16, x + s + 16, y + s + 66], 22, fill=(0, 0, 0, 190))
+                img.paste(pip, (x, y))
+                d.rectangle([x, y, x + s, y + s], outline=SKY + (255,), width=3)
+                d.text((x, y + s + 14), "What CLIP sees (224 x 224)", font=F["t"], fill=WHITE + (255,))
         if "neck" in layers and rec["neck"]:
             cx, cy, half = rec["neck"]
             brackets(d, (cx - half, cy - half, cx + half, cy + half), AMBER, 6, "Neck crop")
@@ -216,32 +315,47 @@ class Show:
             if p is not None:
                 d.text((x0 + w / 2, by + 18), f"score {p:.2f}", font=F["xs"], fill=WHITE + (255,), anchor="ma")
         if "det" in layers:
-            on, pn = self.gate(now)
-            x0, w, y0 = 70, 400, H - 270
-            d.rounded_rectangle([x0 - 24, y0 - 20, x0 + w + 24, y0 + 190], 22, fill=(0, 0, 0, 190))
-            d.text((x0, y0), "BACK ATTACK", font=F["xs"], fill=GREY + (255,))
-            d.text((x0, y0 + 24), "DETECTED" if on else "SCANNING", font=F["w"], fill=(AMBER if on else GREY) + (255,))
-            sy0, sy1 = y0 + 122, y0 + 160
-            for th in (dl.TH_ON, dl.TH_OFF):
-                yy = sy1 - (sy1 - sy0) * th
-                d.line([x0, yy, x0 + w, yy], fill=(90, 96, 106, 255), width=1)
-            tmax = float(self.ts[-1])
-            pts = [(x0 + w * t / tmax, sy1 - (sy1 - sy0) * min(1, p)) for t, p in zip(self.ts, self.ps)]
-            d.line(pts, fill=AMBER + (255,), width=3)
-            cx = x0 + w * now / tmax
-            d.line([cx, sy0 - 4, cx, sy1 + 4], fill=WHITE + (255,), width=2)
-            d.text((x0, y0 + 166), f"detector score {pn:.2f}", font=F["xs"], fill=WHITE + (255,))
+            on, pn = self.gate(tv)
+            self.bar_panel(d, 70, H - 270, 400, "BACK ATTACK", "DETECTED" if on else "SCANNING", F["w"], AMBER if on else GREY,
+                           dl.TH_OFF, dl.TH_ON, float(np.clip(pn, 0, 1)), "no", "back attack")
+        if "light" in layers:
+            L = self.light
+            word, sc = self.light_at(tv)
+            sig = lambda v: 1.0 / (1.0 + np.exp(-v))
+            x0, w, y0 = 70, 400, H - 500
+            wf, size = F["w"], 66
+            while d.textlength(word, font=wf) > w and size > 30:
+                size -= 4
+                wf = fnt("segoeuil.ttf", size)
+            self.bar_panel(d, x0, y0, w, "IS A CHOKE ON?", word, wf, SOFT_GREEN if word == "CHOKE LIKELY" else GREY,
+                           float(sig(L["off"])), float(sig(L["on"])), None if sc is None else float(sig(sc)), "no", "choke")
         if tag:
             d.rounded_rectangle([60, 130, 60 + int(d.textlength(tag, font=F["tb"])) + 40, 182], 16, fill=(0, 0, 0, 170))
             d.text((80, 140), tag, font=F["tb"], fill=WHITE + (255,))
         return cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR)
+
+    def bar_panel(self, d, x0, y0, w, title, word, wf, col, lo, hi, p, lab_lo, lab_hi):
+        """Same look as the arm panel: title, big word, bar with a shaded 'not sure' zone, white dot, end labels, score."""
+        d.rounded_rectangle([x0 - 24, y0 - 20, x0 + w + 24, y0 + 190], 22, fill=(0, 0, 0, 190))
+        d.text((x0, y0), title, font=F["xs"], fill=GREY + (255,))
+        d.text((x0, y0 + 24), word, font=wf, fill=col + (255,))
+        by = y0 + 124
+        d.line([x0, by, x0 + w, by], fill=(90, 96, 106, 255), width=3)
+        d.rectangle([x0 + w * lo, by - 9, x0 + w * hi, by + 9], fill=(90, 96, 106, 255))
+        if p is not None:
+            mx = x0 + w * float(np.clip(p, 0, 1))
+            d.ellipse([mx - 11, by - 11, mx + 11, by + 11], fill=WHITE + (255,))
+        d.text((x0, by + 18), lab_lo, font=F["xs"], fill=GREY + (255,))
+        d.text((x0 + w, by + 18), lab_hi, font=F["xs"], fill=GREY + (255,), anchor="ra")
+        if p is not None:
+            d.text((x0 + w / 2, by + 18), f"score {p:.2f}", font=F["xs"], fill=WHITE + (255,), anchor="ma")
 
     def emit(self, f):
         self.writer.write(f)
 
     # ---- segments ----
     def play(self, a, b, layers, tag=None, slow_from=None, slow_to=None, half=False):
-        i0, i1 = int(round(a * self.fps)), int(round(b * self.fps))
+        i0, i1 = int(round((a - self.t0) * self.fps)), int(round((b - self.t0) * self.fps))     # a, b on the video clock
         self.cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
         self.gate = dl.Gate(self.ts, self.ps)
         for t in np.arange(0, a, 0.5):                      # warm the detector's on/off memory
@@ -251,7 +365,8 @@ class Show:
             ok, fr = self.cap.read()
             if not ok:
                 break
-            slow = slow_from is not None and slow_from <= i / self.fps < (slow_to if slow_to is not None else 1e9)
+            tv = i / self.fps + self.t0
+            slow = slow_from is not None and slow_from <= tv < (slow_to if slow_to is not None else 1e9)
             img = self.layered(fr, i, layers, tag)
             if slow and prev is not None:
                 for k in (1, 2):
@@ -262,7 +377,7 @@ class Show:
             prev = img
 
     def freeze(self, at, layers, head, sub, dur=4.2):
-        i = int(round(at * self.fps))
+        i = int(round((at - self.t0) * self.fps))
         fr = self.frame_at(i)
         self.gate = dl.Gate(self.ts, self.ps)
         for t in np.arange(0, at, 0.5):
@@ -307,9 +422,31 @@ class Show:
                 total = sum(CARD[key][1] * 1.25 for _, key, _ in lines)
                 y = (H - total) / 2
                 for txt, key, col in lines:
-                    f = CF[key]
+                    f = fit_font(d, txt, key, W - 160)
                     d.text(((W - d.textlength(txt, font=f)) / 2, y), txt, font=f, fill=col + (255,))
                     y += CARD[key][1] * 1.25
+            img = Image.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 255)), text_layer(draw, min(a, o)))
+            self.emit(cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR))
+
+    def stat(self, lines, dur=3.4):
+        """Centred stat card on white, fading like white(). lines = [(text, font file, size, colour)]"""
+        n = int(dur * self.fps)
+        for k in range(n):
+            a = min(1.0, k / (0.35 * self.fps)); o = min(1.0, (n - k) / (0.25 * self.fps))
+
+            def draw(d):
+                fs = []
+                for txt, name, size, col in lines:
+                    f = fnt(name, size)
+                    while d.textlength(txt, font=f) > W - 160 and size > 20:
+                        size -= 2
+                        f = fnt(name, size)
+                    fs.append((txt, f, size, col))
+                total = sum(z * 1.25 for _, _, z, _ in fs)
+                y = (H - total) / 2
+                for txt, f, size, col in fs:
+                    d.text(((W - d.textlength(txt, font=f)) / 2, y), txt, font=f, fill=col + (255,))
+                    y += size * 1.25
             img = Image.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 255)), text_layer(draw, min(a, o)))
             self.emit(cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR))
 
@@ -349,37 +486,34 @@ def reveal_facts(S, row):
                 first_on=first_on, in_share=float(np.mean(inside)) if inside else 0.0, out_share=float(np.mean(outside)) if outside else 0.0)
 
 
-def render(clip, out):
+ALL = {"boxes", "ref", "neck", "arm", "det", "light"}
+
+
+def title_lines(row):
+    """Names from the label row; event, date and weight class from the labeling queue (no typing from memory)."""
+    q = next((r for r in csv.DictReader(open(ROOT / "phase3_labels/labeling_queue_successes.csv", encoding="utf-8"))
+              if r["fight_id"] == row["fight_id"]), None)
+    lines = [(f"{row['attacker']} VS {row['defender']}", "name")]
+    if q:
+        from datetime import date
+        dt = date.fromisoformat(q["date"])
+        lines += [(f"{q['event']}, {dt.day} {dt.strftime('%b %Y')}", "sub"), (q["weight_class"].replace(" Bout", " bout"), "sub")]
+    return lines
+
+
+def setup(clip):
     global FIGHT_ID
     rows = [r for r in csv.DictReader(open(ROOT / "phase3_labels/labels.csv", encoding="utf-8")) if r["video_url"] == clip.name]
     if not rows:
-        raise SystemExit(f"{clip.name} is not a labeled fight (needed only for the model split and the last card)")
+        raise SystemExit(f"{clip.name} is not a labeled fight (needed only for the model splits and the slow motion)")
+    if clip.name not in DEMOS:
+        raise SystemExit(f"add the step moments for {clip.name} to DEMOS first")
     row = rows[0]
     FIGHT_ID = row["fight_id"]
-    A = analyse(clip, row["attacker"])
-    S = Show(clip, A)
-    tmp = out.with_suffix(".tmp.mp4")
-    S.writer = cv2.VideoWriter(str(tmp), cv2.VideoWriter_fourcc(*"mp4v"), S.fps, (W, H))
-    end = float(row["video_time_end"])
-    dur = min(float(S.ts[-1]), S.cap.get(cv2.CAP_PROP_FRAME_COUNT) / S.fps)
-    step = lambda title, sub: S.white([(title, "bold", INK)] + [(ln, "sub", MUTED) for ln in sub.split(chr(10))], 2.9 + 0.5 * sub.count(chr(10)))
-    S.logo(3.2)
-    S.white([("Rear naked choke.", "big", INK)], 1.9)
-    S.white([("Computer vision.", "big", INK)], 1.9)
-    S.white([("What makes a choke finish?", "mid", INK), ("Can a computer see it?", "mid", MUTED)], 3.6)
-    S.white([("Alexandre Pantoja VS Kai Asakura", "name", INK), ("UFC 310, 8 Dec 2024", "sub", MUTED), ("Flyweight title fight", "sub", MUTED)], 3.6)
-    S.play(15.2, 18.0, set())
-    step("Find the fighters.", "YOLO11m-pose, fine-tuned on the Harmony4D MMA\nand VICOS BJJ datasets.")
-    S.play(13.8, 15.7, {"boxes"}, half=True)
-    step("Drop the referee.", "The referee wears a shirt. Fighters don't.\nWe check each person's torso.")
-    S.play(13.8, 15.7, {"boxes", "ref"}, half=True)
-    step("Crop the neck.", "One of the strongest signs of a finish:\nthe arm under the neck, not over the jaw.\nSo we crop the heads.")
-    S.play(26.2, 29.0, {"boxes", "ref", "neck", "pip"})
-    step("Read the arm.", "OpenAI's CLIP scores each crop:\nunder the chin, or over the jaw.")
-    S.play(26.2, 31.2, {"boxes", "ref", "neck", "pip", "arm"})
-    step("Spot the back attack.", "A second model watches the whole frame\ntwice a second and scores a back attack.")
-    S.play(8.0, dur, {"boxes", "ref", "neck", "arm", "det"}, slow_from=end - 1.2, slow_to=end + 0.5)
-    S.logo(3.6)
+    return row, Show(clip, analyse(clip, row["attacker"]))
+
+
+def finish_video(S, tmp, out):
     S.writer.release()
     ff = shutil.which("ffmpeg")
     if not ff:
@@ -393,17 +527,86 @@ def render(clip, out):
     print("wrote", out)
 
 
+def render(clip, out, trial=None):
+    row, S = setup(clip)
+    cfg = DEMOS[clip.name]
+    tmp = out.with_suffix(".tmp.mp4")
+    S.writer = cv2.VideoWriter(str(tmp), cv2.VideoWriter_fourcc(*"mp4v"), S.fps, (W, H))
+    end = float(row["video_time_end"])
+    dur = min(float(S.ts[-1]), S.t0 + len(S.A["frames"]) * 2 / S.fps)
+    if trial:
+        S.play(trial[0], min(trial[1], dur), ALL, slow_from=end - 1.2, slow_to=end + 0.5)
+        return finish_video(S, tmp, out)
+    step = lambda title, sub: S.white([(title, "bold", INK)] + [(ln, "sub", MUTED) for ln in sub.split(chr(10))], 2.9 + 0.5 * sub.count(chr(10)))
+    title = cfg.get("title") or title_lines(row)
+    G, B_ = "GARABD.TTF", "GARA.TTF"
+    cards = {
+        "A": [("76%", G, 260, GOLD), ("of choke frames: both fighters found,", B_, 66, INK), ("referee removed", B_, 66, INK), ("16 attempts", B_, 44, MUTED)],
+        "B": [("72%", G, 260, GOLD), ("shown one choke under the chin and one over the jaw,", B_, 58, INK),
+              ("it picks the under-chin one 72% of the time", B_, 58, INK), ("84 attempts, each scored by a model that never saw that fight", B_, 40, MUTED)],
+        "C": [("105 of 117", G, 230, GOLD), ("back attacks found", B_, 66, INK), ("only 0.6 false alarms a minute", B_, 66, INK),
+              ("58 fights, each scored by a model that never saw it", B_, 40, MUTED)],
+        "D": [("6 of 6 caught", G, 230, GOLD), ("under 1 false alarm a minute", B_, 66, INK), ("in our newest test, on fights it never saw", B_, 66, INK),
+              ("This demo: the same recipe, retrained without this fight.", B_, 40, MUTED)],
+    }
+    S.logo(3.2)
+    S.white([("What makes a choke finish?", "mid", INK), ("Can a computer see it?", "mid", MUTED)], 3.6)
+    S.white([(t, k, INK if k == "name" else MUTED) for t, k in title], 3.6)
+    S.play(*cfg["open"], set())
+    step("Find the fighters.", "YOLO11m-pose, fine-tuned on the Harmony4D MMA\nand VICOS BJJ datasets.")
+    S.play(*cfg["boxes"], {"boxes"}, half=True)
+    step("Drop the referee.", "The referee wears a shirt. Fighters don't.\nWe check each person's torso.")
+    S.play(*cfg.get("ref", cfg["boxes"]), {"boxes", "ref"}, half=True)
+    S.stat(cards["A"])
+    step("Crop the neck.", "One of the strongest signs of a finish:\nthe arm under the neck, not over the jaw.\nSo we crop the heads.")
+    S.play(*cfg["neck"], {"boxes", "ref", "neck", "pip"})
+    step("Read the arm.", "OpenAI's CLIP scores each crop:\nunder the chin, or over the jaw.")
+    S.play(*cfg["arm"], {"boxes", "ref", "neck", "pip", "arm"})
+    S.stat(cards["B"])
+    step("Spot the back attack.", "A second model looks at the whole pile twice a second,\n"
+         "referee included. Its CLIP keeps only the middle square.")
+    S.play(*cfg["clipsq"], {"boxes", "clipsq", "det"})
+    S.stat(cards["C"])
+    step("Is a choke on?", "A third model reads the neck crop once a second.")
+    S.stat(cards["D"])
+    S.play(*cfg["light"], {"boxes", "ref", "neck", "light"})
+    S.white([("Now, all at once.", "bold", INK), ("Back to the start of the attack.", "sub", MUTED)], 2.6)
+    S.play(cfg["full"], min(dur, cfg.get("stop", dur)), ALL, slow_from=end - 1.2, slow_to=end + 0.5)
+    S.logo(3.6)
+    finish_video(S, tmp, out)
+
+
+def stills(clip, times, folder):
+    """Single frames with every panel (and one set with the detector's CLIP square), for checking before a render."""
+    _, S = setup(clip)
+    folder.mkdir(parents=True, exist_ok=True)
+    for t in times:
+        i = int(round((t - S.t0) * S.fps))
+        S.gate = dl.Gate(S.ts, S.ps)
+        for u in np.arange(0, t, 0.5):
+            S.gate(float(u))
+        fr = S.frame_at(i)
+        for name, layers in (("all", ALL), ("clipsq", {"boxes", "clipsq", "det"})):
+            f = folder / f"{clip.stem}_{t:05.1f}s_{name}.png"
+            cv2.imwrite(str(f), S.layered(fr, i, layers))
+            print("wrote", f)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("clip")
     ap.add_argument("--stage", default="all", choices=["all", "analyse"])
     ap.add_argument("--out", default="")
+    ap.add_argument("--trial", nargs=2, type=float, metavar=("FROM", "TO"), help="render only this window, every panel on")
+    ap.add_argument("--stills", default="", help="comma-separated seconds: write still frames and stop")
     a = ap.parse_args()
     clip = Path(a.clip)
-    if a.stage == "analyse":
+    if a.stills:
+        stills(clip, [float(x) for x in a.stills.split(",")], ROOT / "data/mvp/stills")
+    elif a.stage == "analyse":
         r = next(r for r in csv.DictReader(open(ROOT / "phase3_labels/labels.csv", encoding="utf-8")) if r["video_url"] == clip.name)
         A = analyse(clip, r["attacker"])
         print("frames", len(A["frames"]), "margin", A["margin"], "reads", sum(f["p"] is not None for f in A["frames"]))
     else:
-        out = Path(a.out) if a.out else ROOT / "data/mvp" / f"{clip.stem}_blind.mp4"
-        render(clip, out)
+        out = Path(a.out) if a.out else ROOT / "data/mvp" / f"{clip.stem}_blind{'_trial' if a.trial else ''}.mp4"
+        render(clip, out, a.trial)

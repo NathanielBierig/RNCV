@@ -40,6 +40,18 @@ def runs(t, lit):
     return out
 
 
+def leaveout_fights(clip):
+    """(fight id, dropped fights, training fights) of the leave-out light for this clip: the frozen training fights
+    minus this fight and every fight the same attacker attacks in. blind_demo.py checks its file against this."""
+    note = json.load(open(clf.FREEZE))
+    rows = clf.label_rows()
+    mine = [r for r in rows if r["video_url"] == clip]
+    fid = mine[0]["fight_id"]
+    att = {r["attacker"] for r in mine if r["sub_type"] == "rnc"}
+    drop = {fid} | {r["fight_id"] for r in rows if r["sub_type"] == "rnc" and r["attacker"] in att}
+    return fid, drop, set(note["train_fights"]) - drop
+
+
 def main(clip):
     import attempt_clf as ac
     note = json.load(open(clf.FREEZE))
@@ -51,12 +63,8 @@ def main(clip):
         ts, crops, last = clf.crops_1fps(ac.clip_path(clip))
         X, Xf = clf.Light().feats(crops)
         np.savez(fcache, t=ts, X=X, Xf=Xf, last=last)
-    rows = clf.label_rows()
-    mine = [r for r in rows if r["video_url"] == clip]
-    fid = mine[0]["fight_id"]
-    att = {r["attacker"] for r in mine if r["sub_type"] == "rnc"}
-    drop = {fid} | {r["fight_id"] for r in rows if r["sub_type"] == "rnc" and r["attacker"] in att}
-    keep = set(note["train_fights"]) - drop
+    fid, drop, keep = leaveout_fights(clip)
+    att = {r["attacker"] for r in clf.label_rows() if r["video_url"] == clip and r["sub_type"] == "rnc"}
     D = lv.frames(lambda f: f in keep, extra=False)
     P = lv.train(D, np.ones(len(D["y"]), bool))
     m = np.load(clf.MODEL)
@@ -68,7 +76,7 @@ def main(clip):
         lit = clf.lit_from(sm, filled, note["cutoff_on"], note["cutoff_off"])
         res[name] = (g, np.where(filled, note["fill_score"], sm), lit, filled)
     np.savez(DEMO / f"{clip}_leaveout.npz", t=res["leaveout"][0], score=res["leaveout"][1], lit=res["leaveout"][2],
-             filled=res["leaveout"][3])
+             filled=res["leaveout"][3], train_fights=np.array(sorted(keep)))
     ref = np.load(clf.OUT / f"{clip}.npz") if (clf.OUT / f"{clip}.npz").exists() else None
     print(f"{clip}: fight {fid}, attacker(s) {sorted(att)}; leave-out model trained on {len(keep)} of "
           f"{len(note['train_fights'])} frozen training fights ({len(D['y'])} crops), dropped {len(drop & set(note['train_fights']))}")
