@@ -1,0 +1,17 @@
+SELF-TEST on simulated data: true finish-hazard ORs for the CURRENT position: arm 3.00, legs 1.50, two-on-one 0.50.
+The 2-s landmark model should show a weaker arm effect; the every-second model should recover ~3 and score a lower Brier.
+
+2-s landmark model, arm: 1.64 [1.11, 2.41]
+1732 person-seconds from 125 fights; in 414 of them the position differs from the 2-s state (after the 1-s lag).
+
+| Term (current position, 1 s earlier) | Finish hazard OR per second [95% profile CI] | Escape hazard OR per second [95% profile CI] |
+|---|---|---|
+| H1 arm under the chin | 2.08 [1.42, 3.07] | 0.79 [0.55, 1.14] |
+| H2 strong legs | 1.50 [1.01, 2.27] | 1.17 [0.81, 1.69] |
+| H3 defender two-on-one | 0.55 [0.36, 0.82] | 0.93 [0.64, 1.32] |
+| round time left (per min) | 1.06 [0.88, 1.29] | 1.08 [0.90, 1.30] |
+| log seconds since start | 1.23 [0.83, 1.80] | 1.07 [0.75, 1.53] |
+
+Out-of-fight Brier per second (1732 seconds, 125 fights, each predicted by a model that never saw it; lower is better): every second **0.0614**, 2-s state **0.0618**, constant rate 0.0621. Every second minus 2-s: -0.0004 (95% range -0.0009 to +0.0001).
+
+Extra check (10 seeds 50-59, n = 400 each): mean arm OR with no lag 3.13, with the 1-s lag 2.77, 2-s state 1.62 (true 3.00). The code recovers the truth; the 1-s lag costs a little, as expected.
