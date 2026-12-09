@@ -52,12 +52,12 @@ def fight_bootstrap(p, y, fight, n_boot=N_BOOT, seed=SEED):
 
 def main():
     t0 = time.time()
-    X, y, fight, clip, _ = d2.load("_crop")
+    X, y, fight, clip, _ = d2.load_features("_crop")
     nf = len(np.unique(fight))
-    variants = {"+context, crop (published detector)": d2.context(X, clip), "frame only, crop (for comparison)": X}
+    variants = {"+context, crop (published detector)": d2.add_context(X, clip), "frame only, crop (for comparison)": X}
     rows = []
     for name, Xv in variants.items():
-        p = d2.oof(Xv, y, fight)
+        p = d2.leave_one_fight_out_scores(Xv, y, fight)
         ok = ~np.isnan(p)
         auc = roc_auc_score(y[ok], p[ok])
         lo, hi, n = fight_bootstrap(p, y, fight)

@@ -144,7 +144,7 @@ def analyse(clip, row):
         return pickle.load(open(cache, "rb"))
     import arm_reader as ar
     eyes = Eyes()
-    data = ar.load()
+    data = ar.load_neck_crops()
     rows_, X, Xm, key, el, y, truth = data
     mine = {row["attacker"]}                         # the arm reader never trains on this attacker's other fights
     tr = (y >= 0) & (el >= 0) & np.array([rows_[k]["attacker"] not in mine for k in key])
@@ -152,7 +152,7 @@ def analyse(clip, row):
     cv_rows = np.array([rows_[k]["attacker"] not in mine for k in key])
     _, _, cs = ar.cross_validate(rows_, X[cv_rows], Xm[cv_rows], key[cv_rows], el[cv_rows], y[cv_rows],
                                  {k: v for k, v in truth.items() if rows_[k]["attacker"] not in mine},
-                                 ar.groups(rows_, key[cv_rows]))
+                                 ar.attacker_groups(rows_, key[cv_rows]))
     margin = float(np.median(np.abs(cs - 0.5)))
     cap = cv2.VideoCapture(str(clip))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0

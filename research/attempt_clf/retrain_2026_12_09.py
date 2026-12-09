@@ -89,7 +89,7 @@ def readers():
     import clip_details_try as cdt
     tests = test_clips()
     out = {}
-    for name, frozen_list, loader in (("arm", ar.FROZEN, lambda: ar.load()),
+    for name, frozen_list, loader in (("arm", ar.FROZEN, lambda: ar.load_neck_crops()),
                                       ("flattened", cdt.FROZEN, lambda: (lambda t: (t[0], t[1], t[2], t[3], t[4], t[6], t[7]))(cdt.load("flattened")))):
         rows, X, Xm, key, el, y, truth = loader()
         old = {x for x in frozen_list.read_text(encoding="utf-8").split("\n") if x}
@@ -98,8 +98,8 @@ def readers():
         for label, fs in (("frozen fights (today's labels)", old), ("frozen + test fights", old | tf)):
             sel = np.array([rows[k]["fight_id"] in fs for k in key])
             tr = {k: v for k, v in truth.items() if rows[k]["fight_id"] in fs}
-            f, t, s = ar.cross_validate(rows, X[sel], Xm[sel], key[sel], el[sel], y[sel], tr, ar.groups(rows, key[sel]))
-            sm_ = ar.summary(f, t, s)
+            f, t, s = ar.cross_validate(rows, X[sel], Xm[sel], key[sel], el[sel], y[sel], tr, ar.attacker_groups(rows, key[sel]))
+            sm_ = ar.score_summary(f, t, s)
             res[label] = {k: (float(v) if isinstance(v, (float, np.floating)) else int(v)) for k, v in sm_.items()}
             print(f"{name:9s} {label:32s} {sm_['n']:3d} attempts {sm_['fights']:2d} fights ({sm_['under']} positive): "
                   f"ROC-AUC {sm_['auc']:.2f} ({sm_['lo']:.2f}-{sm_['hi']:.2f}) kappa {sm_['kappa']:.2f} "

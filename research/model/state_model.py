@@ -36,46 +36,52 @@ DEEP_TWO_ON_ONE_KEEP = DEEP_TWO_ON_ONE_KEEP_V04   # v0.4 (owner Q-D4): with the 
 
 
 def load():
+    """The usable RNC attempts from labels.csv (not excluded, not ended by the bell)."""
     rows = [r for r in csv.DictReader(open(ROOT / "phase3_labels/labels.csv", encoding="utf-8"))
             if "excluded_" not in r["notes"] and r["sub_type"] == "rnc"]
     return [r for r in rows if r["outcome"] != "bell"]
 
 
-def encode(st, fat=0.0):
+def state_features(state, fatigue=0.0):
     """State dict (+ attacker fatigue 0..1) -> feature vector. Unknown / unclear / blank = 0.5 (halfway)."""
-    def b(v):
+    def yes_no(v):
+        """'True' -> 1, 'False' -> 0, anything else -> 0.5."""
         return {"True": 1.0, "False": 0.0}.get(v, 0.5)
-    arm = {"under_chin": 1.0, "over_jaw": 0.0}.get(st.get("choke_arm_position", ""), 0.5)
-    g = st.get("rnc_style", "")
-    grip = 1.0 if g in LOCKED else 0.0 if g in OPEN else 0.5
-    c = st.get("control", "")
-    legs = 1.0 if c in ("two_hooks", "body_triangle") else 0.0 if c in ("one_hook", "none") else 0.5
-    hand = b(st.get("choking_hand_tucked", ""))
+    arm = {"under_chin": 1.0, "over_jaw": 0.0}.get(state.get("choke_arm_position", ""), 0.5)
+    style = state.get("rnc_style", "")
+    grip = 1.0 if style in LOCKED else 0.0 if style in OPEN else 0.5
+    control = state.get("control", "")
+    legs = 1.0 if control in ("two_hooks", "body_triangle") else 0.0 if control in ("one_hook", "none") else 0.5
+    hand = yes_no(state.get("choking_hand_tucked", ""))
     deep = arm * grip * hand                                 # 1 = locked under the chin with the hand hidden
-    two = b(st.get("defender_two_on_one", "")) * (1 - (1 - DEEP_TWO_ON_ONE_KEEP) * deep)
-    return np.array([arm, grip, legs, two, b(st.get("chin_tucked", "")), hand, b(st.get("opponent_flattened", "")), fat])
+    two_on_one = yes_no(state.get("defender_two_on_one", "")) * (1 - (1 - DEEP_TWO_ON_ONE_KEEP) * deep)
+    return np.array([arm, grip, legs, two_on_one, yes_no(state.get("chin_tucked", "")), hand,
+                     yes_no(state.get("opponent_flattened", "")), fatigue])
 
 
-def changes(row):
+def parse_state_changes(row):
+    """The G-panel changes of an attempt as [(seconds into the attempt, field, new value)]."""
     out = []
-    for ch in filter(None, row.get("state_changes", "").split(">")):
-        t, kv = ch.split(":", 1)
-        k, v = kv.split("=", 1)
-        out.append((float(t), k, v))
+    for change in filter(None, row.get("state_changes", "").split(">")):
+        t, field_value = change.split(":", 1)
+        field, value = field_value.split("=", 1)
+        out.append((float(t), field, value))
     return out
 
 
 def state_at(row, t):
-    st = {k: row.get(k, "") for k in ("choke_arm_position", "control", "defender_two_on_one", "chin_tucked",
+    """The labeled state t seconds into the attempt: the 2-s values plus every change logged up to t."""
+    state = {k: row.get(k, "") for k in ("choke_arm_position", "control", "defender_two_on_one", "chin_tucked",
                                       "choking_hand_tucked", "opponent_flattened")}
-    st["rnc_style"] = row.get("rnc_style_at_L", "")
-    for tc, k, v in changes(row):
-        if tc <= t:
-            st[k] = v
-    return st
+    state["rnc_style"] = row.get("rnc_style_at_L", "")
+    for t_change, field, value in parse_state_changes(row):
+        if t_change <= t:
+            state[field] = value
+    return state
 
 
 def duration(row):
+    """Length of the attempt in seconds."""
     return float(row["video_time_end"]) - float(row["video_time_start"])
 
 
@@ -84,19 +90,19 @@ def segments(row):
     With USE_FATIGUE, also cut every GRID seconds and carry the attacker's squeeze effort G (no recovery inside
     an attempt: he's squeezing the whole time)."""
     dur = duration(row)
-    cuts = {0.0, dur, *[t for t, _, _ in changes(row) if 0 < t < dur]}
+    cuts = {0.0, dur, *[t for t, _, _ in parse_state_changes(row) if 0 < t < dur]}
     if USE_FATIGUE:
         cuts |= set(np.arange(GRID, dur, GRID).round(3))
     cuts = sorted(cuts)
-    out, G = [], 0.0
-    for a, b in zip(cuts, cuts[1:]):
-        if b <= a:
+    out, effort = [], 0.0
+    for start, end in zip(cuts, cuts[1:]):
+        if end <= start:
             continue
-        st = state_at(row, a)
-        fat = 1 - math.exp(-G / FATIGUE_SCALE) if USE_FATIGUE else 0.0
-        x = encode(st, fat)
-        out.append((a, b, x))
-        G += (b - a) * squeeze(x)
+        state = state_at(row, start)
+        fatigue = 1 - math.exp(-effort / FATIGUE_SCALE) if USE_FATIGUE else 0.0
+        x = state_features(state, fatigue)
+        out.append((start, end, x))
+        effort += (end - start) * squeeze(x)
     return out
 
 
@@ -107,10 +113,11 @@ def x_at(row, t):
 
 
 def selected(row):
+    """1 if the attempt's round was picked on purpose (finish list or candidates), 0 if from a random fight."""
     return 0.0 if row["found_via"] == "random_fight" else 1.0
 
 
-def card_p(c):
+def card_finish_chance(c):
     """A card's finish chance: the owner's % (p_finish), or the center of a coarse bucket (<20, 20-45, 45-70, >70)."""
     return BUCKETS[c["bucket"]] if c.get("bucket") else float(c["p_finish"])
 
@@ -128,36 +135,37 @@ def card_weight(c):
     return float(c.get("n0") or 4)
 
 
-def design(rows, cards, n0_scale=1.0):
-    """Stack weighted rows: columns = [1, selected, FEATS...]."""
-    X, y, w = [], [], []
+def training_table(rows, cards, n0_scale=1.0):
+    """Stack weighted rows: columns = [1, selected, FEATS...]. Returns (features, finished 0/1, weights)."""
+    features, finished, weights = [], [], []
     for r in rows:
-        dur, yy = duration(r), float(r["outcome"] in SUCCESS)
-        for a, b, x in segments(r):
-            X.append(np.r_[1.0, selected(r), x]); y.append(yy); w.append((b - a) / dur)
+        dur, outcome = duration(r), float(r["outcome"] in SUCCESS)
+        for start, end, x in segments(r):
+            features.append(np.r_[1.0, selected(r), x]); finished.append(outcome); weights.append((end - start) / dur)
     for c in cards:
         if not USE_FATIGUE and float(c.get("fatigue") or 0):
             continue                                         # fatigue cards only make sense with the fatigue term on
         x = np.r_[1.0, 0.0, [float(c.get(f) or 0) for f in FEATS]]
-        n0, pc = card_weight(c) * n0_scale, card_p(c)
-        for yy, ww in ((1.0, pc * n0), (0.0, (1 - pc) * n0)):
-            if ww > 0:
-                X.append(x); y.append(yy); w.append(ww)
-    return np.array(X), np.array(y), np.array(w)
+        n0, card_chance = card_weight(c) * n0_scale, card_finish_chance(c)
+        for outcome, weight in ((1.0, card_chance * n0), (0.0, (1 - card_chance) * n0)):
+            if weight > 0:
+                features.append(x); finished.append(outcome); weights.append(weight)
+    return np.array(features), np.array(finished), np.array(weights)
 
 
 def fit(rows, cards, n0_scale=1.0, ridge_sd=1.5, use_delta=True):
-    X, y, w = design(rows, cards, n0_scale)
+    """Fit the finish model's log-odds coefficients to the labels plus the cards (penalized weighted logistic)."""
+    features, finished, weights = training_table(rows, cards, n0_scale)
     if not use_delta:
-        X[:, 1] = 0.0
-    P = np.full(X.shape[1], 1 / ridge_sd ** 2)
-    P[0] = 1 / 10 ** 2                                       # intercept: nearly flat
-    beta = np.zeros(X.shape[1])
+        features[:, 1] = 0.0
+    penalty = np.full(features.shape[1], 1 / ridge_sd ** 2)
+    penalty[0] = 1 / 10 ** 2                                 # intercept: nearly flat
+    beta = np.zeros(features.shape[1])
     for _ in range(100):                                     # Newton-Raphson, penalized weighted logistic
-        p = 1 / (1 + np.exp(-X @ beta))
-        g = X.T @ (w * (y - p)) - P * beta
-        Hm = (X * (w * p * (1 - p))[:, None]).T @ X + np.diag(P)
-        step = np.linalg.solve(Hm, g)
+        probs = 1 / (1 + np.exp(-features @ beta))
+        gradient = features.T @ (weights * (finished - probs)) - penalty * beta
+        hessian = (features * (weights * probs * (1 - probs))[:, None]).T @ features + np.diag(penalty)
+        step = np.linalg.solve(hessian, gradient)
         beta += step
         if np.abs(step).max() < 1e-9:
             break
@@ -167,20 +175,20 @@ def fit(rows, cards, n0_scale=1.0, ridge_sd=1.5, use_delta=True):
 def fit_cov(rows, cards, n0_scale=1.0, ridge_sd=1.5):
     """MAP coefficients + Laplace covariance (inverse penalized Hessian) for honest uncertainty bands."""
     beta = fit(rows, cards, n0_scale, ridge_sd)
-    X, y, w = design(rows, cards, n0_scale)
-    P = np.full(X.shape[1], 1 / ridge_sd ** 2)
-    P[0] = 1 / 10 ** 2
-    p = 1 / (1 + np.exp(-X @ beta))
-    Hm = (X * (w * p * (1 - p))[:, None]).T @ X + np.diag(P)
-    return beta, np.linalg.inv(Hm)
+    features, _, weights = training_table(rows, cards, n0_scale)
+    penalty = np.full(features.shape[1], 1 / ridge_sd ** 2)
+    penalty[0] = 1 / 10 ** 2
+    probs = 1 / (1 + np.exp(-features @ beta))
+    hessian = (features * (weights * probs * (1 - probs))[:, None]).T @ features + np.diag(penalty)
+    return beta, np.linalg.inv(hessian)
 
 
 def interval(beta, cov, x, sample=False, z=1.2816):
     """80% band on the probability scale (delta method on the log-odds)."""
     v = np.r_[1.0, 1.0 if sample else 0.0, x]
-    zc, se = v @ beta, math.sqrt(v @ cov @ v)
-    f = lambda q: 1 / (1 + math.exp(-q))
-    return f(zc - z * se), f(zc + z * se)
+    log_odds, se = v @ beta, math.sqrt(v @ cov @ v)
+    to_prob = lambda q: 1 / (1 + math.exp(-q))
+    return to_prob(log_odds - z * se), to_prob(log_odds + z * se)
 
 
 # ---- defender gauge ("air"): squeeze exposure, a leaky integrator over the visible state ----
@@ -221,7 +229,7 @@ def health_trace(row, dt=0.1, g=GAUGE):
     only while the squeeze is light (< leak_below), i.e. once the defender gets blood flowing again."""
     E, out, t, dur = 0.0, [], 0.0, duration(row)
     while t <= dur + 1e-9:
-        s_ = squeeze(encode(state_at(row, t)))
+        s_ = squeeze(state_features(state_at(row, t)))
         E = max(0.0, E + dt * (s_ - (E / g["recovery_secs"] if s_ < g["leak_below"] else 0.0)))
         out.append((t, 100 * max(0.0, 1 - E / g["secs_to_out"])))
         t += dt
@@ -261,7 +269,7 @@ def consciousness_trace(row, dt=0.1, g=None, start=(0.0, 0.0), ramp_in=0.0):
     B, D = start
     out, t, dur = [], 0.0, duration(row)
     while t <= dur + 1e-9:
-        s_ = squeeze(encode(state_at(row, t))) * (min(1.0, t / ramp_in) if ramp_in > 0 else 1.0)
+        s_ = squeeze(state_features(state_at(row, t))) * (min(1.0, t / ramp_in) if ramp_in > 0 else 1.0)
         light = s_ < g["light_below"]
         B = max(0.0, B + dt * ((1 - g["lingering_share"]) * s_ - (B / g["blood_recovery_secs"] if light else 0.0)))
         D = max(0.0, D + dt * (g["lingering_share"] * s_ - (D / g["fatigue_recovery_secs"] if light else 0.0)))
@@ -271,34 +279,36 @@ def consciousness_trace(row, dt=0.1, g=None, start=(0.0, 0.0), ramp_in=0.0):
 
 
 def predict(beta, x, sample=True):
+    """Finish chance for feature vector x; sample=False drops the sample-oversampling term (real-world scale)."""
     z = beta[0] + (beta[1] if sample else 0.0) + x @ beta[2:]
     return 1 / (1 + math.exp(-z))
 
 
-def lofo(rows, cards, **kw):
-    """Leave-one-fight-out predictions: per attempt, (y, p at landmark, [(weight, p) over segments])."""
+def leave_one_fight_out(rows, cards, **kw):
+    """Leave-one-fight-out predictions: per attempt, (finished, p at landmark, [(weight, p) over segments], row)."""
     out = []
-    for fid in sorted({r["fight_id"] for r in rows}):
-        beta = fit([r for r in rows if r["fight_id"] != fid], cards, **kw)
+    for fight_id in sorted({r["fight_id"] for r in rows}):
+        beta = fit([r for r in rows if r["fight_id"] != fight_id], cards, **kw)
         for r in rows:
-            if r["fight_id"] == fid:
+            if r["fight_id"] == fight_id:
                 dur = duration(r)
-                pl = predict(beta, x_at(r, min(LANDMARK, dur)))
-                segs = [((b - a) / dur, predict(beta, x)) for a, b, x in segments(r)]
-                out.append((float(r["outcome"] in SUCCESS), pl, segs, r))
+                p_at_2s = predict(beta, x_at(r, min(LANDMARK, dur)))
+                over_time = [((end - start) / dur, predict(beta, x)) for start, end, x in segments(r)]
+                out.append((float(r["outcome"] in SUCCESS), p_at_2s, over_time, r))
     return out
 
 
-def lofo_base(rows):
+def leave_one_fight_out_base_rate(rows):
+    """Baseline: each attempt gets the (smoothed) finish rate of the other fights, in the same format as above."""
     out = []
     for r in rows:
-        tr = [q for q in rows if q["fight_id"] != r["fight_id"]]
-        p = (sum(q["outcome"] in SUCCESS for q in tr) + 1) / (len(tr) + 2)
-        out.append((float(r["outcome"] in SUCCESS), p, [(1.0, p)], r))
+        others = [q for q in rows if q["fight_id"] != r["fight_id"]]
+        base_rate = (sum(q["outcome"] in SUCCESS for q in others) + 1) / (len(others) + 2)
+        out.append((float(r["outcome"] in SUCCESS), base_rate, [(1.0, base_rate)], r))
     return out
 
 
-def lofo_mvp01(rows):
+def leave_one_fight_out_mvp01(rows):
     """The rejected MVP 0.1 value (state p x time ramp, EMA-smoothed) at the landmark and over the attempt."""
     import sys
     sys.path.insert(0, str(ROOT / "tools/mvp"))
@@ -309,24 +319,27 @@ def lofo_mvp01(rows):
         m = demo.fit([q for q in allrows if q["fight_id"] != r["fight_id"]])
         dur, shown, trace = duration(r), 0.0, []
         for i in range(int(dur * 30) + 1):
-            el = i / 30
-            p = demo.finish_prob(m, demo.state_at(r, el)) if el >= 2 else m["base"]
-            shown += (p * (1 - math.exp(-el / max(m["tau"], 1))) - shown) * 0.15
+            secs = i / 30
+            p = demo.finish_prob(m, demo.state_at(r, secs)) if secs >= 2 else m["base"]
+            shown += (p * (1 - math.exp(-secs / max(m["tau"], 1))) - shown) * 0.15
             trace.append(shown)
         out.append((float(r["outcome"] in SUCCESS), trace[min(60, len(trace) - 1)], [(1 / len(trace), v) for v in trace], r))
     return out
 
 
-def scores(preds):
-    y = np.array([a for a, _, _, _ in preds])
-    pl = np.clip(np.array([b for _, b, _, _ in preds]), 1e-4, 1 - 1e-4)
-    brier_l = float(np.mean((pl - y) ** 2))
-    brier_t = float(np.mean([sum(w * (p - yy) ** 2 for w, p in s) for yy, _, s, _ in preds]))
-    ll = float(-np.mean(y * np.log(pl) + (1 - y) * np.log(1 - pl)))
-    return brier_l, brier_t, ll
+def forecast_scores(preds):
+    """(Brier at the 2-s landmark, Brier averaged over the attempt's time, log loss at the landmark)."""
+    finished = np.array([a for a, _, _, _ in preds])
+    p_at_2s = np.clip(np.array([b for _, b, _, _ in preds]), 1e-4, 1 - 1e-4)
+    brier_landmark = float(np.mean((p_at_2s - finished) ** 2))
+    brier_time = float(np.mean([sum(w * (p - outcome) ** 2 for w, p in over_time)
+                                for outcome, _, over_time, _ in preds]))
+    log_loss = float(-np.mean(finished * np.log(p_at_2s) + (1 - finished) * np.log(1 - p_at_2s)))
+    return brier_landmark, brier_time, log_loss
 
 
-def calib(preds, edges=(0, .2, .4, .6, .8, 1.0001), timeweighted=False):
+def calibration_table(preds, edges=(0, .2, .4, .6, .8, 1.0001), timeweighted=False):
+    """Per forecast bin: (low, high, count, mean forecast, observed finish rate)."""
     lines = []
     for lo, hi in zip(edges, edges[1:]):
         if timeweighted:
@@ -342,6 +355,7 @@ def calib(preds, edges=(0, .2, .4, .6, .8, 1.0001), timeweighted=False):
 
 
 def wilson(k, n, z=1.96):
+    """Wilson 95% interval for k finishes out of n."""
     if n == 0:
         return (0, 1)
     ph = k / n
@@ -352,42 +366,43 @@ def wilson(k, n, z=1.96):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--priors", default=str(ROOT / "research/model/priors_placeholder.csv"))
-    a = ap.parse_args()
+    """Print the v0.2/v0.3 record: leave-one-fight-out scores of models M0-M6, calibration and the Pantoja example."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--priors", default=str(ROOT / "research/model/priors_placeholder.csv"))
+    args = parser.parse_args()
     global DEEP_TWO_ON_ONE_KEEP
     DEEP_TWO_ON_ONE_KEEP = 1.0                               # this report is the v0.2/v0.3 record
     use_v04_gauge()
     rows = load()
-    cards = list(csv.DictReader(open(a.priors, encoding="utf-8")))
+    cards = list(csv.DictReader(open(args.priors, encoding="utf-8")))
     y = [r["outcome"] in SUCCESS for r in rows]
     print(f"attempts {len(rows)} (bell excluded) from {len({r['fight_id'] for r in rows})} fights; finishes {sum(y)}")
     print(f"found_via: {sorted({r['found_via'] for r in rows})}  (no random_fight rows yet -> real-world base rate = owner's prior only)\n")
 
-    runs = {"M0 base rate only": lofo_base(rows),
-            "M1 MVP 0.1 (rejected)": lofo_mvp01(rows),
-            "M2 labels only (no priors)": lofo(rows, [], ridge_sd=1.5),
-            "M3 priors only (cards, no labels)": [(yy, predict(fit([], cards), encode(state_at(r, min(LANDMARK, duration(r))))),
+    runs = {"M0 base rate only": leave_one_fight_out_base_rate(rows),
+            "M1 MVP 0.1 (rejected)": leave_one_fight_out_mvp01(rows),
+            "M2 labels only (no priors)": leave_one_fight_out(rows, [], ridge_sd=1.5),
+            "M3 priors only (cards, no labels)": [(yy, predict(fit([], cards), state_features(state_at(r, min(LANDMARK, duration(r))))),
                                                    [((b - s) / duration(r), predict(fit([], cards), x)) for s, b, x in segments(r)], r)
-                                                  for yy, _, _, r in lofo_base(rows)],
+                                                  for yy, _, _, r in leave_one_fight_out_base_rate(rows)],
             }
     for sc in (0.5, 1.0, 2.0):
-        runs[f"M4 priors + labels (n0 x{sc:g})"] = lofo(rows, cards, n0_scale=sc)
+        runs[f"M4 priors + labels (n0 x{sc:g})"] = leave_one_fight_out(rows, cards, n0_scale=sc)
     global USE_FATIGUE
     USE_FATIGUE = True
-    runs["M5 = M4 + attacker fatigue"] = lofo(rows, cards)
+    runs["M5 = M4 + attacker fatigue"] = leave_one_fight_out(rows, cards)
     beta_f = fit(rows, cards)
     r_pa = next(q for q in rows if q["video_url"].startswith("pantoja_asakura"))
     b_pa = fit([q for q in rows if q["fight_id"] != r_pa["fight_id"]], cards)
     trace_f = [(s_, predict(b_pa, x, sample=False)) for s_, _, x in segments(r_pa)]
     USE_FATIGUE = False
     bucket_cards = [dict(c, bucket=min(BUCKETS, key=lambda k: abs(BUCKETS[k] - float(c["p_finish"]))), n0="") for c in cards]
-    runs["M6 = M4 with bucket answers (3 each)"] = lofo(rows, bucket_cards)
+    runs["M6 = M4 with bucket answers (3 each)"] = leave_one_fight_out(rows, bucket_cards)
     print("Leave-one-fight-out scores (lower = better; Brier 0.25 = coin flip at 50%):")
     print(f"{'model':38s} {'Brier@2s':>9s} {'Brier time-avg':>15s} {'logloss@2s':>11s}")
-    base_bl = scores(runs["M0 base rate only"])[0]
+    base_bl = forecast_scores(runs["M0 base rate only"])[0]
     for k, v in runs.items():
-        bl, bt, ll = scores(v)
+        bl, bt, ll = forecast_scores(v)
         print(f"{k:38s} {bl:9.3f} {bt:15.3f} {ll:11.3f}")
     print(f"(M3 uses no labels, so it isn't leave-one-out; its sample-scale intercept is the owner's real-world one, which is why it under-predicts on this finish-heavy sample)\n")
 
@@ -395,7 +410,7 @@ def main():
     for tw in (False, True):
         print("Calibration, M4 n0 x1, " + ("time-weighted over every second of every attempt" if tw else "at the 2-s landmark (one row per attempt)"))
         print(f"  {'bin':10s} {'n':>5s} {'mean pred':>10s} {'observed':>9s}  95% CI (Wilson, landmark only)")
-        for lo, hi, n, mp, ob in calib(best, timeweighted=tw):
+        for lo, hi, n, mp, ob in calibration_table(best, timeweighted=tw):
             ci = wilson(round(ob * n), round(n)) if not tw else None
             cis = f"  [{ci[0]:.2f}, {ci[1]:.2f}]" if ci else ""
             print(f"  {lo:.1f}-{min(hi, 1):.1f}  {n:5.1f} {mp:10.2f} {ob:9.2f}{cis}")

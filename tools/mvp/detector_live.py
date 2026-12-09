@@ -23,11 +23,11 @@ def scores(clip_name, fight_id):
     sys.argv.append("--crop") if "--crop" not in sys.argv else None
     import detector_v2 as d2
     from sklearn.linear_model import LogisticRegression
-    X, y, fight, clip, _ = d2.load("_crop")
+    X, y, fight, clip, _ = d2.load_features("_crop")
     tr = fight != fight_id
-    clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(d2.context(X, clip)[tr], y[tr])
+    clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(d2.add_context(X, clip)[tr], y[tr])
     c = np.load(ROOT / "data/attempt_clf/clips_crop" / f"{clip_name}.npz")
-    p = clf.predict_proba(d2.context(c["X"], np.zeros(len(c["t"]), int)))[:, 1]
+    p = clf.predict_proba(d2.add_context(c["X"], np.zeros(len(c["t"]), int)))[:, 1]
     p = np.convolve(p, np.ones(5) / 5, mode="same")                  # ~2 s smoothing
     np.savez_compressed(cache, t=c["t"], p=p)
     return c["t"], p

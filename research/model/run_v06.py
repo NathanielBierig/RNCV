@@ -42,18 +42,18 @@ def main():
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
     v06 = run("priors_v06.csv", sm.DEEP_TWO_ON_ONE_KEEP_V04)
     t06 = gauge_tally(rows)
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{'model (LOFO)':40s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in {"always the average": base, "v0.5 (owner cards C1-C4 + placeholders)": v05,
                  "v0.6 (owner C1-C4 + evidence C5-C9)": v06}.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:40s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     for name, other in (("v0.5", v05), ("average", base)):
         m, ci = boot_diff(v06, other)
         print(f"v0.6 minus {name:7s}: {m:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")
     print("\nGauge (carried across a round, labeled end):\n  v0.5:", t05, "\n  v0.6:", t06)
     print("\nCalibration, v0.6, at the 2-s landmark:")
-    for lo, hi, n, mp, ob in sm.calib(v06):
+    for lo, hi, n, mp, ob in sm.calibration_table(v06):
         a, b = sm.wilson(round(ob * n), n)
         print(f"  {lo:.1f}-{min(hi, 1):.1f}  n={n:2d}  predicted {mp:.2f}  observed {ob:.2f}  [{a:.2f}, {b:.2f}]")
     c = cards("priors_v06.csv")

@@ -47,7 +47,7 @@ for r in new:
     y=float(r['outcome'] in sm.SUCCESS); pr.append((y,p,segs,r))
     q=rate_fl if s else rate_c; bs.append((y,q,[(1.0,q)],r))
 for tag,v in(('frozen v0.8, source-aware',pr),('old source-specific base rates',bs)):
-    bl,bt,ll=sm.scores(v); print(tag,f'Brier@2s {bl:.3f} all-sec {bt:.3f} logloss {ll:.3f}')
+    bl,bt,ll=sm.forecast_scores(v); print(tag,f'Brier@2s {bl:.3f} all-sec {bt:.3f} logloss {ll:.3f}')
 d,ci=boot_diff(pr,bs); print(f'diff {d:+.3f} [{ci[0]:+.3f},{ci[1]:+.3f}] n={len(pr)}')
 from itertools import product
 y=np.array([a for a,_,_,_ in pr]);p=np.array([b for _,b,_,_ in pr])

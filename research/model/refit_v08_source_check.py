@@ -51,13 +51,13 @@ for nm, rs in (("73 old", old), ("116 all", rows)):
     A = lofo_flag(rs, pub)
     sm.selected = fl
     B = lofo_flag(rs, fl)
-    avg, sb = sm.lofo_base(rs), lofo_src_base(rs)
+    avg, sb = sm.leave_one_fight_out_base_rate(rs), lofo_src_base(rs)
     print(f"\n== {nm}: {len(rs)} attempts, {len({r['fight_id'] for r in rs})} fights; finish-list {int(sum(fl(r) for r in rs))}, "
           f"candidate/other {int(len(rs) - sum(fl(r) for r in rs))} ==")
     print(f"{'model':44s} {'Brier@2s':>9s} {'all-sec':>8s} {'logloss':>8s} {'slope':>6s}")
     for k, v in (("always the plain average", avg), ("held-out per-source rate (baseline)", sb),
                  ("A published coding", A), ("B source-aware coding (flag applied per row)", B)):
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         sl = R.calib_fit(v)[1] if k.startswith(("A", "B")) else float("nan")
         print(f"{k:44s} {bl:9.3f} {bt:8.3f} {ll:8.3f} {sl:6.2f}")
     for a, b, tag in ((B, avg, "B minus plain average"), (B, sb, "B minus per-source baseline"), (A, avg, "A minus plain average")):

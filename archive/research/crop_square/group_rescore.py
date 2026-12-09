@@ -67,9 +67,9 @@ def extract(only):
         cached = {round(float(t), 3): x for t, x in zip(d["t"][m], d["X"][m])}
         ts, X, changed, how, batch, slots = [], [], [], [], [], []
         cap = cv2.VideoCapture(str(ac.clip_path(name)))
-        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.FPS_S)))
+        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.SAMPLE_FPS)))
         i = 0
-        for lo, hi in ac.spans(clips[name]):          # same frame walk as attempt_clf._extract_new
+        for lo, hi in ac.spans_to_extract(clips[name]):          # same frame walk as attempt_clf._extract_new
             if lo > 0:
                 cap.set(cv2.CAP_PROP_POS_MSEC, lo * 1000)
             while True:
@@ -108,7 +108,7 @@ def extract(only):
 def score():
     import detector_v2 as d2
     from sklearn.metrics import average_precision_score, roc_auc_score
-    X, y, fight, clip, t = d2.load("_crop")
+    X, y, fight, clip, t = d2.load_features("_crop")
     names = np.load(ROOT / "data/attempt_clf/feats_crop.npz")["names"]
     keep, Xg, chg = np.zeros(len(y), bool), np.zeros_like(X), np.zeros(len(y), bool)
     for ci, n in enumerate(names):
@@ -123,7 +123,7 @@ def score():
                 keep[r], Xg[r], chg[r] = True, c["X"][j], c["changed"][j]
     y, fight, clip, chg = y[keep], fight[keep], clip[keep], chg[keep]
     sets = {"current crop (frozen detector)": X[keep], "group-of-touching-people crop": Xg[keep]}
-    ps = {k: d2.oof(d2.context(v, clip), y, fight) for k, v in sets.items()}
+    ps = {k: d2.leave_one_fight_out_scores(d2.add_context(v, clip), y, fight) for k, v in sets.items()}
     ok = np.all([~np.isnan(p) for p in ps.values()], axis=0)
     ps = {k: p[ok] for k, p in ps.items()}
     y, fight, chg = y[ok], fight[ok], chg[ok]

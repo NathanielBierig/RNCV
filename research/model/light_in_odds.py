@@ -22,7 +22,7 @@ Finish model: v0.8b exactly as rerun_v07c_v08.build("v0.8") installs it (deep ke
   usable attempts that have a light value.
 
 Models compared (leave-one-fight-out):
-  avg          always the training average (sm.lofo_base)
+  avg          always the training average (sm.leave_one_fight_out_base_rate)
   source       source-only baseline (finish-list vs other; rerun_v07c_v08.src_base)
   none         no detail: v0.8b machinery with every hand detail locked at x1.00 (prior mean 0, sd 1e-6), light locked
   light        light only: hand details locked, light free
@@ -159,7 +159,7 @@ def main():
         return out
 
     keys = {key(r) for r in scored}
-    res = {"avg (always the average)": [t for t in sm.lofo_base(rows) if key(t[3]) in keys],
+    res = {"avg (always the average)": [t for t in sm.leave_one_fight_out_base_rate(rows) if key(t[3]) in keys],
            "source-only baseline": [t for t in rr.src_base(rows) if key(t[3]) in keys],
            "none (no detail)": lofo(False, False),
            "light only": lofo(False, True),
@@ -167,7 +167,7 @@ def main():
            "hand + light": lofo(True, True)}
     print(f"\n{'model':28s} {'n':>4s} {'Brier@2s':>9s} {'every-s':>8s} {'logloss':>8s} {'AUC':>5s}")
     for k, v in res.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:28s} {len(v):4d} {bl:9.3f} {bt:8.3f} {ll:8.3f} {rr.auc(v):5.2f}")
     print("\nDifferences at 2 s (a minus b; negative = a better), 95% range by fight:")
     for a, b in (("hand + light", "hand (v0.8b)"), ("light only", "none (no detail)"), ("light only", "hand (v0.8b)"),

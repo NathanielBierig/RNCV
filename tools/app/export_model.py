@@ -32,7 +32,7 @@ def main():
                {"choke_arm_position": "under_chin", "rnc_style": "figure_four", "choking_hand_tucked": "True",
                 "defender_two_on_one": "True", "opponent_flattened": "True"}):
         x = m.encode(st, 0.0, 0.0)
-        refs.append({"state": st, "finish": sm.predict(beta, x, sample=False), "squeeze": sm.squeeze(sm.encode(st), sm.SQUEEZE_V06)})
+        refs.append({"state": st, "finish": sm.predict(beta, x, sample=False), "squeeze": sm.squeeze(sm.state_features(st), sm.SQUEEZE_V06)})
     out = {
         "model": "v0.8b", "n_attempts": len(rows), "n_fights": len({r["fight_id"] for r in rows}),
         "feats": m.FEATS, "beta": [float(b) for b in beta], "mult": mult,

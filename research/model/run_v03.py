@@ -22,7 +22,7 @@ def cards(name):
 def run(card_file, fatigue):
     sm.USE_FATIGUE = fatigue
     sm.DEEP_TWO_ON_ONE_KEEP = 1.0   # v0.3 had no deep-lock shrink; keeps this file reproducible after v0.4
-    return sm.lofo(sm.load(), cards(card_file))
+    return sm.leave_one_fight_out(sm.load(), cards(card_file))
 
 
 def sq_err(preds):
@@ -44,11 +44,11 @@ def main():
     res = {"v0.2 placeholders, no fatigue": run("priors_placeholder.csv", False),
            "v0.3 owner buckets, no fatigue": run("priors_owner.csv", False),
            "v0.3 owner buckets + fatigue": run("priors_owner.csv", True)}
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, LOFO\n")
     print(f"{'model':34s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in {"always the average": base, **res}.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:34s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     best = res["v0.3 owner buckets + fatigue"]
     for name, other in (("average", base), ("v0.2 placeholders", res["v0.2 placeholders, no fatigue"]),
@@ -56,7 +56,7 @@ def main():
         m, ci = boot_diff(best, other)
         print(f"v0.3+fatigue minus {name:18s}: {m:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]  (negative = v0.3 better)")
     print("\nCalibration, v0.3 + fatigue, at the 2-s landmark:")
-    for lo, hi, n, mp, ob in sm.calib(best):
+    for lo, hi, n, mp, ob in sm.calibration_table(best):
         lo_ci, hi_ci = sm.wilson(round(ob * n), n)
         print(f"  {lo:.1f}-{min(hi, 1):.1f}  n={n:2d}  predicted {mp:.2f}  observed {ob:.2f}  [{lo_ci:.2f}, {hi_ci:.2f}]")
 

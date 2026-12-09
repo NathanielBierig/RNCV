@@ -23,15 +23,15 @@ import detector_v2 as d2  # noqa: E402
 
 def main():
     clips = sorted(ac.clips_and_windows().items())
-    Xc, y, fight, clip, t = d2.load("_crop")
-    X = d2.context(Xc, clip)
+    Xc, y, fight, clip, t = d2.load_features("_crop")
+    X = d2.add_context(Xc, clip)
     on = np.full(len(y), -1)
     for ci, (name, info) in enumerate(clips):
         m = clip == ci
         for a, b in info["win"]:
             on[m & (t >= a) & (t <= a + 3)] = 1
             on[m & (t >= a - 8) & (t <= a - 1) & (on != 1)] = 0
-    p_att = d2.oof(X, y, fight)
+    p_att = d2.leave_one_fight_out_scores(X, y, fight)
     p_on = np.full(len(y), np.nan)
     for f in np.unique(fight):
         te, tr = fight == f, (fight != f) & (on >= 0)
@@ -42,9 +42,9 @@ def main():
     k = (on >= 0) & ~np.isnan(p_on)
     print(f"onset frames {np.sum(on == 1)}, pre-onset frames {np.sum(on == 0)}; onset vs just-before ROC-AUC "
           f"{roc_auc_score(on[k], p_on[k]):.2f} (v2 attempt score on the same frames: {roc_auc_score(on[k], p_att[k]):.2f})")
-    ps = ac.smooth(np.nan_to_num(p_att), clip, 5)
-    po = ac.smooth(np.nan_to_num(p_on), clip, 3)
-    neg_min = (y == 0).sum() / ac.FPS_S / 60
+    ps = ac.smooth_per_clip(np.nan_to_num(p_att), clip, 5)
+    po = ac.smooth_per_clip(np.nan_to_num(p_on), clip, 3)
+    neg_min = (y == 0).sum() / ac.SAMPLE_FPS / 60
     print(f"{'th':>4s} {'onset th':>8s} {'good':>5s} {'overlap':>7s} {'FA/min':>6s}")
     for th in (0.45, 0.5, 0.55, 0.6):
         for tho in (0.0, 0.5, 0.6, 0.7):

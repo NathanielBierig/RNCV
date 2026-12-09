@@ -123,11 +123,11 @@ def main():
 
     def evaluate(rows, label):
         m.D0.clear(); m.D0.update(m.round_d0(rows))
-        res = {"always the average": sm.lofo_base(rows), "v0.8": m.lofo(rows, cards)}
+        res = {"always the average": sm.leave_one_fight_out_base_rate(rows), "v0.8": m.lofo(rows, cards)}
         print(f"\n-- {label}: {len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, finishes {sum(r['outcome'] in sm.SUCCESS for r in rows)} --")
         print(f"{'model':22s} {'Brier@2s':>9s} {'all-sec':>8s} {'logloss':>8s}")
         for k, v in res.items():
-            bl, bt, ll = sm.scores(v)
+            bl, bt, ll = sm.forecast_scores(v)
             print(f"{k:22s} {bl:9.3f} {bt:8.3f} {ll:8.3f}")
         d, ci = boot_diff(res["v0.8"], res["always the average"])
         print(f"v0.8 minus average @2s: {d:+.3f} 95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")
@@ -143,7 +143,7 @@ def main():
         print(f"v0.8 minus average over every second: {np.mean(sum(dd.values(), [])):+.3f} 95% CI [{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}]")
         a, b = calib_fit(res["v0.8"])
         print(f"calibration slope b={b:.2f}, intercept a={a:+.2f}")
-        for lo, hi, n, mp, ob in sm.calib(res["v0.8"], edges=(0, .3, .5, .7, 1.0001)):
+        for lo, hi, n, mp, ob in sm.calibration_table(res["v0.8"], edges=(0, .3, .5, .7, 1.0001)):
             print(f"  bin {lo:.1f}-{min(hi,1):.1f}: n={n:3d} predicted {mp:.2f} observed {ob:.2f}")
         # variant check: do the other explore_v08 variants change the answer?
         return res
@@ -196,20 +196,20 @@ def main():
         rate_old = np.mean([r["outcome"] in sm.SUCCESS for r in old_rows])
         base = [(a, rate_old, [(1.0, rate_old)] if False else [(w, rate_old) for w, _ in s], r) for a, _, s, r in preds]
         for tag, v in (("v0.8 frozen", preds), (f"old base rate {rate_old:.2f}", base)):
-            bl, bt, ll = sm.scores(v)
+            bl, bt, ll = sm.forecast_scores(v)
             print(f"{tag:26s} Brier@2s {bl:.3f}  all-sec {bt:.3f}  logloss {ll:.3f}")
         # refit-on-all LOFO scores restricted to the same attempts
         sel = {(r["fight_id"], r["round"], r["video_time_start"]) for r in only_new}
         sub = [t for t in new_res["v0.8"] if (t[3]["fight_id"], t[3]["round"], t[3]["video_time_start"]) in sel]
         subb = [t for t in new_res["always the average"] if (t[3]["fight_id"], t[3]["round"], t[3]["video_time_start"]) in sel]
         for tag, v in (("refit LOFO (same attempts)", sub), ("LOFO average (same attempts)", subb)):
-            bl, bt, ll = sm.scores(v)
+            bl, bt, ll = sm.forecast_scores(v)
             print(f"{tag:26s} Brier@2s {bl:.3f}  all-sec {bt:.3f}  logloss {ll:.3f}")
         d, ci = boot_diff(preds, base)
         print(f"frozen v0.8 minus old base rate @2s: {d:+.3f} 95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")
         a, b = calib_fit(preds)
         print(f"calibration slope on new fights: b={b:.2f} a={a:+.2f} (n={len(preds)})")
-        for lo, hi, n, mp, ob in sm.calib(preds, edges=(0, .3, .5, .7, 1.0001)):
+        for lo, hi, n, mp, ob in sm.calibration_table(preds, edges=(0, .3, .5, .7, 1.0001)):
             print(f"  bin {lo:.1f}-{min(hi,1):.1f}: n={n:3d} predicted {mp:.2f} observed {ob:.2f}")
         y = np.array([a for a, _, _, _ in preds]); p = np.array([b_ for _, b_, _, _ in preds])
         from itertools import product

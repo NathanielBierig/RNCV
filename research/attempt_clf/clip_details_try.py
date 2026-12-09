@@ -173,12 +173,12 @@ def new_fights():
     frozen = np.array([rows[k]["fight_id"] in old for k in key])
     tr = frozen & (y >= 0) & (el >= 0) & np.array([rows[k]["attacker"] not in new_att for k in key])
     p = np.full(len(y), np.nan)
-    p[new & (y >= 0)] = ar.fit_predict(X, Xm, y, tr, new & (y >= 0))
-    f, t, s = ar.attempts(rows, key, el, p, truth)
+    p[new & (y >= 0)] = ar.train_and_score(X, Xm, y, tr, new & (y >= 0))
+    f, t, s = ar.attempt_scores(rows, key, el, p, truth)
     if not 0 < t.sum() < len(t):
         text = f"{len(t)} new attempts, all one class: no ranking score."
     else:
-        text = ar.block("New fights, scored once", ar.summary(f, t, s)).replace("under the chin", "flattened")
+        text = ar.report_section("New fights, scored once", ar.score_summary(f, t, s)).replace("under the chin", "flattened")
     (ROOT / "reports/flattened_new_fights.md").write_text(
         f"# Opponent-flattened reader on fights it never saw\n\n{text}\n", encoding="utf-8")
     print(text)
@@ -186,9 +186,9 @@ def new_fights():
 
 def run(name):
     rows, X, Xm, key, el, how, y, truth = load(name)
-    grp = ar.groups(rows, key)
+    grp = ar.attacker_groups(rows, key)
     f, t, s = ar.cross_validate(rows, X, Xm, key, el, y, truth, grp)
-    m = ar.summary(f, t, s)
+    m = ar.score_summary(f, t, s)
     # crop coverage per class: crops inside seconds 1-4 per attempt, and share of fallback crops (legs only)
     win = (el >= 1.0) & (el <= 4.0)
     cov = {}

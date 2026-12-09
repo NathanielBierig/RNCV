@@ -28,7 +28,7 @@ def table(title, key):
 
 
 def ever(r, field, values):
-    st = [r.get(field if field != "rnc_style" else "rnc_style_at_L", "")] + [v for _, k, v in sm.changes(r) if k == field]
+    st = [r.get(field if field != "rnc_style" else "rnc_style_at_L", "")] + [v for _, k, v in sm.parse_state_changes(r) if k == field]
     return any(v in values for v in st)
 
 

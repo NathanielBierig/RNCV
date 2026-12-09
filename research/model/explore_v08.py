@@ -40,7 +40,7 @@ def main():
     cards = list(csv.DictReader(open(m.HERE / "priors_v07.csv", encoding="utf-8")))
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
     sm.USE_FATIGUE = False
-    res = {"always the average": sm.lofo_base(rows), "A v0.7c (baseline)": run(rows, cards)}
+    res = {"always the average": sm.leave_one_fight_out_base_rate(rows), "A v0.7c (baseline)": run(rows, cards)}
     res["B + re-attack term"] = run(rows, cards, reattack=True)
     # C: leaner model = the dropped factors get a near-zero prior sd (shrunk to no effect)
     saved_by = dict(m.RIDGE_BY)
@@ -71,7 +71,7 @@ def main():
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, leave-one-fight-out\n")
     print(f"{'variant':38s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in res.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:38s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     print()
     for k in list(res)[2:]:

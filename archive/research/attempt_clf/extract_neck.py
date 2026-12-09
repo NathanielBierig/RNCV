@@ -45,4 +45,4 @@ if __name__ == "__main__":
     ac.CROP = True
     ac.CACHE = ac.ROOT / "data/attempt_clf/feats_neck.npz"
     ac.pair_crop = neck_crop          # extract() calls pair_crop(det, frame) for every sampled frame
-    ac.extract(ac.clips_and_windows())
+    ac.build_feature_table(ac.clips_and_windows())

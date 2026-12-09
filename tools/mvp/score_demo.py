@@ -23,7 +23,7 @@ WORD = {1: "UNDER CHIN", 0: "OVER JAW"}
 
 
 def main(name=None):
-    data, eyes = ar.load(), ad.Eyes()
+    data, eyes = ar.load_neck_crops(), ad.Eyes()
     rows, truth = data[0], data[6]
     clips = ad.clips_on_disk(rows)
     name = name or next(n for n, ks in clips.items() if {0, 1} <= {truth.get(k, -1) for k in ks})
@@ -41,7 +41,7 @@ def main(name=None):
     other = np.array([rows_[k]["fight_id"] != fight for k in key])
     their = {k: v for k, v in truth_.items() if rows_[k]["fight_id"] != fight}
     _, _, cs = ar.cross_validate(rows_, X[other], Xm[other], key[other], el[other], y[other], their,
-                                 ar.groups(rows_, key[other]))
+                                 ar.attacker_groups(rows_, key[other]))
     margin = float(np.median(np.abs(cs - 0.5)))
 
     def call(vals):

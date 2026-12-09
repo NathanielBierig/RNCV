@@ -52,7 +52,7 @@ def load(folder, only=None):
 
 
 def cv_probs(rows, X, Xm, key, el, y, C):
-    grp = ar.groups(rows, key)
+    grp = ar.attacker_groups(rows, key)
     p = np.full(len(y), np.nan)
     for g in np.unique(grp):
         te = (grp == g) & (y >= 0)

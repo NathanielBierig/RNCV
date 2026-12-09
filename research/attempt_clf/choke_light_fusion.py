@@ -57,9 +57,9 @@ print(N, "frames,", len(fights), "fights", {k: int((kind == k).sum()) for k in (
 sys.path.insert(0, str(ROOT / "research/attempt_clf"))
 sys.argv.append("--crop")
 import detector_v2 as d2  # noqa: E402
-DX, Dy, Dfight, Dclip, _ = d2.load("_crop")
+DX, Dy, Dfight, Dclip, _ = d2.load_features("_crop")
 Dnames = list(np.load(ROOT / "data/attempt_clf/feats_crop.npz")["names"])
-DXc = d2.context(DX, Dclip)
+DXc = d2.add_context(DX, Dclip)
 
 det_c = np.full(N, np.nan)       # cached score (centred ~2 s average)
 det_p = np.full(N, np.nan)       # past-only: raw probability, trailing 5-frame mean
@@ -81,7 +81,7 @@ for c in sorted(set(clip)):
     tr = Dfight != g
     clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(DXc[tr], Dy[tr])
     cc = np.load(ROOT / "data/attempt_clf/clips_crop" / f"{c}.npz")
-    raw = clf.predict_proba(d2.context(cc["X"], np.zeros(len(cc["t"]), int)))[:, 1]
+    raw = clf.predict_proba(d2.add_context(cc["X"], np.zeros(len(cc["t"]), int)))[:, 1]
     cen = np.convolve(raw, np.ones(5) / 5, mode="same")
     check[c] = float(np.abs(cen - cache["p"]).max()) if len(cen) == len(cache["p"]) else float("nan")
     cs = np.concatenate([[0], np.cumsum(raw)]); hi = np.arange(1, len(raw) + 1); lo = np.maximum(0, hi - 5)

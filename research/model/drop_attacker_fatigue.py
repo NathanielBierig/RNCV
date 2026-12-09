@@ -18,13 +18,13 @@ def main():
     cards = list(csv.DictReader(open(m.HERE / "priors_v07.csv", encoding="utf-8")))
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
     sm.USE_FATIGUE = False
-    res = {"always the average": sm.lofo_base(rows), "v0.8 (fatigue x0.6 prior)": ev.run(rows, cards)}
+    res = {"always the average": sm.leave_one_fight_out_base_rate(rows), "v0.8 (fatigue x0.6 prior)": ev.run(rows, cards)}
     m.RIDGE_BY["fatigue"] = 0.05; rc.COACH.pop("fatigue", None); rc.setup()
     res["v0.8 without attacker fatigue"] = ev.run(rows, cards)
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, leave-one-fight-out\n")
     print(f"{'model':34s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in res.items():
-        bl, bt, ll = sm.scores(v); print(f"{k:34s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
+        bl, bt, ll = sm.forecast_scores(v); print(f"{k:34s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     a, b = res["v0.8 without attacker fatigue"], res["v0.8 (fatigue x0.6 prior)"]
     d, ci = boot_diff(a, b); print(f"\nwithout minus with: {d:+.4f}  95% CI [{ci[0]:+.4f}, {ci[1]:+.4f}]")
     beta, cov = rc.fit_cov(rows, cards); i = 2 + m.FEATS.index("fatigue")

@@ -50,9 +50,9 @@ def train_detector(exclude=frozenset()):
     if not (ROOT / "data/attempt_clf/feats_crop.npz").exists():
         saved = SavedDetector(HERE / "detector_weights.json")
         return saved, d2, saved.fights
-    X, y, fight, clip, _ = d2.load("_crop")
+    X, y, fight, clip, _ = d2.load_features("_crop")
     keep = ~np.isin(fight, list(exclude))
-    clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(d2.context(X, clip)[keep], y[keep])
+    clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(d2.add_context(X, clip)[keep], y[keep])
     return clf, d2, len(np.unique(fight[keep]))
 
 
@@ -134,7 +134,7 @@ def _analyse(path, start=0.0):
         feats.append((e / e.norm(dim=-1, keepdim=True)).numpy())
     cap.release()
     X = np.concatenate(feats)
-    p = clf.predict_proba(d2.context(X, np.zeros(len(X), int)))[:, 1]
+    p = clf.predict_proba(d2.add_context(X, np.zeros(len(X), int)))[:, 1]
     p = np.convolve(p, np.ones(5) / 5, mode="same")               # ~2 s smoothing, as in the reports
     STATE["progress"] = "done"
     return {"t": [round(float(x), 2) for x in ts], "p": [round(float(x), 3) for x in p]}

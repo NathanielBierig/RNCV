@@ -20,10 +20,10 @@ def main():
     v05f = run("priors_owner_v04.csv", sm.DEEP_TWO_ON_ONE_KEEP_V04)
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V05, sm.CONSCIOUSNESS_V05
     v05 = run("priors_owner_v04.csv", sm.DEEP_TWO_ON_ONE_KEEP_V04)
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{'model (LOFO)':34s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in {"always the average": base, "v0.4": v04, "v0.5-fit": v05f, "v0.5 (owner-anchored, default)": v05}.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:34s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     m, ci = boot_diff(v05, v04)
     print(f"v0.5 minus v0.4: {m:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")

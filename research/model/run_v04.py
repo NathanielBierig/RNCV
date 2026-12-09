@@ -13,7 +13,7 @@ from run_v03 import boot_diff, cards
 
 def run(card_file, keep, fatigue=True):
     sm.USE_FATIGUE, sm.DEEP_TWO_ON_ONE_KEEP = fatigue, keep
-    return sm.lofo(sm.load(), cards(card_file))
+    return sm.leave_one_fight_out(sm.load(), cards(card_file))
 
 
 def round_gauges(rows, g=sm.CONSCIOUSNESS):
@@ -44,18 +44,18 @@ def main():
     v03 = run("priors_owner.csv", 1.0)
     v04 = run("priors_owner_v04.csv", sm.DEEP_TWO_ON_ONE_KEEP_V04)
     v04_noshrink = run("priors_owner_v04.csv", 1.0)
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, LOFO\n")
     print(f"{'model':40s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in {"always the average": base, "v0.3 (buckets + C10 card + fatigue)": v03,
                  "v0.4 without the deep-lock shrink": v04_noshrink, "v0.4 (shrink 25%, fatigue prior only)": v04}.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:40s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     for name, other in (("average", base), ("v0.3", v03)):
         m, ci = boot_diff(v04, other)
         print(f"v0.4 minus {name:8s}: {m:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]  (negative = v0.4 better)")
     print("\nCalibration, v0.4, at the 2-s landmark:")
-    for lo, hi, n, mp, ob in sm.calib(v04):
+    for lo, hi, n, mp, ob in sm.calibration_table(v04):
         a, b = sm.wilson(round(ob * n), n)
         print(f"  {lo:.1f}-{min(hi, 1):.1f}  n={n:2d}  predicted {mp:.2f}  observed {ob:.2f}  [{a:.2f}, {b:.2f}]")
 

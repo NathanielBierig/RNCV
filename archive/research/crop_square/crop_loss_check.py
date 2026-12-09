@@ -112,9 +112,9 @@ def main():
         want = {round(float(t), 3): int(y) for t, y in zip(d["t"][m], d["y"][m])}
         seen, n0 = [0, 0], len(rows)
         cap = cv2.VideoCapture(str(ac.clip_path(name)))
-        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.FPS_S)))
+        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.SAMPLE_FPS)))
         i = 0
-        for lo, hi in ac.spans(clips[name]):     # same frame walk as attempt_clf._extract_new
+        for lo, hi in ac.spans_to_extract(clips[name]):     # same frame walk as attempt_clf._extract_new
             if lo > 0:
                 cap.set(cv2.CAP_PROP_POS_MSEC, lo * 1000)
             while True:

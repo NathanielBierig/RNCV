@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/attempt_clf"))
 import attempt_clf as ac  # noqa: E402
 
-FPS = ac.FPS_S
+FPS = ac.SAMPLE_FPS
 
 
 def oof_scores(X, y, fight):
@@ -59,7 +59,7 @@ def main():
     X, y, fight, clip, t = d["X"], d["y"], d["fight"], d["clip"], d["t"]
     p = oof_scores(X, y, fight)
     ok = ~np.isnan(p)
-    ps = ac.smooth(np.nan_to_num(p), clip, int(round(2 * FPS)) | 1)
+    ps = ac.smooth_per_clip(np.nan_to_num(p), clip, int(round(2 * FPS)) | 1)
     clips = sorted(ac.clips_and_windows().items())
     print(f"{len(clips)} clips; {ok.sum()} held-out frames; negative footage {((y == 0) & ok).sum() / FPS / 60:.1f} min")
     print(f"{'th_on':>5s} {'recall':>7s} {'on-time(|d|<=2s)':>16s} {'good(IoU>=.3,|d|<=2s)':>22s} {'false alarms/min neg':>21s} {'median delay s':>15s}")

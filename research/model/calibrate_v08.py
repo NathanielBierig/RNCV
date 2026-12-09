@@ -63,10 +63,10 @@ def main():
         q = 1 / (1 + math.exp(-(aa + bb * logit(p))))
         segs_c = [(ww, 1 / (1 + math.exp(-(aa + bb * logit(pp))))) for ww, pp in segs]
         cal.append((yy, q, segs_c, r))
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{'model':34s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in (("always the average", base), ("v0.8", preds), ("v0.8 + recalibration (nested)", cal)):
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:34s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     d, ci = boot_diff(cal, preds)
     print(f"\nrecalibrated minus v0.8: {d:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")

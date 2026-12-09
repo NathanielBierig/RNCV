@@ -72,7 +72,7 @@ def main():
     sm.SQUEEZE, sm.CONSCIOUSNESS = sm.SQUEEZE_V06, sm.CONSCIOUSNESS_V06
     sm.USE_FATIGUE = False
     keep0 = sm.DEEP_TWO_ON_ONE_KEEP
-    res = {"always the average": sm.lofo_base(rows)}
+    res = {"always the average": sm.leave_one_fight_out_base_rate(rows)}
     use_mu = False; res["v0.7"] = m.lofo(rows, cards)
     use_mu = True; res["v0.7 + coach priors"] = m.lofo(rows, cards)
     sm.DEEP_TWO_ON_ONE_KEEP = 0.40; res["v0.7 + coach priors + coach deep-lock 40%"] = m.lofo(rows, cards)
@@ -80,7 +80,7 @@ def main():
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, leave-one-fight-out\n")
     print(f"{'model':44s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in res.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:44s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     for k in list(res)[2:]:
         d, ci = boot_diff(res[k], res["v0.7"])

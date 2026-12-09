@@ -100,14 +100,14 @@ def segments(r, dfat=None):
     Squeeze strength still comes from the v0.6 gauge on the v0.6 encoding (its weights are unchanged)."""
     dfat = dfat_of(r) if dfat is None else dfat
     dur = sm.duration(r)
-    cuts = sorted({0.0, dur, *[t for t, _, _ in sm.changes(r) if 0 < t < dur], *np.arange(sm.GRID, dur, sm.GRID).round(3)})
+    cuts = sorted({0.0, dur, *[t for t, _, _ in sm.parse_state_changes(r) if 0 < t < dur], *np.arange(sm.GRID, dur, sm.GRID).round(3)})
     out, G = [], 0.0
     for a, bb in zip(cuts, cuts[1:]):
         if bb <= a:
             continue
         st = sm.state_at(r, a)
         out.append((a, bb, encode(st, 1 - math.exp(-G / sm.FATIGUE_SCALE), dfat)))
-        G += (bb - a) * sm.squeeze(sm.encode(st), sm.SQUEEZE_V06)
+        G += (bb - a) * sm.squeeze(sm.state_features(st), sm.SQUEEZE_V06)
     return out
 
 
@@ -126,7 +126,7 @@ def design(rows, cards):
         if not USE_REATTACK and float(c.get("def_fatigue") or 0):
             continue
         x = np.r_[1.0, 0.0, [float(c.get(f) or 0) for f in FEATS]]
-        n0, pc = sm.card_weight(c), sm.card_p(c)
+        n0, pc = sm.card_weight(c), sm.card_finish_chance(c)
         for yy, ww in ((1.0, pc * n0), (0.0, (1 - pc) * n0)):
             X.append(x); y.append(yy); w.append(ww)
     return np.array(X), np.array(y), np.array(w)
@@ -184,19 +184,19 @@ def main():
     v07_dl = lofo(rows, cards)
     beta_dl = fit(rows, cards)
     DEF_FAT_FROM_LABELS = USE_REATTACK = False
-    base = sm.lofo_base(rows)
+    base = sm.leave_one_fight_out_base_rate(rows)
     print(f"{len(rows)} attempts, {len({r['fight_id'] for r in rows})} fights, leave-one-fight-out\n")
     print(f"{'model':46s} {'Brier@2s':>9s} {'Brier all-sec':>14s} {'logloss@2s':>11s}")
     for k, v in {"always the average": base, "v0.6": v06, "v0.7 (re-attack term off, recommended)": v07,
                  "v0.7 + re-attack term (card only)": v07_ra,
                  "v0.7 + re-attack term (card + labels)": v07_dl}.items():
-        bl, bt, ll = sm.scores(v)
+        bl, bt, ll = sm.forecast_scores(v)
         print(f"{k:46s} {bl:9.3f} {bt:14.3f} {ll:11.3f}")
     for name, other in (("v0.6", v06), ("average", base)):
         m, ci = boot_diff(v07, other)
         print(f"v0.7 minus {name:7s}: {m:+.3f}  95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")
     print("\nCalibration, v0.7, at the 2-s landmark:")
-    for lo, hi, n, mp, ob in sm.calib(v07):
+    for lo, hi, n, mp, ob in sm.calibration_table(v07):
         a, bb = sm.wilson(round(ob * n), n)
         print(f"  {lo:.1f}-{min(hi, 1):.1f}  n={n:2d}  predicted {mp:.2f}  observed {ob:.2f}  [{a:.2f}, {bb:.2f}]")
 

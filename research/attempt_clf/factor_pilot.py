@@ -37,8 +37,8 @@ FACTORS = {   # name: (state key, positive values, negative values)
 
 def main():
     clips = d2.aligned_clips()
-    X, _, fight, clip, t = d2.load("_crop")
-    X = d2.context(X, clip)
+    X, _, fight, clip, t = d2.load_features("_crop")
+    X = d2.add_context(X, clip)
     rows = [r for r in csv.DictReader(open(ROOT / "phase3_labels/labels.csv", encoding="utf-8"))
             if "excluded_" not in r["notes"]]
     by_clip = {}

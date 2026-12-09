@@ -67,12 +67,12 @@ def analyse(clip, attacker):
     det = YoloPoseOnnx(ROOT / "models/rncv_pose_v1.onnx")
     clipm, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
     clipm.eval()
-    rows_, X, Xm, key, el, y, truth = ar.load()
+    rows_, X, Xm, key, el, y, truth = ar.load_neck_crops()
     other = np.array([rows_[k]["attacker"] != attacker for k in key])      # never the same attacker's fights
     tr = (y >= 0) & (el >= 0) & other
     m = ar.LogisticRegression(C=ar.C, max_iter=3000, class_weight="balanced").fit(np.vstack([X[tr], Xm[tr]]), np.r_[y[tr], y[tr]])
     _, _, cs = ar.cross_validate(rows_, X[other], Xm[other], key[other], el[other], y[other],
-                                 {k: v for k, v in truth.items() if rows_[k]["attacker"] != attacker}, ar.groups(rows_, key[other]))
+                                 {k: v for k, v in truth.items() if rows_[k]["attacker"] != attacker}, ar.attacker_groups(rows_, key[other]))
     margin = float(np.median(np.abs(cs - 0.5)))
     cap = cv2.VideoCapture(str(clip))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0

@@ -277,8 +277,8 @@ def score():
     for r in labs: cfights[r["video_url"]].add(r["fight_id"])
     ct = clean_test_clips()
     ct_fights = {r["fight_id"] for r in labs if r["video_url"] in ct}
-    DX, Dy, Dfight, Dclip, _ = d2.load("_crop")
-    DC = d2.context(DX, Dclip)
+    DX, Dy, Dfight, Dclip, _ = d2.load_features("_crop")
+    DC = d2.add_context(DX, Dclip)
     assert not (set(Dfight) & ct_fights), set(Dfight) & ct_fights
     dcache = {}
     def det_for(lo):
@@ -309,7 +309,7 @@ def score():
         dts, dls = [], []
         for si in sorted(set(z["dspan"].tolist())):  # detector: own context per span, centred 5-frame smoothing, live gate
             m = z["dspan"] == si
-            p = det.predict_proba(d2.context(z["dX"][m], np.zeros(m.sum(), int)))[:, 1]
+            p = det.predict_proba(d2.add_context(z["dX"][m], np.zeros(m.sum(), int)))[:, 1]
             p = np.convolve(p, np.ones(5) / 5, mode="same")
             dts.append(z["dt"][m]); dls.append(gate(z["dt"][m], p))
         dt, dl = np.concatenate(dts), np.concatenate(dls)

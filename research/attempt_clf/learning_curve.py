@@ -21,8 +21,8 @@ SHARES = (0.25, 0.5, 0.75, 1.0)
 
 
 def arm(share, seed):
-    rows, X, Xm, key, el, y, truth = ar.load()
-    grp = ar.groups(rows, key)
+    rows, X, Xm, key, el, y, truth = ar.load_neck_crops()
+    grp = ar.attacker_groups(rows, key)
     rng, p = np.random.default_rng(seed), np.full(len(y), np.nan)
     for g in np.unique(grp):
         te = (grp == g) & (y >= 0)
@@ -33,14 +33,14 @@ def arm(share, seed):
             if len(np.unique(y[tr])) == 2:
                 break
         if te.any():
-            p[te] = ar.fit_predict(X, Xm, y, tr, te)
-    _, t, s = ar.attempts(rows, key, el, p, truth)
+            p[te] = ar.train_and_score(X, Xm, y, tr, te)
+    _, t, s = ar.attempt_scores(rows, key, el, p, truth)
     return roc_auc_score(t, s)
 
 
 def detector(share, seed):
-    X, y, fight, clip, _ = d2.load("_crop")
-    Xc, rng, p = d2.context(X, clip), np.random.default_rng(seed), np.full(len(y), np.nan)
+    X, y, fight, clip, _ = d2.load_features("_crop")
+    Xc, rng, p = d2.add_context(X, clip), np.random.default_rng(seed), np.full(len(y), np.nan)
     for f in np.unique(fight):
         te = fight == f
         rest = np.unique(fight[~te])

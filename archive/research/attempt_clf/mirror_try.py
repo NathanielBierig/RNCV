@@ -28,8 +28,8 @@ def backfill():
             todo[name] = info
     print("re-extracting", len(todo), "clips with mirrors", flush=True)
     if todo:
-        ac._extract_new(todo, per)
-    ac.extract(clips)                      # rebuild the combined cache from the per-clip files
+        ac.extract_clip_features(todo, per)
+    ac.build_feature_table(clips)                      # rebuild the combined cache from the per-clip files
     return per
 
 
@@ -51,7 +51,7 @@ def main():
         ok = (j < len(c["t"])) & (np.abs(c["t"][np.clip(j, 0, len(c["t"]) - 1)] - t[idx]) < 1e-3)
         Xm[idx[ok]] = c["Xm"][j[ok]]
     has = ~np.isnan(Xm).any(1)
-    C, Cm = d2.context(X, clip), d2.context(np.where(has[:, None], Xm, X), clip)
+    C, Cm = d2.add_context(X, clip), d2.add_context(np.where(has[:, None], Xm, X), clip)
     p0, p1 = np.full(len(y), np.nan), np.full(len(y), np.nan)
     for f in np.unique(fight):
         te = fight == f

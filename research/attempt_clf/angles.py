@@ -61,7 +61,7 @@ def cuts(X, clip, q=97):
 
 
 def main():
-    X, y, fight, clip, t = d2.load("_crop")
+    X, y, fight, clip, t = d2.load_features("_crop")
     T = text_features()
     sims = X @ T.T                                       # zero-shot similarity to each shot description
     shot = cuts(X, clip)
@@ -77,18 +77,18 @@ def main():
     print()
     clips = d2.aligned_clips()
     variants = {
-        "v2 baseline (context across cuts)": (d2.context(X, clip), {}),
-        "v2 + cut-aware context": (d2.context(X, shot), {}),
-        "v2 + shot-type features": (np.hstack([d2.context(X, clip), sims * 10]), {}),
-        "v2 + cut-aware + shot-type": (np.hstack([d2.context(X, shot), sims * 10]), {}),
+        "v2 baseline (context across cuts)": (d2.add_context(X, clip), {}),
+        "v2 + cut-aware context": (d2.add_context(X, shot), {}),
+        "v2 + shot-type features": (np.hstack([d2.add_context(X, clip), sims * 10]), {}),
+        "v2 + cut-aware + shot-type": (np.hstack([d2.add_context(X, shot), sims * 10]), {}),
         "shot-type features only (7 numbers)": (sims * 10, {}),
     }
     print(f"{'variant':38s} {'ROC':>5s} {'ROC sm':>6s} {'PR':>5s} | {'good win':>8s} {'overlap':>7s} {'FA/min':>6s}")
     for k, (F, kw) in variants.items():
-        p = d2.oof(F, y, fight, **kw)
+        p = d2.leave_one_fight_out_scores(F, y, fight, **kw)
         ok = ~np.isnan(p)
-        ps = ac.smooth(np.nan_to_num(p), clip, 5)
-        g, h, fa, th = d2.events(p, y, clip, t, clips)
+        ps = ac.smooth_per_clip(np.nan_to_num(p), clip, 5)
+        g, h, fa, th = d2.best_event_scores(p, y, clip, t, clips)
         print(f"{k:38s} {roc_auc_score(y[ok], p[ok]):5.3f} {roc_auc_score(y[ok], ps[ok]):6.3f} "
               f"{average_precision_score(y[ok], p[ok]):5.3f} | {g:8.2f} {h:7.2f} {fa:6.2f}", flush=True)
 

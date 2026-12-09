@@ -113,9 +113,9 @@ def extract(only):
                     feats[v].append(enc(batch[v])); batch[v] = []
 
         cap = cv2.VideoCapture(str(ac.clip_path(name)))
-        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.FPS_S)))
+        step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / ac.SAMPLE_FPS)))
         i = 0
-        for lo, hi in ac.spans(clips[name]):         # same frame walk as attempt_clf._extract_new
+        for lo, hi in ac.spans_to_extract(clips[name]):         # same frame walk as attempt_clf._extract_new
             if lo > 0:
                 cap.set(cv2.CAP_PROP_POS_MSEC, lo * 1000)
             while True:
@@ -164,7 +164,7 @@ def paired_bootstrap(ps, y, fight):
 def score():
     import detector_v2 as d2
     from sklearn.metrics import average_precision_score, roc_auc_score
-    X, y, fight, clip, t = d2.load("_crop")
+    X, y, fight, clip, t = d2.load_features("_crop")
     names = np.load(ROOT / "data/attempt_clf/feats_crop.npz")["names"]
     keep = np.zeros(len(y), bool)
     Xv = {v: np.zeros((len(y), X.shape[1]), np.float32) for v in VARIANTS + ["current_re"]}
@@ -187,7 +187,7 @@ def score():
     sets = {"current (cached, middle square)": X[keep]}
     sets.update({f"{v}": Xv[v][keep] for v in VARIANTS})
     sets["current + head (side by side)"] = np.hstack([X[keep], Xv["head"][keep]])
-    ps = {k: d2.oof(d2.context(v, clip), y, fight) for k, v in sets.items()}
+    ps = {k: d2.leave_one_fight_out_scores(d2.add_context(v, clip), y, fight) for k, v in sets.items()}
     ok = np.all([~np.isnan(p) for p in ps.values()], axis=0)
     ps = {k: p[ok] for k, p in ps.items()}
     y, fight = y[ok], fight[ok]

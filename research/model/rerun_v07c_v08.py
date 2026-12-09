@@ -139,8 +139,8 @@ def table(title, models):
     print(f"\n-- {title} --")
     print(f"{'model':34s} {'n':>4s} {'fin':>4s} {'Brier@2s':>9s} {'every-s':>8s} {'2s-before-end':>14s} {'logloss':>8s} {'slope':>6s} {'AUC':>5s}")
     for k, (a2, be) in models.items():
-        bl, bt, ll = sm.scores(a2)
-        bend = sm.scores(be)[0] if be else float("nan")
+        bl, bt, ll = sm.forecast_scores(a2)
+        bend = sm.forecast_scores(be)[0] if be else float("nan")
         try:
             sl = R.calib_fit(a2)[1] if be else float("nan")
         except Exception:
@@ -234,7 +234,7 @@ def main():
 
     print("\n== 3. All usable attempts, LOFO ==")
     m.D0.clear(); m.D0.update(m.round_d0(rows))
-    avg = (sm.lofo_base(rows), None)
+    avg = (sm.leave_one_fight_out_base_rate(rows), None)
     sb = (src_base(rows), None)
     res = {}
     for kind, keep in (("v0.8", 0.50), ("v0.7c", 0.50), ("v0.8", 0.25), ("v0.7c", 0.25), ("v0.8", 1.00), ("v0.8", 0.70)):
@@ -258,7 +258,7 @@ def main():
         fl_rows = lambda t: [q for q in t if fl(q[3]) == 1]
         print(f" AUC inside finish-list rows only: v0.8 {auc(fl_rows(S(res[('v0.8', 0.50)])[0])):.2f}, "
               f"v0.7c {auc(fl_rows(S(res[('v0.7c', 0.50)])[0])):.2f}  (n={len(fl_rows(S(res[('v0.8', 0.50)])[0]))})")
-        for lo, hi, n, mp, ob in sm.calib(S(res[("v0.8", 0.50)])[0], edges=(0, .3, .5, .7, 1.0001)):
+        for lo, hi, n, mp, ob in sm.calibration_table(S(res[("v0.8", 0.50)])[0], edges=(0, .3, .5, .7, 1.0001)):
             print(f"  v0.8 calibration bin {lo:.1f}-{min(hi, 1):.1f}: n={n:3d} predicted {mp:.2f} observed {ob:.2f}")
 
     print("\n== 4. Secondary: frozen fit on the old snapshot, scored on the newer attempts (keep 0.50) ==")
