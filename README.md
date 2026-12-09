@@ -76,7 +76,7 @@ On fights it never saw, positions the model rated ~80% finished ~80% of the time
 | [tools/](tools/) | Labeler, demo videos, local app, clip fetching and checks |
 | [src/](src/) | Pose, two-fighter tracking, referee filter |
 | [reports/](reports/) | Every result as markdown ([older VICOS side experiment](reports/vicos_baseline/)) |
-| [docs/](docs/) | [Roadmap](docs/ROADMAP.md), [model spec](docs/MODEL_SPEC.md), [how-tos](docs/OPERATIONS.md), [code map](docs/CODE_TOUR.md); working notes in [docs/internal/](docs/internal/) |
+| [docs/](docs/) | [Roadmap](docs/ROADMAP.md), [model spec](docs/MODEL_SPEC.md), [how-tos](docs/OPERATIONS.md), [code map](docs/CODE_TOUR.md), [decision log](docs/internal/DECISIONS.md) |
 | [archive/](archive/) | Parked tools and old notes |
 | `data/`, `models/` | Local only (git-ignored): clips, datasets, weights |
 

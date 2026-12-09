@@ -17,4 +17,4 @@
 - Clip only the attempt (about 10 s before the start to the end). No full fights.
 - Pose runs on the **laptop CPU** for these clips (RTMO-m via rtmlib/ONNX; expect about 1–3 fps, an estimate to measure in Phase 2b). A 40 s attempt clip at 30 fps is 1,200 frames, so a few minutes per clip. Kaggle GPU is only for non-UFC data (e.g. VICOS).
 - Only **derived data** is kept in the repo and shared: keypoints, timestamps, labels, stats, plots.
-- The overlay demo on UFC clips stays private (portfolio interviews, shown live). Public posts use only derived visuals, e.g. skeleton-only renders on a blank background plus charts.
+- The overlay demo on UFC clips stays private and is only shown live. Public posts use only derived visuals, e.g. skeleton-only renders on a blank background plus charts.

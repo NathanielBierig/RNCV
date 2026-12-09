@@ -1,6 +1,6 @@
 # RNCV code map: what to learn, in order (2026-12-02)
 
-For someone who knows BJJ and Python but is new to computer vision. Read the files in this order. Current results:
+A guided reading order for the code, for readers who know Python; no computer-vision background assumed. Read the files in this order. Current results:
 [reports/CV_RESULTS.md](../reports/CV_RESULTS.md).
 
 ```

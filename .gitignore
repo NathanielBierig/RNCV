@@ -17,3 +17,16 @@ phase3_labels/raw_sources/*.csv
 phase3_labels/cache/
 reports/oof_*.csv
 .claude/
+
+# Private working notes (kept locally, not public; issue #20)
+CLAUDE.md
+learning/
+docs/agents/
+docs/internal/*
+!docs/internal/DECISIONS.md
+!docs/internal/PLAN.md
+archive/venture/
+archive/docs/PODCAST_*.md
+archive/notes/NEXT_SESSION.md
+archive/notes/HANDOFF_BACK_CONTROL_QUEUE.md
+archive/notes/FINDABLE_TOP18.md
