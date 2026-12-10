@@ -28,7 +28,7 @@ These five pieces were in PREREG (§2, §7, A6, A7) but `prereg_analysis.py` nev
 - ⚑ **A6 check:** every row of the 13 labeled fights whose `fight_id` is in `labeling_queue_long.csv` is dropped (whole fights, whatever their `found_via`). Neither random-subset fight is in that file, so the base rate is the same either way. The A6 check of the primary model is a re-fit on that subset. The primary result above is unchanged.
 
 **Caveats to read with the numbers:**
-- **Base rate:** only 2 of the 9 eligible random-subset fights had usable video (Figueiredo–Moreno, Maia–Askren). The other 7 had none, and the tenth draw was a women's fight, out of scope under A1. Those 2 are exactly the 2 drawn fights that ended in an RNC finish, so each usable fight holds at least one finish by construction. The 40% below is therefore pushed **upward**, and it rests on 5 attempts in 2 fights. It is not an honest base rate.
+- **Base rate:** only 2 of the 9 eligible random-subset fights had usable video (Figueiredo–Moreno, Maia–Askren). The other 7 had none, and the tenth draw was a women's fight, out of scope under A1. Those 2 are exactly the 2 drawn fights that ended in an RNC finish, so each usable fight holds at least one finish by construction. Any rate from them is therefore pushed **upward**, and it would rest on 5 attempts in 2 fights, so the base rate is reported as not measurable (section 3 below; corrected 2026-12-10, owner).
 - **H4:** the 16 one-arm attempts (rank 0) finished 0 times, which drives much of the per-step estimate. The A7 test does not separate one-arm chokes from the step from mid-grips to figure-four. The interval is wide, and the test is on 51 attempts, not the 75 A7 planned.
 - **A6:** H1 is not robust to dropping the long-control fights: the primary model gives OR 2.96 with lower bound 0.95, inconclusive, with only 25 failures left (13 of 38 are gone). The direction and size barely change, so much of this is lost precision. In the same subset the hazard model's H1 still clears 1, at 2.29 [1.05, 5.52].
 
@@ -76,11 +76,11 @@ n = 31 new attempts, 16 finishes. Finishes / attempts by rank: 0 (one arm, short
 
 ### 3. Base finish rate from the random subset (§2)
 
-2 finishes in 5 RNC attempts from 2 fights: **40%** (exact 95% interval 5%–85%).
+**Not measurable.** Only 2 of the 9 eligible random-subset fights had usable video, and they are the only 2 drawn fights that ended in an RNC finish, so any rate from them runs high by construction (5 attempts in 2 fights). No rate is shown.
 
-*A6 check, without the 13 long-control fights:*
+*A6 check, without the 13 long-control fights:* the same (neither random-subset fight is a long-control fight).
 
-2 finishes in 5 RNC attempts from 2 fights: **40%** (exact 95% interval 5%–85%).
+*Corrected 2026-12-10, owner: the base rate is reported as not measurable, with no rate shown. The script's printed rate is superseded.*
 
 ### 4. Sensitivity (d): primary model + selected-vs-random indicator (side check only)
 
