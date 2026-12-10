@@ -92,7 +92,7 @@
   <header>
     <div class="eyebrow">RNCV · UFC rear-naked chokes · model v0.8b</div>
     <h1>RNC Finish Explorer</h1>
-    <p class="lede">Set the position of a rear-naked choke and press play. Two numbers react: the attacker's <b>finish chance</b>, from a model that mixes expert estimates with 116 hand-labeled UFC attempts, and the defender's <b>HP</b>, a blood-flow model that empties after about 9 seconds of a full squeeze. No fight footage here: you are the eyes.</p>
+    <p class="lede">Set the position of a rear-naked choke and press play. Two numbers react: the attacker's <b>finish chance</b>, from a model that mixes expert estimates with 148 hand-labeled UFC attempts, and the defender's <b>HP</b>, a blood-flow model that empties after about 9 seconds of a full squeeze. No fight footage here: you are the eyes.</p>
   </header>
 
   <div class="stage">
@@ -146,8 +146,8 @@
   <section class="card notes">
     <div>
       <h2>How the finish chance works</h2>
-      <p>Each visible detail multiplies the odds of a finish. The model starts from expert estimates and a published-evidence review, then 116 hand-labeled UFC attempts from 60 fights pull the numbers toward what actually happened.</p>
-      <p>Tested on fights it never saw (116 attempts), it is <b>only slightly better than guessing the average</b> from a single snapshot (Brier 0.217 vs 0.251), and clearly better when it follows the position as it changes (0.202 vs 0.251). Part of that gain may come from how the rounds were picked, not from reading positions. Its low numbers run too low: when it says about 20%, roughly a third of those attempts finished.</p>
+      <p>Each visible detail multiplies the odds of a finish. The model starts from expert estimates and a published-evidence review, then 148 hand-labeled UFC attempts from 74 fights pull the numbers toward what actually happened.</p>
+      <p>Tested on fights it never saw (148 attempts), it is <b>clearly better than guessing the average</b> from a single snapshot (Brier 0.200 vs 0.245), and also when it follows the position as it changes (0.190 vs 0.245). It only ties a simple baseline that ignores the position details (0.191), and part of the gain may come from how the rounds were picked, not from reading positions. Its numbers are slightly too extreme (calibration slope 0.83, where 1.0 is perfect).</p>
     </div>
     <div>
       <h2>How HP works</h2>
