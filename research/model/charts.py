@@ -1,4 +1,5 @@
-"""README science charts for finish model v0.8b, on the 116 attempts it was fit on (v08b_labels.py snapshot).
+"""README science charts for finish model v0.8b, on the attempts it was fit on (v08b_labels.py snapshot: 142 usable since the
+2026-12-10 refit; the 116-attempt versions are kept as docs/media/*_v08b_116.png).
 
     python research/model/charts.py
 

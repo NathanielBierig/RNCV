@@ -19,6 +19,8 @@ import state_model as sm  # noqa: E402
 
 def main():
     rc.setup()                                     # v0.8: lean + coach priors
+    import v08b_labels
+    sm.load = v08b_labels.load                     # the v0.8b label snapshot (same as check_screens.py, demo.py, charts.py)
     rows = sm.load()
     m.D0.update(m.round_d0(rows))
     cards = list(csv.DictReader(open(m.HERE / "priors_v07.csv", encoding="utf-8")))

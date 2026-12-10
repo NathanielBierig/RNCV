@@ -15,6 +15,46 @@ Sensitivity (b) unclear = 1 (n = 85): H1 OR 3.28 [1.26, 9.20] SUPPORTED; H2 OR 0
 
 Sensitivity (c) without cut_out (n = 82): H1 OR 4.42 [1.61, 13.38] SUPPORTED; H2 OR 0.54 [0.19, 1.43] inconclusive; H3 OR 2.23 [0.81, 6.68] inconclusive
 
+## Dated correction (2026-12-10): duplicates removed and one label re-graded
+
+The table above is the confirmatory run **as it was run** (2026-12-09, commit `d7b7b20`), and it stays the record. Two
+problems were found afterwards, both **after the results had been seen**:
+
+- **Six attempts were in the data twice.** The 2 random-subset fights with video (Figueiredo–Moreno R3, Maia–Askren R3)
+  had already been labeled from the finish list, and were labeled again on 2026-12-09 from other video files (rows
+  37–39 and 53–54 = rows 151–155). A Poirier–Saint Denis R1 attempt was also in twice (rows 74 and 78), although the
+  2026-11-22 cleanup meant to drop it. PREREG §2 counts attempts "duplicates removed"; `prereg_analysis.py` did not.
+  The owner chose to keep the random-subset copies, as the better-labeled ones, and drop the finish-list copies and
+  row 78. Keeping the finish-list copies instead gives n = 77, H1 ×3.33 [1.20, 10.00], also supported.
+- **Oliveira–Gamrot R2 was re-graded** by the owner on the replay review (commit `74adc90`): the attempt starts 6.6 s
+  later, and at the 2-s mark it is a one-arm choke over the jaw (it was labeled arm under the chin + wrist grip), so it
+  leaves the primary model.
+
+Counts: 154 labeled RNC attempts → **148 unique** → 78 in the primary model (its own eligibility rules).
+
+Primary model, corrected: n = 78 attempts, 42 finishes, 43 attackers.
+
+| Term | Odds ratio | 95% profile CI | Cluster bootstrap 95% (by attacker) | Verdict (§8) |
+|---|---|---|---|---|
+| H1 arm under the chin | 3.51 | 1.29–10.37 | 1.23–18.11 | SUPPORTED |
+| H2 strong legs | 0.68 | 0.25–1.77 | 0.22–1.52 | inconclusive |
+| H3 defender two-on-one | 2.05 | 0.76–5.88 | 0.71–8.87 | inconclusive |
+| round time left (per min) | 0.88 | 0.70–1.08 | 0.58–1.08 | adjustment |
+
+Sensitivity (b) unclear = 0 (n = 80): H1 OR 3.96 [1.47, 11.69] SUPPORTED; H2 OR 0.69 [0.26, 1.79] inconclusive; H3 OR 1.82 [0.69, 5.11] inconclusive
+
+Sensitivity (b) unclear = 1 (n = 80): H1 OR 2.95 [1.12, 8.36] SUPPORTED; H2 OR 0.76 [0.29, 1.92] inconclusive; H3 OR 1.57 [0.61, 4.19] inconclusive
+
+Sensitivity (c) without cut_out (n = 77): H1 OR 3.95 [1.42, 12.08] SUPPORTED; H2 OR 0.57 [0.20, 1.53] inconclusive; H3 OR 2.44 [0.87, 7.42] inconclusive
+
+H4 grip ladder, corrected (rows 75 onward, row 78 dropped): n = 50 new attempts, 18 finishes; one arm 0/15, palm-to-palm
+/ gable / wrist pull 5/16, figure-four 13/19. H4 grip rank, per step ×6.38 [2.44, 22.41], **SUPPORTED**; arm under the
+chin (held fixed) ×3.67 [0.89, 17.52].
+
+- **Every verdict is the same.** H1 shrinks from ×3.91 to ×3.51 and stays supported; H4 from ×6.58 to ×6.38.
+- Not re-run on the corrected data: the hazard model, sensitivity (d) and the A6 check below, and the exploratory
+  sections. They are as run on 2026-12-09. The base rate is unaffected (it uses the random-subset copies, which are kept).
+
 ## Pre-specified analyses coded after the primary result was seen (2026-12-09)
 
 These five pieces were in PREREG (§2, §7, A6, A7) but `prereg_analysis.py` never coded them. They were coded on 2026-12-09, after the primary result above had been seen, in `research/rnc_science/prereg_secondary.py`, which imports the primary script's own exclusions, codings, Firth fit and profile CI, so the exclusions are identical. The rules come from PREREG. Nothing was tuned and no factor was added. The script passed a self-test on simulated data (`prereg_secondary_selftest.txt`). It then printed sample sizes only, and ran once on the real labels (commit `d7b7b20`). Cross-check: the hazard sample minus its 2 bell rows equals the primary sample (83 attempts, 45 finishes).
