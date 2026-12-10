@@ -2,12 +2,6 @@
 
 *Final report (issue #24), 2026-12-10. Labeling closed on 2026-12-09 at 154 labeled attempts, and the pre-registered test ran once that day ([results](../../reports/prereg_analysis.md)). Code, labels and figures are in this repository. No UFC footage is included or redistributed.*
 
-> **Draft status (remove before release)**
-> - 🟢 Written: every section, including the confirmatory results (§6.1) and the discussion (§11).
-> - Numbers are copied from the one file where each lives and cite it. When those files change, this report follows them.
-
----
-
 > **In plain words.**
 > - A rear-naked choke (RNC) is the UFC's most common submission. Coaches agree on what makes one work: the arm under the chin, a locked grip, the legs controlling the body, and winning the hand fight. Nobody had counted which of these actually decides the finish.
 > - We wrote down four predictions and the exact test before labeling any fight, then hand-labeled every choke attempt in the chosen rounds, pausing the video 2 seconds in so the label couldn't be swayed by how it ended.
@@ -24,13 +18,13 @@
 
 **Results.** Odds multipliers with 95% intervals ([results](../../reports/prereg_analysis.md)):
 - **H1, arm under the chin: supported**, ×3.51 [1.29, 10.37] after the correction (as run: ×3.91 [1.46, 11.44]). It held in the pre-registered checks (a)–(d) and in a second-by-second model (×2.34 [1.11, 5.43], as run).
-- **H2, strong leg control: inconclusive**, ×0.64 [0.24, 1.64].
-- **H3, defender's two-on-one: inconclusive**, ×1.87 [0.70, 5.29]. Like H2, it leans opposite to the prediction, without a clear result.
+- **H2, strong leg control: inconclusive**, ×0.68 [0.25, 1.77].
+- **H3, defender's two-on-one: inconclusive**, ×2.05 [0.76, 5.88]. Like H2, it leans opposite to the prediction, without a clear result.
 - **H4, grip ladder: supported**, ×6.38 per step [2.44, 22.41] after the correction (as run ×6.58 [2.54, 22.92]), mainly because one-arm chokes in that sample never finished (0 of 15).
-- **Base finish rate: not measurable**: only 2 of 9 randomly drawn fights had video.
+- **Base finish rate: not measurable** (only 2 of 9 randomly drawn fights had video).
 - Two hints, found in the same data and not tested: figure-four vs other two-hand grips (×3.39 [1.22, 9.92]) and the arm followed every second (×2.87 [1.28, 7.63]).
 
-**Applied model and video.** A replay finish model that blends expert estimates with the labels beats always guessing the average when it follows the position as it changes, but a guess that knows only how each round was picked does better still. A back-attack detector finds back attacks well above chance (frame ROC-AUC 0.79, 58 fights); detail readers are weak or at chance.
+**Applied model and video.** A replay finish model that blends expert estimates with the labels beats always guessing the average (Brier score, lower is better: 0.208 at the 2-s mark and 0.195 following the position, vs 0.246). But it only ties a simple guess that knows one thing: whether the round was picked because it ends in a choke finish. A back-attack detector finds back attacks well above chance (frame ROC-AUC 0.79, 58 fights); detail readers are weak or at chance.
 
 **Conclusion.** Of the details coaches name, two clearly go with finishing a UFC rear-naked choke: the arm under the chin, and getting the second hand on. Whether leg control or the defender's hand fight matter for a single attempt is still open. The study is small, one person coded every attempt, and the sample is rich in finishes, so these are first measurements, not final ones. A computer can't yet read these details reliably from broadcast video.
 
@@ -68,7 +62,7 @@ With many possible details and a small sample, *something* will always look impo
 
 H4 was added on 2026-11-01, after the pilot's grip rates had been seen. It is therefore tested only on attempts saved after that date, in its own model, with the arm position held fixed (A7).
 
-**Decision rule, fixed in advance (§8).** A hypothesis is *supported* if its 95% interval excludes "no effect" (an odds multiplier of ×1) in the predicted direction, *contradicted* if it excludes it in the opposite direction, and *inconclusive* otherwise. Inconclusive is a valid result. No factor is added to the primary model after seeing outcomes.
+**Decision rule, fixed in advance (PREREG §8).** A hypothesis is *supported* if its 95% interval excludes "no effect" (an odds multiplier of ×1) in the predicted direction, *contradicted* if it excludes it in the opposite direction, and *inconclusive* otherwise. Inconclusive is a valid result. No factor is added to the primary model after seeing outcomes.
 
 ### 2.2 Amendments
 
@@ -106,7 +100,7 @@ Every change after the freeze is a dated amendment at the bottom of PREREG.md, n
 
 **What the sample can and can't say.** Because most attempts come from finish-list rounds, the overall finish rate in this sample is far above the real world. **Rates should be compared with each other, never read as real-world chances.** Comparisons between details are less affected but not immune: a round ends only once, so in finish-list rounds every earlier attempt is a failure, and failures against defenders who survived the whole round are underrepresented. That is why failure rounds and the random subset matter, and why the pilot also checked each round's first attempt.
 
-**Size.** Labeling closed on 2026-12-09 at **154 labeled RNC attempts**, reaching A10's target of about 150 ([decision log](../internal/DECISIONS.md)). The pilot report covered the first 75 attempts from 43 fights. **83 attempts entered the primary model** (45 finishes, 43 attackers): one-arm chokes, attempts that end before the landmark plus 2 s, attempts ended by the bell, attempts with no round clock, attempts with an unclear code and the 2 attempts over the per-fighter cap drop out (§6.1).
+**Size.** Labeling closed on 2026-12-09 at **154 labeled RNC attempts**, reaching A10's target of about 150 ([decision log](../internal/DECISIONS.md)). The pilot report covered the first 75 attempts from 43 fights. **83 attempts entered the primary model** (45 finishes, 43 attackers; 78 after the dated correction, §6.1): one-arm chokes, attempts that end before the landmark plus 2 s, attempts ended by the bell, attempts with no round clock, attempts with an unclear code and the 2 attempts over the per-fighter cap drop out (§6.1).
 
 ## 4. Coding
 
@@ -167,6 +161,8 @@ All numbers in this section come from [reports/prereg_analysis.md](../../reports
 
 **Primary model (H1–H3).** An odds multiplier above ×1 means more finishes, below ×1 fewer.
 
+As run on 2026-12-09:
+
 | Hypothesis | Prediction | Odds multiplier | 95% interval | Verdict |
 |---|---|---|---|---|
 | H1 arm under the chin | more finishes | **×3.91** | 1.46 to 11.44 | **supported** |
@@ -203,7 +199,7 @@ H2 and H3 stay inconclusive in every check.
 
 Each step up the ladder multiplied the odds of a finish by **×6.58 [2.54, 22.92]: supported.** Said plainly, the support comes mainly from the one-arm chokes in this sample never finishing (0 of 16). The ladder test can't separate that from the step between the middle grips and the figure-four.
 
-**Dated correction (2026-12-10).** Two problems were found after the results above had been seen. (1) Six attempts were in the data twice: the two random-subset fights with video had already been labeled from the finish list, and one Poirier–Saint Denis attempt was in twice. PREREG §2 counts attempts with duplicates removed; the analysis script did not. The owner kept the random-subset copies as the better-labeled ones. (2) The owner re-graded Oliveira–Gamrot on the replay: at the 2-s mark it is a one-arm choke over the jaw, so it leaves the primary model. With both corrections the primary model has **78 attempts** (42 finishes, 43 attackers): **H1 ×3.51 [1.29, 10.37], supported**; H2 ×0.68 [0.25, 1.77] and H3 ×2.05 [0.76, 5.88], inconclusive; H1 stays supported in checks (b) and (c). H4 on 50 attempts: ×6.38 [2.44, 22.41], supported (one arm 0 of 15). Keeping the finish-list copies instead gives H1 ×3.33 [1.20, 10.00], also supported. No verdict changes. The hazard model, check (d) and the A6 check were not re-run ([results](../../reports/prereg_analysis.md), dated correction).
+**Dated correction (2026-12-10).** Two problems were found after the results above had been seen. (1) Six attempts were in the data twice: the two random-subset fights with video had already been labeled from the finish list, and one Poirier–Saint Denis attempt was in twice. PREREG §2 counts attempts with duplicates removed; the analysis script did not. The owner kept the random-subset copies as the better-labeled ones. (2) The owner re-graded Oliveira–Gamrot on the replay: at the 2-s mark it is a one-arm choke over the jaw, so it leaves the primary model. With both corrections the primary model has **78 attempts** (42 finishes, 43 attackers): **H1 ×3.51 [1.29, 10.37], supported**; H2 ×0.68 [0.25, 1.77] and H3 ×2.05 [0.76, 5.88], inconclusive; H1 stays supported in checks (a)–(c). H4 on 50 attempts: ×6.38 [2.44, 22.41], supported (one arm 0 of 15). Keeping the finish-list copies instead gives H1 ×3.33 [1.20, 10.00], also supported. No verdict changes. The hazard model, check (d) and the A6 check were not re-run ([results](../../reports/prereg_analysis.md), dated correction).
 
 The grip at 2 s is not the whole story. Across all labeled attempts (a count, not a test), 44 started one-armed at the landmark: of the 21 that later got the second hand on, 7 finished; of the 23 that stayed one-armed, 1 did ([report](../../reports/prereg_analysis.md), one-arm section). So a choke that *stays* one-armed almost never finishes, but a one-arm start can still become a real choke. (Arm under the chin, held fixed: ×3.63 [0.88, 17.47]. Without the long-control fights, H4 stays supported: ×10.11 [2.75, 88.32], n = 31.)
 
@@ -224,7 +220,7 @@ Both are reported here on the existing attempts, with that caveat. PREREG amendm
 
 ![Figure 1. Forest plot of the confirmatory results: odds multiplier for a finish with 95% interval, log scale.](../media/forest_prereg.png)
 
-*Figure 1.* Each dot is an odds multiplier and each line its 95% interval. A line that doesn't cross the dashed ×1 line is a clear result in that direction. Black: the pre-registered tests. Grey: checks on H1. Hollow: hints found in the same data, not tests. Made by [forest_plot.py](../../research/rnc_science/forest_plot.py) from the numbers in [prereg_analysis.md](../../reports/prereg_analysis.md).
+*Figure 1.* Each dot is an odds multiplier and each line its 95% interval. A line that doesn't cross the dashed ×1 line is a clear result in that direction. Black: the pre-registered tests. Grey: checks on H1. Hollow: hints found in the same data, not tests. Made by [forest_plot.py](../../research/rnc_science/forest_plot.py) from the numbers in [prereg_analysis.md](../../reports/prereg_analysis.md), as run, before the 10 December correction; no verdict changed.
 
 ### 6.2 Pilot results (exploratory, already published)
 
@@ -267,7 +263,7 @@ Separately from the frozen study, the project built a **finish model** for repla
 
 ![Figure 4. Calibration of finish model v0.8b on held-out fights.](../media/calibration_v08b.png)
 
-*Figure 4.* On fights it never saw, attempts the model rated about 80% finished about 80% of the time. Its lowest numbers run too low: when it said about 20%, about a third finished.
+*Figure 4.* On fights it never saw, the model was close at the top: of the attempts it rated about 80%, about 80% finished. Its lower numbers are less reliable: when it said about 20%, about a third finished.
 
 **Case study.** In a replay of Pantoja vs Asakura (round 2), scored by v0.8b fitted without that fight, the finish chance sits low while the arm is over the jaw, jumps when the figure-four locks under the chin, and dips slightly when Asakura fights the hand again ([animated panel](../media/pantoja_asakura_panel.gif); the readouts come from hand labels in replay, not from the computer).
 
@@ -295,7 +291,7 @@ Off-the-shelf pose models, which find each person's joints, fail in tangled grap
 - **The detector finds back attacks, not choke starts.** It flags 41% of the footage, though only 7% is inside an attempt; only 32% of its detections touch an attempt; it makes 0.58 false positives per minute; and it does not find the start. Some of its "false positives" are probably real back control without a choke, which was rarely labeled, so the false-positive count is too high by an unknown amount.
 - **More of the same data is unlikely to help the detector:** with 25, 50, 75 and 100% of the fights it scored 0.78, 0.78, 0.79, 0.79 ([learning curve](../../reports/learning_curve.md)).
 - **The arm position reader is fragile.** Adding 5 attempts moved it from 0.75 / kappa 0.44 to 0.72 / 0.37, and its setup was chosen after a first result on these attempts.
-- **The flattened reader may partly read the camera shot:** on the same attempts the whole frame scores nearly as well as the fighter crop (0.78 vs 0.81).
+- **The flattened reader may partly read the camera shot:** on 88 of these attempts the whole frame scores nearly as well as the fighter crop (0.78 vs 0.81).
 - **Grip, legs and the defender's hands are not readable** so far.
 
 ### 8.3 Clean new-fight tests (scored once each, 2026-12-08 and 2026-12-10)
@@ -343,8 +339,8 @@ An earlier exploratory test fed image features from the first 2–6 seconds of e
 - **Broadcast views** sometimes hide the hands, and camera cuts hide parts of attempts. Some details are coded "unclear".
 - **Per-attempt scoring can't credit position retention**: leg control may keep the attacker on the back for more attempts without making any one of them likelier to finish ([pilot](PILOT_REPORT.md) §6).
 - **Unlabeled confounders:** the cage, fatigue, and damage before the back take (labeled only from A5 on, exploratory).
-- **The applied model** rests partly on expert estimates given after some labels were seen, and it was chosen on the same held-out score. A sampling-only guess beats it (§7). It is a replay tool, not evidence.
-- **The vision results** come from one coder's labels on a finish-enriched sample; the clean new-fight test had only 6 attempts.
+- **The applied model** rests partly on expert estimates given after some labels were seen, and it was chosen on the same held-out score. It only ties a guess that knows just whether the round was picked because it ends in a choke finish (§7). It is a replay tool, not evidence.
+- **The vision results** come from one coder's labels on a finish-enriched sample; the two clean new-fight tests were small (13 attempts for the light, 25 for the arm reader).
 - **Footage supply:** free official footage covers only part of the target sample; some rounds use other uploads.
 - **Men's UFC only**, 2018–2026.
 
@@ -361,9 +357,9 @@ This section separates three kinds of statement: **findings** (the pre-registere
 
 ### 11.1 What the findings say
 
-**The arm under the chin matters (H1).** It is the clearest result of the study. At the 2-s landmark, an arm under the chin went with about three and a half to four times the odds of a finish compared with an arm over the jaw (×3.51 after the correction, ×3.91 as run), and the result held in every pre-registered check and in the second-by-second model (§6.1). That fits how a blood choke works (§1): the arm under the chin reaches the arteries, while a forearm on the jawbone rests on bone. For an attacker the coaching point is old, but now it is counted: getting the arm under the chin early is the detail most clearly tied to the finish. For a defender, keeping the chin down and the arm on the jaw is the mirror image. How big the effect is remains uncertain: the interval runs from ×1.29 to ×10.37 (×1.46 to ×11.44 as run), and in a small sample a result that clears the bar tends to overstate the true size somewhat.
+**The arm under the chin matters (H1).** It is the clearest result of the study. At the 2-s landmark, an arm under the chin went with about three and a half to four times the odds of a finish compared with an arm over the jaw (×3.51 after the correction, ×3.91 as run), and the result held in checks (a)–(d) and in the second-by-second model (§6.1). That fits how a blood choke works (§1): the arm under the chin reaches the arteries, while a forearm on the jawbone rests on bone. For an attacker the coaching point is old, but now it is counted: getting the arm under the chin early is the detail most clearly tied to the finish. For a defender, keeping the chin down and the arm on the jaw is the mirror image. How big the effect is remains uncertain: the interval runs from ×1.29 to ×10.37 (×1.46 to ×11.44 as run), and in a small sample a result that clears the bar tends to overstate the true size somewhat.
 
-**Two hands beat one (H4).** The grip ladder is supported, but mainly because one-armed chokes in the H4 sample never finished. What the data say plainly is that a choke has to become a two-handed choke to finish: one-arm starts that got the second hand on finished 7 times in 21, and those that stayed one-armed once in 23 (§6.1, a count, not a test). Whether the figure-four beats the other two-hand grips is a hint (×3.39), not a finding: it was found in the same attempts that suggested it.
+**Two hands beat one (H4).** The grip ladder is supported, but mainly because one-armed chokes in the H4 sample never finished. What the data say plainly is that a choke almost always has to become a two-handed choke to finish: one-arm starts that got the second hand on finished 7 times in 21, and those that stayed one-armed once in 23 (§6.1, a count, not a test). Whether the figure-four beats the other two-hand grips is a hint (×3.39), not a finding: it was found in the same attempts that suggested it.
 
 **Legs and the two-on-one: inconclusive (H2, H3).** Neither result rules out an effect in either direction. Both estimates lean the opposite way to the prediction, which is worth noting but is not evidence against the coaching view: the intervals are wide, and the power forecast (§5) gave these two tests little chance of a clear result at this size. "Inconclusive" here means "too little data", not "no effect".
 
