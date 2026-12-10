@@ -74,7 +74,8 @@ def state_at(row, t_rel):
     """Landmark values, then G-panel changes logged up to t_rel seconds into the attempt."""
     st = {k: row.get(k, "") for k in ("choke_arm_position", "control", "defender_two_on_one", "rnc_style_at_L",
                                       "back_context", "chin_tucked", "upper_body",
-                                      "opponent_flattened", "choking_hand_tucked")}
+                                      "opponent_flattened", "choking_hand_tucked", "forearm_placement",
+                                      "squeeze_direction", "second_hand_on_traps")}
     st["rnc_style"] = st.pop("rnc_style_at_L")
     for ch in filter(None, row.get("state_changes", "").split(">")):
         try:

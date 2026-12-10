@@ -3,8 +3,10 @@
 Top: detector status (the real model: BACK ATTACK DETECTED / SCANNING) and the attacker's FINISH chance.
 Middle: the defender's HP (modeled choke dose) and an estimate of the seconds of air left. HP stops at 5 until a finish
 (tools/mvp/hp_display.py); while the model's HP is past empty, a small "running on empty" sits next to the number.
-Bottom half: big factor boxes that land with a "boom" when the position changes. Colour = how much the current
-model says the factor matters: gold = very helpful (x3+), purple = helpful (x1.5+), blue = small, red = against.
+Bottom half: big factor boxes that land with a "boom" when the position changes: every labeled detail that a
+hypothesis or the model's odds use (arm, grip, legs, two-on-one, hidden hand, flattened), then every other label in
+small type (owner, 2026-12-10). Colour = how much the current model says the factor matters: gold = very helpful
+(x3+), purple = helpful (x1.5+), blue = small, red = against, grey = no effect.
 At the stoppage the finish section becomes the result (TAP / OUT COLD / ESCAPED).
 """
 from PIL import ImageDraw, ImageFont
@@ -28,35 +30,62 @@ def tier(m):
     return GOLD if m >= 3.0 else PURPLE if m >= 1.5 else CHIPBLUE if m >= 0.8 else CHIPRED
 
 
+NEUTRAL = (120, 130, 145)        # a label the model gives no effect (baseline or locked at x1.00)
+
+
 def chips_for(st, mult):
-    """(text, colour) for the visible factors, coloured by the current model's odds multipliers."""
+    """Big boxes, in this order: every labeled detail that a hypothesis (H1-H4) or the model's odds use, coloured by
+    the current model's odds multipliers (gold x3+, purple x1.5+, blue small, red against, grey no effect).
+    Owner 2026-12-10: show ALL labels, the important ones bigger and first; the rest come from small_labels()."""
     g = lambda k, d=1.0: mult.get(k, d)
     out = []
-    flat = lambda k: k in mult and 0.98 <= mult[k] <= 1.02        # locked at no effect (v0.8b): not shown
-    arm = st.get("choke_arm_position")
+    flat = lambda k: k in mult and 0.98 <= mult[k] <= 1.02        # locked at no effect (v0.8b)
+    arm = st.get("choke_arm_position")                              # H1
     if arm == "under_chin":
         out.append(("ARM UNDER THE CHIN", tier(g("arm_under", 4.0))))
     elif arm == "over_jaw":
-        out.append(("OVER THE JAW", tier(1 / g("arm_under", 4.0))))
-    lock = st.get("rnc_style", "")
+        out.append(("ARM OVER THE JAW", tier(1 / g("arm_under", 4.0))))
+    lock = st.get("rnc_style", "")                                  # H4 grip ladder
     if lock == "figure_four":
         out.append(("FIGURE-FOUR LOCK", tier(g("grip_f4", 2.4))))
     elif lock in ("palm_to_palm", "gable", "wrist_pull"):
         out.append((lock.replace("_", " ").upper() + " LOCK", tier(g("grip_other", 2.0))))
-    c = st.get("control", "")
-    if c == "body_triangle" and not flat("legs_bt"):
-        out.append(("BODY TRIANGLE", tier(g("legs_bt", 1.1))))
-    elif c == "two_hooks" and not flat("legs_hooks"):
-        out.append(("BOTH HOOKS IN", tier(g("legs_hooks", 1.0))))
-    if st.get("opponent_flattened") == "True":
-        out.append(("FLATTENED OUT", tier(g("flattened", 3.0))))
+    elif lock in ("one_arm", "short_choke"):
+        out.append(("ONE ARM, NO LOCK" if lock == "one_arm" else "SHORT CHOKE, NO LOCK", tier(1 / g("grip_other", 2.0))))
+    c = st.get("control", "")                                       # H2 leg control
+    legs = {"body_triangle": ("BODY TRIANGLE", "legs_bt"), "two_hooks": ("BOTH HOOKS IN", "legs_hooks"),
+            "one_hook": ("ONE HOOK", None), "none": ("NO HOOKS", None)}.get(c)
+    if legs:
+        out.append((legs[0], NEUTRAL if legs[1] is None or flat(legs[1]) else tier(g(legs[1], 1.0))))
+    two = st.get("defender_two_on_one")                             # H3 two-on-one
+    if two == "True":
+        out.append(("DEFENDER 2-ON-1", tier(g("two_on_one", 0.5))))
+    elif two == "False":
+        out.append(("NO 2-ON-1", NEUTRAL))
     if st.get("choking_hand_tucked") == "True":
         out.append(("CHOKING HAND HIDDEN", tier(g("hand_tucked", 1.6))))
-    if st.get("defender_two_on_one") == "True":
-        out.append(("2-ON-1 HAND FIGHT", tier(g("two_on_one", 0.5))))
-    if st.get("chin_tucked") == "True" and not flat("chin_tucked"):
-        out.append(("CHIN TUCKED", tier(g("chin_tucked", 0.85))))
+    elif st.get("choking_hand_tucked") == "False":
+        out.append(("HAND NOT HIDDEN", NEUTRAL))
+    if st.get("opponent_flattened") == "True":
+        out.append(("DEFENDER FLATTENED", tier(g("flattened", 3.0))))
+    elif st.get("opponent_flattened") == "False":
+        out.append(("NOT FLATTENED", NEUTRAL))
     return out
+
+
+def small_labels(st):
+    """The other labels, small, after the boxes (no effect in the model)."""
+    words = []
+    if st.get("chin_tucked") in ("True", "False"):
+        words.append("chin tucked" if st["chin_tucked"] == "True" else "chin not tucked")
+    for k, name in (("forearm_placement", "forearm"), ("squeeze_direction", "squeeze"), ("back_context", "position"),
+                    ("upper_body", "upper body")):
+        v = st.get(k, "")
+        if v and v != "unclear":
+            words.append(f"{name}: {v.replace('_', ' ')}")
+    if st.get("second_hand_on_traps") == "True":
+        words.append("second hand on the traps")
+    return words
 
 
 class Panel:
@@ -123,11 +152,13 @@ class Panel:
         d.text((x, y + 10), "WHAT DECIDES IT", font=SMALL, fill=DIM)
         y += 40
         chips = chips_for(st, self.mult) if (live or end) else []
+        small = small_labels(st) if (live or end) else []
+        small_h = 22 + 20 * len(small) if small else 0
         for text, col in chips:
             self.seen.setdefault(text, t)
             age = t - self.seen[text]
             hot = age < POP
-            bh = min(58, (H - 50 - (412)) // max(1, len(chips)) - 12)          # shrink to fit above the footer
+            bh = min(58, (H - 50 - 412 - small_h) // max(1, len(chips)) - 10)   # shrink to fit above the small labels
             dx = int(60 * max(0.0, 0.2 - age) / 0.2)                                        # slides in fast
             if age < BOOM:                                                                  # the "boom": a shock ring
                 g = int(4 + 22 * age / BOOM)
@@ -137,7 +168,11 @@ class Panel:
                                 outline=col, width=3)
             d.rectangle([x + dx, y, x + dx + 12, y + bh], fill=col)
             d.text((x + dx + 28, y + (bh - 26) // 2), text, font=BOX, fill=BG if hot else INK)
-            y += bh + 12
+            y += bh + 10
+        if small:                                     # every other label, small (no effect in the model)
+            d.text((x, y + 4), "OTHER LABELS", font=TINY, fill=DIM)
+            for k, word in enumerate(small):
+                d.text((x, y + 22 + 20 * k), word, font=SMALL, fill=INK)
         for k in [k for k in self.seen if k not in {c for c, _ in chips}]:
             del self.seen[k]
         d.text((x, H - 30), "factors from labels · detector held out on this fight", font=TINY, fill=DIM)
