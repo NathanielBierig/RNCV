@@ -93,7 +93,7 @@ On fights it never saw, attempts the model rated about 80% finished about 80% of
 
 | Folder | What's in it |
 |---|---|
-| [docs/paper/](docs/paper/) | Pilot report (markdown and PDF) |
+| [docs/paper/](docs/paper/) | [Final report](docs/paper/FINAL_REPORT.md), and the earlier pilot report (markdown and PDF) |
 | [research/rnc_science/](research/rnc_science/) | Pre-registration, code book, power analysis |
 | [research/model/](research/model/) | Finish model, priors, validation and exploratory analyses |
 | [research/attempt_clf/](research/attempt_clf/) | Back-attack detector and detail-reading experiments |
