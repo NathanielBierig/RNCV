@@ -8,13 +8,13 @@ RNCV (RNC + CV) measures what makes a rear-naked choke finish in the UFC, from h
 
 <img src="docs/media/oliveira_gamrot_nopixels.gif" width="640" alt="Footage-free replay of Oliveira vs Gamrot: layered pose keypoints, neck reticle and the side tab">
 
-*Oliveira vs Gamrot, round 2, drawn only from pose keypoints, no broadcast pixels. The back-attack detector was trained without this fight. The finish chance comes from finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), also fit without this fight, reading hand labels, not video: 55% with the arm under the chin, 83% once the figure-four locks and the hand hides. HP is an estimate: it runs out before the tap, so it holds at 5 until the finish.*
+*Oliveira vs Gamrot, round 2, drawn only from pose keypoints, no broadcast pixels. The back-attack detector was trained without this fight. The finish chance comes from finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), also fit without this fight, reading hand labels, not video: 10% while it's a one-arm choke over the jaw, 64% once the figure-four locks under the chin. HP is an estimate of the air left; Gamrot tapped with it at 19.*
 
-**[Watch the short reel](docs/media/rncv_reel.mp4)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)**
+**[Read the final report](docs/paper/FINAL_REPORT.md)** · **[Read the pilot report (PDF)](docs/paper/RNCV_pilot_report.pdf)**
 
 ## What it's for
 
-- **The study.** Commentators say a choke is "in deep". RNCV puts numbers on that. Each UFC choke attempt is hand-labeled (where the arm sits, the grip, the legs, the defender's hand fight) and checked against whether it finished. The analysis plan was frozen before the main data came in (a *pre-registration*), and the main test runs once, at about 150 attempts ([amendment A10](research/rnc_science/PREREG.md#a10-2026-12-09-confirmatory-sample-back-to-about-150-labeled-attempts)).
+- **The study.** Commentators say a choke is "in deep". RNCV puts numbers on that. Each UFC choke attempt is hand-labeled (where the arm sits, the grip, the legs, the defender's hand fight) and checked against whether it finished. The analysis plan was frozen before the main data came in (a *pre-registration*), and the main test ran once, after labeling closed at 154 labeled attempts ([results](reports/prereg_analysis.md)).
 - **Can a computer see it?** The same details are read from broadcast video with *pose estimation* (finding each fighter's joints) and image models. Every piece is scored on fights it never saw.
 
 No UFC footage is published: only labels, numbers and code.
@@ -34,17 +34,17 @@ No UFC footage is published: only labels, numbers and code.
 
 ## In 30 seconds
 
-- **What lines up with finishes:** the arm under the chin (59% finished vs 40% over the jaw), a better grip (figure-four 68%, wrist pull 44%, one arm 38%), a hidden choking hand (75% vs 46%) and a flattened defender (63% vs 48%).
-- **Most promising lead, not a finding:** each step up the grip ladder multiplied the odds by about ×2.1 (1.2–3.9) across all attempts, but only ×1.5 (0.7–3.4) using each round's first attempt, because attempts in one round aren't independent: earlier ones in a finish round always failed, and grips usually improved by the last one. It was named after seeing the data, so it's now a fourth hypothesis tested only on new attempts.
-- **The surprise:** strong leg control didn't help any single attempt finish.
+- **The arm under the chin wins:** it goes with about **×3.5** the odds of a finish (95% range 1.3–10.4), as predicted before any labeling. This is the pre-registered test's main result, after a dated correction that removed duplicated attempts (×3.9 as first run; [results](reports/prereg_analysis.md)).
+- **A better grip finishes more:** on the grip ladder (one arm → a two-hand grip such as the wrist pull → figure-four), each step up went with about **×6.4** the odds (2.4–22.4). It was tested only on the 50 attempts labeled after the idea was written down.
+- **The surprise:** strong leg control and the defender's two-on-one gave no clear answer either way (inconclusive, too little data).
 - **Timing:** finished chokes took a median 9.6 s from the start of the attempt to the tap. Failed ones lasted just as long, so time alone tells you nothing. A published study measured 9.0 s from a locked choke to unconsciousness: a different clock, so this is a rough match, not a validation.
-- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. A "choke on" light passed its test on new fights, but on only 6 attempts, and it lights during plain back control about as often as during a real choke ([details](reports/back_control_stretches.md)). The readers for arm position and a flattened defender did not pass theirs. Current numbers: [CV results](reports/CV_RESULTS.md).
-- **The honest part:** it's a pilot. The sample is small and tilted toward finishes. The confirmatory test runs once, at about 150 attempts (or on what's labeled if footage runs out), when labeling closes.
+- **Can a computer do it alone? Not yet.** It finds back attacks well above chance but raises many false positives. A "choke on" light passed its first test on new fights (6 of 6 attempts) but failed the second (3 of 7); over both it caught 9 of 13. It also lights during plain back control about as often as during a real choke ([details](reports/back_control_stretches.md)). The readers for arm position and a flattened defender passed neither test. Current numbers: [CV results](reports/CV_RESULTS.md).
+- **The honest part:** the sample is small and tilted toward finishes (154 labeled attempts, 148 after removing 6 labeled twice; 78 in the main test). The planned honest base finish rate couldn't be measured: only 2 of the randomly drawn fights had video.
 
 | | Status |
 |---|---|
 | 🟢 Works | Hand-labeled dataset with blind coding and automated QA; pre-registration with dated amendments; finish model and HP meter; replay overlay; back-attack detector on full broadcasts; picking the attacker from public stats |
-| 🟡 Partly | The finish model beats a base-rate guess slightly from one snapshot, and clearly when it follows the position, but not yet a guess that knows how the rounds were picked; reading arm position from head/neck crops on known attempts (ROC-AUC 0.72, agreement κ 0.37, bar 0.4); a "choke on" light from neck crops that passed its clean new-fight test on 6 attempts (5 over the jaw) but also lights during plain back control (shown in the demo, not used in the odds) |
+| 🟡 Partly | The finish model beats a plain-average guess, but only ties a guess that knows how the rounds were picked; reading arm position from head/neck crops on known attempts (ROC-AUC 0.72, agreement κ 0.37, bar 0.4); a "choke on" light from neck crops that passed its first clean new-fight test (6 attempts) and failed its second (7 attempts; 9 of 13 caught over both), and also lights during plain back control (shown in the demo, not used in the odds) |
 | 🔴 Not yet | Spotting the second a choke starts; reading grip, legs and the hand fight; the arm position and flattened-defender readers on new fights (neither passed); odds and time to a finish from video alone; edited highlight reels |
 
 ## Results (honest numbers)
@@ -53,18 +53,17 @@ All model numbers are on fights left out of training.
 
 | Piece | Result | What it means |
 |---|---|---|
-| Labeled data | 119 attempt rows (2026-12-02); the pilot report covers the first 75, from 43 men's UFC fights | The pre-registered test has not been run (target ~150, [amendment A10](research/rnc_science/PREREG.md#a10-2026-12-09-confirmatory-sample-back-to-about-150-labeled-attempts)) |
-| Finish model v0.8b (expert priors + labels) | Brier 0.217 at 2 s vs 0.251 for guessing the average; 0.202 vs 0.251 as the position changes. Scored on all 116 usable attempts from 60 fights. A guess that knows only how each round was picked scores 0.162, so the gain may come mostly from that sampling, not from reading positions | Following the position helps against a plain average; the 2-s snapshot alone is within noise |
+| Labeled data | 154 labeled attempts from 75 men's UFC fights (labeling closed 2026-12-09), 148 after removing 6 labeled twice; the pilot report covers the first 75 | The pre-registered test ran once: arm under the chin supported, grip ladder supported, legs and two-on-one inconclusive ([results](reports/prereg_analysis.md)) |
+| Finish model v0.8b (expert priors + labels) | Brier 0.208 at the 2-s mark and 0.195 averaged over every second, vs 0.246 for guessing the average. Scored on the 142 usable attempts from 74 fights. A guess that knows only how each round was picked scores 0.190, a tie, so the gain may come from that sampling, not from reading positions | Better than a plain average, from the 2-s snapshot and as the position changes ([numbers](docs/MODEL_SPEC.md)) |
 | Back-attack detector | Frame ROC-AUC 0.79 (95% 0.75–0.84), 58 fights; overlaps 105 of 117 attempts where randomly placed flags would overlap ~62%; flags 41% of footage; 32% of its flags touch an attempt | Finds the back-control position broadly, not the moment the choke starts ([details](reports/CV_RESULTS.md)) |
-| Arm position reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | A first hint, not a working reader ([details](reports/arm_pipeline.md)). The clean new-fight test (2026-12-08) didn't pass yet: too few attempts to settle it ([details](reports/CV_RESULTS.md#clean-new-fight-test-scored-once-2026-12-08-report)) |
+| Arm position reader (under chin vs over jaw) | ROC-AUC 0.72 (0.57–0.84), 84 attempts, attackers held out, attempt start given by hand. From the detector's start: 63% right, against 69% for always saying "under chin" | Not a working reader: on 25 attempts from new fights (two clean tests) it scored 0.51, chance ([details](reports/CV_RESULTS.md#both-clean-tests-together-descriptive-not-a-new-passfail)) |
 | Other details from video | Grip, legs, defender's hands: near chance | Not readable yet ([earlier tests](reports/factor_pilot.md)) |
-| HP meter | Only 8 of 40 finishes reached HP 0 | Fighters usually tap before going out; HP is a readable estimate, not a measurement ([details](reports/hp_check.md)) |
 
 ### The science so far
 
 <img src="docs/media/effects_v08b.png" width="620" alt="Odds multipliers per choke factor in finish model v0.8b">
 
-Odds multipliers in finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), which blends expert estimates with the labels: ×2 means the odds of a finish double. The expert estimates were given after about 40–60 attempts had been labeled, so they aren't fully independent of the data. With the labels alone, every single-factor effect still has a range that includes "no effect". These results come from about 25 exploratory looks at 75 attempts, so some patterns will be chance. Full write-up: [pilot report](docs/paper/PILOT_REPORT.md) · [pre-registration](research/rnc_science/PREREG.md) · [code book](research/rnc_science/FACTORS.md) · [model spec](docs/MODEL_SPEC.md).
+Odds multipliers in finish model v0.8b ([model spec](docs/MODEL_SPEC.md)), which blends expert estimates with the labels: ×2 means the odds of a finish double. The expert estimates were given after about 40–60 attempts had been labeled, so they aren't fully independent of the data. These multipliers are the model's, not the study's: the study's own answers are the pre-registered results above ([results](reports/prereg_analysis.md)). Full write-up: [pilot report](docs/paper/PILOT_REPORT.md) · [pre-registration](research/rnc_science/PREREG.md) · [code book](research/rnc_science/FACTORS.md) · [model spec](docs/MODEL_SPEC.md).
 
 <img src="docs/media/calibration_v08b.png" width="440" align="right" alt="Calibration of finish model v0.8b on held-out fights">
 

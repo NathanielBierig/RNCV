@@ -1,4 +1,4 @@
-# Computer vision: results by stage (2026-12-02, detail readers added 2026-12-07, clean new-fight test 2026-12-08)
+# Computer vision: results by stage (2026-12-02, detail readers added 2026-12-07, clean new-fight tests 2026-12-08 and 2026-12-10)
 
 | Stage | Score | 95% range | Compare with | Start time |
 |---|---|---|---|---|
@@ -58,6 +58,51 @@ jaw, 1 under the chin), 59 minutes of footage. **Very few attempts:** one call m
   attempt the test can't tell bad luck from a real weakness.
 - Dated retrains with these 6 attempts added (2026-12-09) are research only; only the frozen versions have this clean
   score ([retrain](retrain_2026_12_09.md), decision 2026-12-09).
+
+## Second clean new-fight test (scored once, 2026-12-10, [report](newfight_test2.md))
+Same frozen versions and bars as the first test. 12 fights first labeled 2026-12-09 that no frozen part trained on
+([list](../phase3_labels/NEW_TEST_FIGHTS_2.md)), 25 RNC attempts (arm: 11 over the jaw, 11 under the chin, 3 unclear).
+The choke-on light is scored only on the 6 fights whose attacker was not in its training (owner, 2026-12-10): 7
+attempts, 74 minutes of no-choke footage.
+
+| Part (frozen version) | Score | 95% range | Bar | Result |
+|---|---|---|---|---|
+| Choke-on light (2026-12-08): attempts caught | 3 of 7 (43%) | not computed | ≥ 50% | **not passed** |
+| Choke-on light: false positives per minute | 0.70 | not computed | ≤ 1.0 | passed |
+| Choke-on light: per second (ROC-AUC) | 0.83 | 0.71 to 0.92 | none | |
+| Arm position reader (2026-12-02), kappa (19 attempts, 9 fights) | −0.19 | not computed | ≥ 0.40 | not passed |
+| Arm position reader, ROC-AUC | 0.43 | 0.00 to 0.70 | none | |
+| Opponent-flattened reader (2026-12-08), kappa (23 attempts, 11 fights) | 0.35 | not computed | ≥ 0.40 | not passed |
+| Opponent-flattened reader, ROC-AUC | 0.79 | 0.67 to 0.96 | none | |
+
+- **No part passed.** The light still separates choke seconds from other seconds (0.83), but at its frozen cutoff it
+  lit up for only 3 of the 7 new attempts.
+- Flattened reader: the whole frame scored as well (ROC-AUC 0.80, kappa 0.42), so by the rule fixed beforehand it may
+  read the camera shot rather than the posture.
+- From the detector's start (detector found 23 of 25 attempts): arm reader ROC-AUC 0.24, flattened reader 0.59, both not passed.
+- 6 of the 25 attempts have no arm score: 3 have an unclear arm label, 1 (Sterling–Dillashaw, 618 s) has no neck crop
+  in seconds 1–4, and the 2 Oliveira–Chandler 2 attempts are rows tagged `excluded_cap_A4`, which the readers' loaders
+  skip (the flattened reader scores 23 for the same reason).
+
+## Both clean tests together (descriptive, not a new pass/fail)
+The two tests' own verdicts above stay as they are. This pools their attempts to show the total so far: 15 new fights,
+each part's own scores recomputed exactly as in each test (same frozen versions, same training fights per test).
+
+| Part | Both tests | 95% range (resampling whole fights) |
+|---|---|---|
+| Choke-on light: attempts caught | **9 of 13 (69%)**, 11 fights | not computed |
+| Choke-on light: false positives per minute | 0.71 over 133 minutes | not computed |
+| Choke-on light: per second (ROC-AUC) | 0.91 | 0.83 to 0.95 |
+| Arm position reader, ROC-AUC (25 attempts, 12 fights) | 0.51 (chance) | 0.13 to 0.73 |
+| Arm position reader, kappa | −0.07 | not computed |
+| Opponent-flattened reader, ROC-AUC (29 attempts, 14 fights) | 0.74 | 0.57 to 0.92 |
+| Opponent-flattened reader, kappa | 0.32 | not computed |
+| Flattened recipe on the whole frame (camera check), ROC-AUC | 0.77 | 0.62 to 0.94 |
+
+- Read: the light finds most choke seconds but misses some attempts; the arm reader is at chance on new fights; the
+  flattened reader ranks above chance, about as well as the whole frame does.
+- The first test's whole-frame check recomputes to 0.78 today (its report says 0.67): the whole-frame features of some
+  training fights were re-extracted after 2026-12-08. The light, arm and flattened numbers reproduce both reports exactly.
 
 ## Owner's viewing notes (2026-12-02, one scored video, `tools/mvp/score_demo.py`)
 - Looks good; better than expected. It is OK at back attacks.

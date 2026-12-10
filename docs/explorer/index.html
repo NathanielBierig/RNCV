@@ -92,7 +92,7 @@
   <header>
     <div class="eyebrow">RNCV · UFC rear-naked chokes · model v0.8b</div>
     <h1>RNC Finish Explorer</h1>
-    <p class="lede">Set the position of a rear-naked choke and press play. Two numbers react: the attacker's <b>finish chance</b>, from a model that mixes expert estimates with 148 hand-labeled UFC attempts, and the defender's <b>HP</b>, a blood-flow model that empties after about 9 seconds of a full squeeze. No fight footage here: you are the eyes.</p>
+    <p class="lede">Set the position of a rear-naked choke and press play. Two numbers react: the attacker's <b>finish chance</b>, from a model that mixes expert estimates with 142 hand-labeled UFC attempts, and the defender's <b>HP</b>, a blood-flow model that empties after about 9 seconds of a full squeeze. No fight footage here: you are the eyes.</p>
   </header>
 
   <div class="stage">
@@ -146,8 +146,8 @@
   <section class="card notes">
     <div>
       <h2>How the finish chance works</h2>
-      <p>Each visible detail multiplies the odds of a finish. The model starts from expert estimates and a published-evidence review, then 148 hand-labeled UFC attempts from 74 fights pull the numbers toward what actually happened.</p>
-      <p>Tested on fights it never saw (148 attempts), it is <b>clearly better than guessing the average</b> from a single snapshot (Brier 0.200 vs 0.245), and also when it follows the position as it changes (0.190 vs 0.245). It only ties a simple baseline that ignores the position details (0.191), and part of the gain may come from how the rounds were picked, not from reading positions. Its numbers are slightly too extreme (calibration slope 0.83, where 1.0 is perfect).</p>
+      <p>Each visible detail multiplies the odds of a finish. The model starts from expert estimates and a published-evidence review, then 142 hand-labeled UFC attempts from 74 fights pull the numbers toward what actually happened.</p>
+      <p>Tested on fights it never saw (142 attempts), it is <b>clearly better than guessing the average</b> from a single snapshot (Brier 0.208 vs 0.246), and also when it follows the position as it changes (0.195 vs 0.246). It only ties a simple baseline that ignores the position details (0.190), and part of the gain may come from how the rounds were picked, not from reading positions. Its numbers are a little too extreme (calibration slope 0.75, where 1.0 is perfect).</p>
     </div>
     <div>
       <h2>How HP works</h2>
@@ -165,7 +165,7 @@
 </div>
 
 <script>
-const M = {"model":"v0.8b","n_attempts":148,"n_fights":74,"feats":["arm_under","grip_f4","grip_other","legs_bt","legs_hooks","two_on_one","chin_tucked","flattened","def_fatigue","hand_tucked","fatigue"],"beta":[-2.33062,-0.36757,1.54941,1.34188,0.86635,-0.0,0.0,-0.45772,0.0,0.35543,0.0,0.9182,-0.0],"mult":{"arm_under":4.70868,"grip_f4":3.82625,"grip_other":2.37821,"legs_bt":1.0,"legs_hooks":1.0,"two_on_one":0.63272,"chin_tucked":1.0,"flattened":1.42679,"def_fatigue":1.0,"hand_tucked":2.50479,"fatigue":1.0},"unknown_grip":[0.5,0.2],"unknown_legs":[0.25,0.25],"other_locks":["gable","palm_to_palm","wrist_pull"],"open_grips":["one_arm","short_choke"],"deep_keep":0.5,"fatigue_scale":12.0,"squeeze":{"version":"v0.6","w_jaw":0.05,"w_one_arm":0.45,"chin_relief":0.3,"two_relief_open":0.35,"two_relief_locked":0.1,"hand_bonus":0.15},"hp":{"secs_to_out":9.0,"lingering_share":0.2,"blood_recovery_secs":3.0,"fatigue_recovery_secs":60.0,"light_below":0.3},"landmark":2.0};
+const M = {"model":"v0.8b","n_attempts":142,"n_fights":74,"feats":["arm_under","grip_f4","grip_other","legs_bt","legs_hooks","two_on_one","chin_tucked","flattened","def_fatigue","hand_tucked","fatigue"],"beta":[-2.21084,-0.34562,1.45958,1.32807,0.72049,-0.0,0.0,-0.47152,0.0,0.40754,0.0,0.83097,-0.0],"mult":{"arm_under":4.30414,"grip_f4":3.77376,"grip_other":2.05545,"legs_bt":1.0,"legs_hooks":1.0,"two_on_one":0.62405,"chin_tucked":1.0,"flattened":1.50312,"def_fatigue":1.0,"hand_tucked":2.29554,"fatigue":1.0},"unknown_grip":[0.5,0.2],"unknown_legs":[0.25,0.25],"other_locks":["gable","palm_to_palm","wrist_pull"],"open_grips":["one_arm","short_choke"],"deep_keep":0.5,"fatigue_scale":12.0,"squeeze":{"version":"v0.6","w_jaw":0.05,"w_one_arm":0.45,"chin_relief":0.3,"two_relief_open":0.35,"two_relief_locked":0.1,"hand_bonus":0.15},"hp":{"secs_to_out":9.0,"lingering_share":0.2,"blood_recovery_secs":3.0,"fatigue_recovery_secs":60.0,"light_below":0.3},"landmark":2.0};
 
 // ---- model (ported from research/model: model_v07.encode, state_model.squeeze / consciousness_trace) ----
 const b3 = v => (v === "True" ? 1 : v === "False" ? 0 : 0.5);

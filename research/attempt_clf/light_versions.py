@@ -9,7 +9,8 @@ Used by
   light_in_odds.py      (job B) out-of-fold light values for the finish model
   retrain_2026_12_09.py (job C) the dated retrain with the new-fight attempts
 Features: cached ones (data/attempt_clf/choke_light/feats_b16*.npy, owned by the CLIP chat, read only) plus, for
-clips that had none, a dated extra file written by retrain_2026_12_09.py (feats_b16_extra_2026-12-09.npz).
+clips that had none, the dated extra files: feats_b16_extra_2026-12-09.npz (written by retrain_2026_12_09.py) and
+feats_b16_extra_2026-12-09b.npz (the 13 clips first labeled 2026-12-09, made by the #26 prep on 2026-12-10).
 """
 import collections
 import csv
@@ -23,20 +24,23 @@ sys.path[:0] = [str(ROOT / "research/attempt_clf"), str(ROOT / "src"), str(ROOT 
 import choke_light_freeze as clf  # noqa: E402
 
 SP = clf.SP
-EXTRA = SP / "feats_b16_extra_2026-12-09.npz"
+EXTRA = SP / "feats_b16_extra_2026-12-09.npz"          # retrain_2026_12_09.py writes this one
+EXTRAS = [EXTRA, SP / "feats_b16_extra_2026-12-09b.npz"]  # read in this order; a path already present keeps its row
 
 
 def feature_table(extra=True):
-    """path string -> row in (X, Xf). Cached features first, then the dated extra file if present."""
+    """path string -> row in (X, Xf). Cached features first, then each dated extra file that exists."""
     z = np.load(SP / "feats_light.npz", allow_pickle=True)
     order = {str(p): k for k, p in enumerate(z["p"])}
     X, Xf = np.load(SP / "feats_b16.npy"), np.load(SP / "feats_b16_flip.npy")
-    if extra and EXTRA.exists():
-        e = np.load(EXTRA, allow_pickle=True)
-        n0 = len(X)
-        for j, p in enumerate(e["p"]):
-            order.setdefault(str(p), n0 + j)
-        X, Xf = np.vstack([X, e["X"]]), np.vstack([Xf, e["Xf"]])
+    for path in (EXTRAS if extra else []):
+        if not path.exists():
+            continue
+        with np.load(path, allow_pickle=True) as e:
+            n0 = len(X)
+            for j, p in enumerate(e["p"]):
+                order.setdefault(str(p), n0 + j)
+            X, Xf = np.vstack([X, e["X"]]), np.vstack([Xf, e["Xf"]])
     return order, X, Xf
 
 

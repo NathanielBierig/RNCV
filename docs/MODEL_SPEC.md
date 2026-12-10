@@ -2,20 +2,21 @@
 
 Draft v0.7, 2026-10-26, model-expert session. **v0.7 (§4f):** your structural review: grip by type, body triangle vs two hooks, hidden hand mainly vs the two-on-one, re-attacks. The labels support none of these yet, so they live in the cards. **v0.6 (§4e):** cards = your answers for C1–C4 + the evidence cards for C5–C9; gauge constants from the evidence review (9 s to out, Stellpflug 2020), not fitted. **v0.5 (owner batch 4, §4d):** a figure-four locked under the chin with a two-on-one squeezes at 0.9 of full. Fitting the other squeeze weights to the labels was tried and **rejected**: the labeled positions can't time a finish. **v0.4 (owner batch 3, §4c):** the defender gauge is now **CONSCIOUSNESS** (fast blood-flow deficit + slow lingering fatigue, out after 7.5 s of full squeeze); a late two-on-one keeps only 25% of its effect once the choke is locked under the chin with the hand hidden; fatigue is data-driven (C10 card dropped). v0.3 ran on the owner's bucket answers for C1–C4 (§4b) and adds **attacker fatigue** (§2c, a slow downward drift with time held that starts at zero, so it's not the rejected ramp) and **bucket answers** for cards (§3). v0.2 added the owner's answers (batches 1–2): portfolio showcase, **two** numbers (attacker finish % + defender gauge), priors + data, n ≈ 40–80 attempts, an attempt detector in the next version, and the live model kept separate from the frozen study. Replaces the MVP 0.1 math in `tools/mvp/demo.py` (rejected by the owner).
 
-> **Current model (v0.8b, owner-approved 2026-12-08).**
+> **Current model (v0.8b, owner-approved 2026-12-08; refit 2026-12-10 on the corrected labels, same model, owner).**
 > - **What it is:** v0.7c with body triangle, "both hooks", "chin tucked" and attacker fatigue locked at no effect (×1.00) (§4g, §4i, §4j). In a deep lock (arm under the chin, grip locked, hand hidden) a two-on-one keeps 50% of its effect (was 25%; owner 2026-12-03). It's built by `setup()` in [run_v07_coach.py](../research/model/run_v07_coach.py), and `tools/app/export_model.py` exports it to the browser.
-> - **Finish chance** ([rerun report](../reports/rerun_v07c_v08.md), issue #6):
->   - Scored on **116 attempts from 60 fights**, each fight predicted by a model that never saw it.
->   - Brier **0.217** at 2 s vs 0.251 for always guessing the average, which is within noise (difference −0.035, 95% range −0.069 to +0.002).
->   - **0.202** vs 0.251 as the position changes (−0.050, range −0.081 to −0.018).
->   - Calibration slope 0.73 (1.0 = the forecasts are spread just right).
->   - The gain may come mostly from how the rounds were picked: a guess that knows only whether a round came from the finish list or from the failed-attempt candidates scores 0.162, better than the model. The labels don't yet show the model reading positions better than that.
->   - v0.7c vs v0.8b on the 45 attempts labeled after v0.8 was chosen: 0.174 vs 0.173 (difference +0.001, 95% range −0.008 to +0.007). v0.7c doesn't win, so the simpler model stays (rule set 2026-12-03).
+> - **Finish chance** ([refit report](../reports/refit_v08b_2026_12_10.md); labels after the 2026-12-10 corrections, duplicates removed):
+>   - Scored on **142 attempts from 74 fights** (154 labeled → 148 unique → 142 usable), each fight predicted by a model that never saw it.
+>   - Brier **0.208** at 2 s vs 0.246 for always guessing the average (difference −0.038, 95% range −0.068 to −0.005).
+>   - **0.195** vs 0.246 as the position changes (−0.051, range −0.078 to −0.023).
+>   - Calibration slope 0.75 (1.0 = the forecasts are spread just right).
+>   - A guess that knows only whether a round came from the finish list or from the failed-attempt candidates scores 0.190: the model **ties** it (+0.018, range −0.031 to +0.069). So the labels still don't show the model reading positions better than how the rounds were picked.
+>   - On the 76 attempts labeled after v0.8 was chosen: 0.161 vs 0.221 for the average (−0.060, range −0.097 to −0.020) and 0.175 for the round-source guess (tie).
+>   - v0.7c vs v0.8b on the 45 attempts labeled after v0.8 was chosen (2026-12-08): 0.174 vs 0.173 (difference +0.001, 95% range −0.008 to +0.007). v0.7c doesn't win, so the simpler model stays (rule set 2026-12-03).
 >   - Deep lock at 25%, 50% and 100%: no clear winner, so 50% stays.
 > - **Defender HP** (called CONSCIOUSNESS below): physiology constants (9 s from lock to out), not fitted. It's an estimate, and it can run out before a fighter does.
 > - **HP floor:** decided 2026-12-03 that HP stops at 5 until a finish, as a display rule only. Built in the replay, browser app and explorer (issue #5); `tools/app/check_screens.py` checks it.
 > - **Not in the finish chance:** the choke-on light (a demo indicator only, owner 2026-12-09).
-> - **Older versions:** v0.8 (73 attempts: Brier 0.244 at 2 s vs 0.256), v0.7c and v0.6 stay in the version log below (v0.2 → v0.8b).
+> - **Older versions:** the same v0.8b fit on 148 attempts with the duplicates still in (2026-12-10 morning: Brier 0.200 vs 0.245, [grip recheck](../reports/grip_recheck_2026_12_09.md)) and on 116 attempts / 60 fights (2026-12-08: Brier 0.217 at 2 s vs 0.251, [rerun report](../reports/rerun_v07c_v08.md)), v0.8 (73 attempts: Brier 0.244 at 2 s vs 0.256), v0.7c and v0.6 stay in the version log below (v0.2 → v0.8b).
 
 🟢 done · 🟡 in progress · 🔴 needs the owner · ⚪ not started
 
