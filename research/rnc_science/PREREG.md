@@ -134,3 +134,30 @@ Among UFC RNC attempts, which technical states at a fixed early moment are assoc
 - **When:** run once, when the owner closes the next labeling batch. No interim looks. The report states how many new attempts there were. With a small batch, both are likely to come out inconclusive. That is a valid result.
 - **Why:** owner decision. The exploratory every-second hazard model (2026-12-09) and the H4 counts suggested both effects, but on attempts already seen. New fights give them a clean test.
 - **Timing:** made after the confirmatory, secondary and exploratory results of 2026-12-09 were seen. Since the tests use only attempts labeled after this amendment, none of their data has been seen. H1–H4, their codings and the §8 rule are unchanged.
+
+### A13 (2026-12-10): commit IDs changed by a history clean-up
+- **What:** the repository history was cleaned up. File contents, authors, dates and subject lines are unchanged. Every commit ID on `main` changed.
+- **The freeze commit is kept:** the original v1.0 freeze commit `b8d817d` is unchanged and reachable under the tag `prereg-freeze` (its rewritten copy on `main` is `bdea1e4`). GitHub's activity record shows it arrived on 2026-10-18 at 21:25 UTC.
+- **Nothing else changes:** no hypothesis, coding, model or decision rule.
+- **Older IDs** written in earlier amendments, reports and code comments map to the new ones as follows:
+
+| Before | After |
+|---|---|
+| `631c8ff` | `3aa1b33` |
+| `31b0e2b` | `010f45e` |
+| `2374308` | `52842ee` |
+| `8d8ee7f` | `8c37338` |
+| `62af7c8` | `74a72d3` |
+| `af79470` | `2a585f2` |
+| `d7b7b20` | `7b4ce7f` |
+| `d23da22` | `099a5d3` |
+| `77687d6` | `d647452` |
+| `e63e44e` | `8163b96` |
+| `f2ff138` | `d263c0f` |
+| `74adc90` | `62d57cd` |
+| `f0465f1` | `97a95f1` |
+| `96b3e08` | `9548178` |
+| `f683fea` | `da1d135` |
+| `f5e28fc` | `1107324` |
+| `7f2d9d9` | `f9bf85c` |
+| `09b797a` | `cf09550` |

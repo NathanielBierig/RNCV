@@ -13,7 +13,7 @@
 | Leg-control reader, body triangle, own hips-and-legs crop (ROC-AUC, 88 attempts) | 0.42 | 0.29 to 0.57 | 0.50 guessing | hand-given |
 | Grip reader, figure-four, neck crop (ROC-AUC, 80 attempts) | 0.44 | 0.28 to 0.62 | 0.50 guessing | hand-given |
 
-How the ranges were filled in (2026-12-10): shares of attempts use an exact binomial range (it ignores that attempts in one fight are alike); kappa and false positives per minute resample whole fights 2,000 times, from each test's own saved scores recomputed on the labels as they were at the test (commit `631c8ff`). The two cross-validated kappas in the first table (0.37, 0.34) are still not computed.
+How the ranges were filled in (2026-12-10): shares of attempts use an exact binomial range (it ignores that attempts in one fight are alike); kappa and false positives per minute resample whole fights 2,000 times, from each test's own saved scores recomputed on the labels as they were at the test (commit `3aa1b33`). The two cross-validated kappas in the first table (0.37, 0.34) are still not computed.
 
 ## What holds
 - The detector finds back attacks well above chance.
@@ -36,7 +36,7 @@ Sources: `reports/arm_reader.md`, `reports/arm_pipeline.md`, `reports/auto_demo.
 `research/attempt_clf/detector_v2.py`. The arm-reader setup was chosen after a first result on these attempts; the clean
 new-fight test is below (`phase3_labels/NEW_TEST_FIGHTS.md`). One person's labels, finish-enriched sample.
 
-Setup and training fights frozen in commit `31b0e2b`, before the new-fight labels.
+Setup and training fights frozen in commit `010f45e`, before the new-fight labels.
 
 ## Clean new-fight test (scored once, 2026-12-08, [report](newfight_test.md))
 Frozen models, bars fixed before any score was seen, 3 new fights the models never saw, 6 RNC attempts (5 over the

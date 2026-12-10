@@ -48,7 +48,7 @@ An honest "inconclusive" or "not yet" counts as a result. The study is small, an
 
 ## 2. Pre-registration: deciding the test before seeing the data
 
-With many possible details and a small sample, *something* will always look important by chance. To guard against that, the hypotheses, the coding, the model and the decision rule were written down and frozen as [PREREG.md](../../research/rnc_science/PREREG.md) v1.0 on 2026-10-19 (commit `b8d817d`), before the first label was committed (2026-10-20).
+With many possible details and a small sample, *something* will always look important by chance. To guard against that, the hypotheses, the coding, the model and the decision rule were written down and frozen as [PREREG.md](../../research/rnc_science/PREREG.md) v1.0 on 2026-10-19 (commit `b8d817d`, kept under the tag `prereg-freeze`), before the first label was committed (2026-10-20).
 
 ### 2.1 Hypotheses
 
@@ -83,7 +83,7 @@ Every change after the freeze is a dated amendment at the bottom of PREREG.md, n
 | A11 | 2026-12-09 | Reliability check (§7 / A8) dropped | At 127 labeled rows, same blindness; see §4.5 |
 | A12 | 2026-12-09 | H5 (arm followed every second) and H6 (figure-four vs other two-hand grips), for new fights only | After all results were seen, hence the new-fights rule; no new fights were labeled (§6.1) |
 
-**When pilot estimates were first seen.** On 2026-10-23, the day after A4, a first replay demo (MVP 0.1, commit `8d8ee7f`) fitted and displayed odds multipliers for the arm, legs and two-on-one on 34 attempts. No hypothesis, coding or rule changed afterwards because of it, and the amendments made later (A5 onwards) state that outcomes had been seen. It is recorded here so the timeline is complete ([model spec](../MODEL_SPEC.md) §8).
+**When pilot estimates were first seen.** On 2026-10-23, the day after A4, a first replay demo (MVP 0.1, commit `8c37338`) fitted and displayed odds multipliers for the arm, legs and two-on-one on 34 attempts. No hypothesis, coding or rule changed afterwards because of it, and the amendments made later (A5 onwards) state that outcomes had been seen. It is recorded here so the timeline is complete ([model spec](../MODEL_SPEC.md) §8).
 
 **Blindness until the test.** A9 and A10 fix that the confirmatory analysis runs **once**, on every attempt labeled when labeling closes, with no interim looks. Labeling closed on 2026-12-09 at 154 attempts, a stopping point decided before any confirmatory analysis was run, and the test ran once that day. Apart from §6.1, §11 and the result lines in the summary and abstract, this report was drafted before then, under the same rule.
 
@@ -295,7 +295,7 @@ Off-the-shelf pose models, which find each person's joints, fail in tangled grap
 - **Grip, legs and the defender's hands are not readable** so far.
 
 ### 8.3 Clean new-fight tests (scored once each, 2026-12-08 and 2026-12-10)
-The parts were frozen (commit `31b0e2b`) and the pass bars fixed before any score was seen, then scored once on 3 new fights no model had seen: 6 RNC attempts (5 over the jaw, 1 under the chin) in 59 minutes of footage ([report](../../reports/newfight_test.md)). **Very few attempts:** one call more or less changes a score a lot.
+The parts were frozen (commit `010f45e`) and the pass bars fixed before any score was seen, then scored once on 3 new fights no model had seen: 6 RNC attempts (5 over the jaw, 1 under the chin) in 59 minutes of footage ([report](../../reports/newfight_test.md)). **Very few attempts:** one call more or less changes a score a lot.
 
 | Part (frozen version) | Score | Bar | Result |
 |---|---|---|---|

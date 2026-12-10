@@ -1,13 +1,13 @@
 """EXPLORATORY (owner request 2026-12-09): H5 and H6 of PREREG A12 run on the fights first labeled on 2026-12-09.
 
-NOT the A12 test. A12 counts only attempts saved after d7b7b20, and labeling is closed, so A12 can't run. These
+NOT the A12 test. A12 counts only attempts saved after 7b4ce7f, and labeling is closed, so A12 can't run. These
 fights were already inside every 2026-12-09 analysis that suggested H5 and H6 (the every-second hazard model, the
 H4 counts, the figure-four table), so a result here is a subset check of seen data, not a clean test. No §8 verdict.
 
     python research/rnc_science/recent_fights_check.py           # prints only
     python research/rnc_science/recent_fights_check.py --real    # appends to reports/prereg_analysis.md (once)
 
-Rules: "recent fights" = fight_ids not in labels.csv at commit 77687d6 (2026-12-07, the last label commit before
+Rules: "recent fights" = fight_ids not in labels.csv at commit d647452 (2026-12-07, the last label commit before
 2026-12-09); they are listed in RECENT below, fixed from git before any fit. H5 = finish-hazard arm OR in
 hazard_every_second.py (T1-T3, 1-s lag); H6 = Firth `success ~ figure_four + arm` with the H4 exclusions, one-arm
 and unclear left out. No Brier (too few attempts).
@@ -27,7 +27,7 @@ HEADING = "## Exploratory: H5 and H6 on the fights first labeled on 2026-12-09 (
 
 
 def recent_fights():
-    old = subprocess.run(["git", "-C", str(P.ROOT), "show", "77687d6:phase3_labels/labels.csv"],
+    old = subprocess.run(["git", "-C", str(P.ROOT), "show", "d647452:phase3_labels/labels.csv"],
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
     import csv, io
     before = {r["fight_id"] for r in csv.DictReader(io.StringIO(old))}
